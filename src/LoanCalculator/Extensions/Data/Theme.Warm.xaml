@@ -157,6 +157,23 @@
     <Color x:Key="LoanAppExportButtonFgColor">#F5EBEB</Color>
 
     <!--  Charts — distinct pastels (teal / gold / plum) on cream surfaces  -->
+    <!--  Loan page hero card: a tinted gradient so it stands apart from the plain control cards below it.  -->
+    <Color x:Key="LoanAppHeroBgStart">#FFF3E4</Color>
+    <Color x:Key="LoanAppHeroBgEnd">#F4D3CF</Color>
+    <Color x:Key="LoanAppHeroBorderStart">#E6B9A8</Color>
+    <Color x:Key="LoanAppHeroBorderEnd">#D9A7A3</Color>
+    <Color x:Key="LoanAppPositiveValueColor">#1B7F5F</Color>
+    <!--  Text versions of the split colours. The bar keeps the bright fills; words need contrast on pale themes.  -->
+    <Color x:Key="LoanAppSplitPrincipalTextColor">#0B6B58</Color>
+    <Color x:Key="LoanAppSplitInterestTextColor">#9A5200</Color>
+    <Color x:Key="LoanAppSplitPrincipalColor">#2EC4AC</Color>
+    <Color x:Key="LoanAppSplitInterestColor">#E9A94B</Color>
+    <!--  Loan comparison: each plan has its own identity colour, distinct from the teal/amber principal/interest pair  -->
+    <Color x:Key="LoanAppComparePlanAColor">#2F6FD6</Color>
+    <Color x:Key="LoanAppComparePlanBColor">#9C3FB8</Color>
+    <!--  Text versions: the fill shades are tuned for bars and borders; as text on this theme\'s card backgrounds they need their own contrast  -->
+    <Color x:Key="LoanAppComparePlanATextColor">#1750A8</Color>
+    <Color x:Key="LoanAppComparePlanBTextColor">#7A2A9E</Color>
     <Color x:Key="LoanAppChartAxisTextColor">#7d4a4a</Color>
     <Color x:Key="LoanAppChartLegendTextColor">#4A2424</Color>
     <Color x:Key="LoanAppChartTitleTextColor">#8F4A45</Color>
@@ -321,6 +338,14 @@
     <LinearGradientBrush x:Key="BorderControlGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Offset="0.0" Color="{StaticResource LoanAppBorderControlGradientBorderLineStart}" />
         <GradientStop Offset="1.0" Color="{StaticResource LoanAppBorderControlGradientBorderLineEnd}" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="LoanAppHeroBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0.0" Color="{StaticResource LoanAppHeroBgStart}" />
+        <GradientStop Offset="1.0" Color="{StaticResource LoanAppHeroBgEnd}" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="LoanAppHeroBorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0.0" Color="{StaticResource LoanAppHeroBorderStart}" />
+        <GradientStop Offset="1.0" Color="{StaticResource LoanAppHeroBorderEnd}" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="BorderControlBackgroundGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Offset="0.0" Color="{StaticResource LoanAppBorderControlGradientBackgroundStart}" />

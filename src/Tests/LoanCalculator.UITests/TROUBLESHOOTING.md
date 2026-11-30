@@ -618,6 +618,39 @@ check passes wrongly. Anchors must be unique to their page.
 
 ---
 
+### Arriving at a tab raises a page over it: "Scrolled 8 times without bringing 'LoanSummaryBox' into view"
+
+With **no loan on file**, opening the Loan tab auto-launches Loan Details (the wizard) — the app
+working as designed — and that page covers the page *and* the tab bar. `EmptyingTheLoanDataLeavesEveryTabUsable`
+and `EmptyingAllDataLeavesEveryTabUsable` hit it. `ShellTabs.GoTo` used to dismiss modals only
+*before* clicking the tab, and this one opens *after* the tap, so the anchor never appeared and the
+failure read as a scrolling problem. `GoTo` now calls `ModalPages.DismissAny` again if the anchor has
+not shown within 4 s, and captures the screen if it still fails.
+
+**Check the capture's timing first.** A fixture's teardown can re-seed data and navigate, so a failure
+screenshot taken *after* teardown shows a screen the test never saw — it showed Budget here while the
+test was stuck on Loan. `GoTo` now captures at the point of failure (`*-ShellTabs-GoTo-<tab>-*.png`).
+
+### The numeric keypad will not go away: "The interest rate entry never blurred"
+
+The iOS numeric keypad has no Return/Done key, so `HideKeyboard()` throws and `DismissKeyboard()`
+deliberately swallows it. Blurring by tapping some inert label does **not** work on iOS 26 — a tap
+elsewhere does not resign first responder — and the rate label (`LoanInterestRateLabel`) stays hidden
+while its entry has focus, so a later read waits 20 s for something that is not coming.
+
+iOS 26 draws a ✓ just above the keypad's top-right corner that does resign it. It is **not in the
+accessibility tree**, so `AppDriver.TapKeyboardDoneAccessory()` addresses it relative to the
+`XCUIElementTypeKeyboard` bounds (right edge − 40, top − 39) rather than by absolute coordinates.
+`LoanPage.BlurRateEntry` uses it, then confirms the label came back and retries. If an iOS update
+moves the ✓, that offset is the one thing to re-measure from a failure screenshot.
+
+### `TextWithin` is missing text you can see on screen (iOS)
+
+A `Label` carrying a tap gesture is exposed on iOS as `XCUIElementTypeButton`, not `StaticText`
+(`traits="StaticText, Button"`). `TextWithin` collects `StaticText | TextField | Button` for that reason;
+a block read that silently drops its tappable labels fails assertions on words that are plainly on
+screen. Android needs nothing extra — `android.widget.Button` is a `TextView`.
+
 ## Tests pass sometimes
 
 Genuine flake. In rough order of likelihood:

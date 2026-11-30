@@ -203,8 +203,9 @@ public class EdgeCaseTests : UITestBase
         Tabs.GoTo(AppTab.Loan);
         Loan.EnterAssetAndDeposit("650000", "130000");
 
-        // The frequency segmented control needed SyncfusionIosTouchFix to be tappable at all. If
-        // that regresses the taps are swallowed silently, so this asserts the summary really moved.
+        // The frequency chips are plain MAUI views (the old Syncfusion segmented control needed
+        // SyncfusionIosTouchFix to be tappable at all). A tap that is swallowed fails silently, so
+        // this asserts the summary really moved.
         Loan.SelectRepaymentFrequency("Monthly");
         var monthly = Loan.SummaryText();
 
@@ -217,6 +218,6 @@ public class EdgeCaseTests : UITestBase
 
         Assert.That(fortnightly, Is.Not.EqualTo(monthly),
             "Switching the repayment frequency did not change the loan summary — the taps are " +
-            "probably being swallowed (see SyncfusionIosTouchFix).");
+            "probably being swallowed (the chip handler, or something covering the hero card).");
     }
 }

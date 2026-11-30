@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    One rounded bar split into principal and interest, with a label under each end.
+    BoxViews set BackgroundColor as well as Color: Styles.xaml gives every BoxView a grey
+    BackgroundColor, which paints over Color and showed the bar as a solid dark strip.
+    Plain Grid, deliberately not a Syncfusion control: it paints nothing itself that a tap could
+    be swallowed by, and the widths are star values so it needs no measuring pass.
+    Segment colours are LoanAppSplit* keys so the bar means the same thing everywhere it appears.
+-->
+<ContentView
+    x:Class="LoanCalculatorMaui.Controls.PrincipalInterestSplitBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <VerticalStackLayout Spacing="4">
+        <Border
+            x:Name="BarFrame"
+            HeightRequest="13"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 6.5"
+            BackgroundColor="{DynamicResource LoanAppSplitInterestColor}">
+            <Grid x:Name="BarGrid" ColumnSpacing="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="PrincipalColumn" Width="*" />
+                    <ColumnDefinition x:Name="InterestColumn" Width="0" />
+                </Grid.ColumnDefinitions>
+                <BoxView Grid.Column="0" BackgroundColor="{DynamicResource LoanAppSplitPrincipalColor}" Color="{DynamicResource LoanAppSplitPrincipalColor}" />
+                <BoxView Grid.Column="1" BackgroundColor="{DynamicResource LoanAppSplitInterestColor}" Color="{DynamicResource LoanAppSplitInterestColor}" />
+            </Grid>
+        </Border>
+        <Grid x:Name="LabelRow" ColumnDefinitions="*,*">
+            <Label
+                x:Name="PrincipalLabel"
+                Grid.Column="0"
+                FontFamily="{DynamicResource DefaultFontFamily}"
+                FontSize="{DynamicResource FontSizeSmall}"
+                TextColor="{DynamicResource LoanAppSplitPrincipalTextColor}" />
+            <Label
+                x:Name="InterestLabel"
+                Grid.Column="1"
+                FontFamily="{DynamicResource DefaultFontFamily}"
+                FontSize="{DynamicResource FontSizeSmall}"
+                HorizontalTextAlignment="End"
+                TextColor="{DynamicResource LoanAppSplitInterestTextColor}" />
+        </Grid>
+    </VerticalStackLayout>
+</ContentView>

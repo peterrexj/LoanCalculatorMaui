@@ -29,6 +29,7 @@
             -->
             <localConverters:NegativeToThemeColorConverter x:Key="NegativeToThemeColorConverter" />
             <localConverters:NegativeToThemeColorConverter x:Key="NegativeToHighlightColorConverter" NegativeKey="LoanAppNegativeValueOnHighlightColor" />
+            <localConverters:SignToThemeColorConverter x:Key="SignToThemeColorConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

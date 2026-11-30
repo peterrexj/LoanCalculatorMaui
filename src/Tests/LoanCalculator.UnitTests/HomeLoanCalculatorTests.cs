@@ -181,7 +181,7 @@ namespace LoanCalculator.UnitTests
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(300000, MakeInput(5, 25, 12));
             Assume.That(summary.PaymentTerms, Is.Empty);
 
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
             Assert.That(summary.PaymentTerms, Is.Not.Empty,
                 "callers pass only a summary, so the builder has to produce the schedule it needs");
@@ -256,43 +256,54 @@ namespace LoanCalculator.UnitTests
                 HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(null));
         }
 
+        private static readonly DateTime November2026 = new(2026, 11, 14);
+
         [Test]
-        public void UpdateLoanPaymentAmortizationDataByYear_PopulatesYearlyTerms()
+        public void UpdateLoanPaymentAmortizationDataByYear_StartsInTheCurrentYearWithTheRemainingMonths()
         {
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(400000, MakeInput(5, 30, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
-            // 30 years + 1 opening entry
-            Assert.That(summary.PaymentAmortizationTerms.Count, Is.EqualTo(31));
+            var terms = summary.PaymentAmortizationTerms!;
+            var first = terms[0];
+
+            // Nov + Dec 2026 = 2 payments; 2026..2056 = 31 calendar years, the last holding 10 (Jan-Oct)
+            Assert.Multiple(() =>
+            {
+                Assert.That(terms.Count, Is.EqualTo(31));
+                Assert.That(first.YearOfPayment, Is.EqualTo(2026));
+                Assert.That(first.PaymentAmount, Is.EqualTo(2 * summary.Payment!.TermPayment).Within(0.01));
+                Assert.That(first.PrincipalAmount, Is.GreaterThan(0), "the current year must not be empty");
+                Assert.That(terms[1].PaymentAmount, Is.EqualTo(12 * summary.Payment.TermPayment).Within(0.01));
+                Assert.That(terms.Last().YearOfPayment, Is.EqualTo(2056));
+                Assert.That(terms.Last().PaymentAmount, Is.EqualTo(10 * summary.Payment.TermPayment).Within(0.01));
+            });
         }
 
-        [Test]
-        public void UpdateLoanPaymentAmortizationDataByYear_FirstEntryIsOpeningBalance()
+        [TestCase(12)]
+        [TestCase(24)]
+        [TestCase(52)]
+        public void UpdateLoanPaymentAmortizationDataByYear_EveryPaymentIsAccountedForOnce(int perYear)
         {
-            var summary = HomeLoanCalculator.CalculateHomeLoanPayments(400000, MakeInput(5, 30, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            var summary = HomeLoanCalculator.CalculateHomeLoanPayments(400000, MakeInput(5, 20, perYear));
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
-            var opening = summary.PaymentAmortizationTerms[0];
-            Assert.That(opening.TermNumber, Is.EqualTo(0));
-            Assert.That(opening.PaymentAmount, Is.EqualTo(0));
-        }
-
-        [Test]
-        public void UpdateLoanPaymentAmortizationDataByYear_OpeningBalanceEqualsPrincipal()
-        {
-            double principal = 400000;
-            var summary = HomeLoanCalculator.CalculateHomeLoanPayments(principal, MakeInput(5, 30, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
-
-            // Opening balance must be the loan principal, not the total cost (principal + all interest)
-            Assert.That(summary.PaymentAmortizationTerms[0].BalanceAmount, Is.EqualTo(principal).Within(1.0));
+            var terms = summary.PaymentAmortizationTerms!;
+            Assert.Multiple(() =>
+            {
+                Assert.That(terms.Sum(t => t.PaymentAmount),
+                    Is.EqualTo(summary.PaymentTerms!.Sum(t => t.PaymentAmount)).Within(0.01));
+                Assert.That(terms.Sum(t => t.PrincipalAmount), Is.EqualTo(400000).Within(1.0));
+                Assert.That(terms.Select(t => t.YearOfPayment), Is.Ordered.And.Unique);
+                Assert.That(terms[0].YearOfPayment, Is.EqualTo(2026));
+            });
         }
 
         [Test]
         public void UpdateLoanPaymentAmortizationDataByYear_LastEntryHasZeroBalance()
         {
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(400000, MakeInput(5, 30, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
             Assert.That(summary.PaymentAmortizationTerms.Last().BalanceAmount, Is.EqualTo(0));
         }
@@ -301,7 +312,7 @@ namespace LoanCalculator.UnitTests
         public void UpdateLoanPaymentAmortizationDataByYear_BalanceMonotonicallyDecreases()
         {
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(500000, MakeInput(6, 25, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
             var balances = summary.PaymentAmortizationTerms.Select(t => t.BalanceAmount).ToList();
             for (int i = 1; i < balances.Count; i++)
@@ -314,7 +325,7 @@ namespace LoanCalculator.UnitTests
         {
             double principal = 300000;
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(principal, MakeInput(7, 20, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
             foreach (var term in summary.PaymentAmortizationTerms)
                 Assert.That(term.BalanceAmount, Is.LessThanOrEqualTo(principal + 1.0),
@@ -328,9 +339,9 @@ namespace LoanCalculator.UnitTests
             // principal (because early payments are mostly interest). It should be between 50%–80%.
             double principal = 400000;
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(principal, MakeInput(5, 20, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
-            // index 0 = opening, index 10 = after year 10
+            // index 0 = rest of 2026, index 10 = end of 2036 (~10 years in)
             double midBalance = summary.PaymentAmortizationTerms[10].BalanceAmount;
             Assert.That(midBalance, Is.GreaterThan(principal * 0.40),
                 "Midpoint balance should be well above 40% of principal");
@@ -343,16 +354,17 @@ namespace LoanCalculator.UnitTests
         {
             double principal = 240000;
             var summary = HomeLoanCalculator.CalculateHomeLoanPayments(principal, MakeInput(0, 20, 12));
-            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary);
+            HomeLoanCalculator.UpdateLoanPaymentAmortizationDataByYear(summary, November2026);
 
-            // With zero interest every yearly payment reduces the balance by the same amount
+            // With zero interest every full year reduces the balance by the same amount. The first
+            // and last years are partial, so only the whole years in between are compared.
             double expectedAnnualReduction = principal / 20;
-            var terms = summary.PaymentAmortizationTerms.Skip(1).ToList(); // skip opening entry
-            for (int i = 0; i < terms.Count - 1; i++)
+            var terms = summary.PaymentAmortizationTerms!;
+            for (int i = 2; i < terms.Count - 1; i++)
             {
-                double reduction = summary.PaymentAmortizationTerms[i].BalanceAmount - terms[i].BalanceAmount;
+                double reduction = terms[i - 1].BalanceAmount - terms[i].BalanceAmount;
                 Assert.That(reduction, Is.EqualTo(expectedAnnualReduction).Within(1.0),
-                    $"Year {i + 1} reduction {reduction:F2} should equal {expectedAnnualReduction:F2}");
+                    $"Year {terms[i].YearOfPayment} reduction {reduction:F2} should equal {expectedAnnualReduction:F2}");
             }
         }
 

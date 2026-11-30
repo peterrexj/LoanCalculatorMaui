@@ -43,69 +43,307 @@
                     matches the 16 used by the Settings cards. The group boxes sat
                     flush against the screen edge without it.
                 -->
-                <StackLayout Padding="12,0">
-                    <customControls:DisclaimerBannerView
-                        BannerType="Warning"
-                        HeaderText="Disclaimer"
-                        Text="{DynamicResource LoanAppDisclaimerBannerText}" />
-
+                <!--  Bottom padding = FAB height 56 + its 20 margin + breathing room, so the last card can scroll clear of the button instead of ending underneath it.  -->
+                <StackLayout Padding="12,0,12,96">
                     <!--
-                        Box 3 is a link to What If ▸ Answer, per the prototype: the verdict is
-                        shown on the tab you are already configuring, and tapping it takes you to
-                        the full answer. Box3Command is assigned in code-behind because the
-                        navigation is a MAUI concern and this page binds LoanViewModel (Core),
-                        which must not know about Shell.
+                        ONE hero card. LoanSummaryBox stays the id of "everything the top of this page
+                        says": the UI tests read the payment, frequency, term, rate and the
+                        affordability wording from it as one block, and use it as the page anchor.
+
+                        Top row: payment left, affordability right. Affordability is the answer this
+                        app exists to give, so it carries the colour (teal, or red when negative) and
+                        is the tappable half - a link to What If > Answer. The tap is attached in
+                        code-behind (navigation is a Shell concern; this page binds LoanViewModel in
+                        Core, which must not know about Shell).
+
+                        Below the divider: where the money goes. That part waits for a payment to exist
+                        so an empty form does not show a meaningless 0% / 0% bar.
                     -->
-                    <customControls:ThreeColumnBorderedContentView
-                        x:Name="LoanSummaryBox"
+                    <Border
+                        Margin="0,5,0,0"
+                        Padding="14,12"
                         AutomationId="LoanSummaryBox"
-                        Box3AutomationId="LoanVerdictLink"
-                        IsBox3Danger="{Binding IsAffordabilityNegative}">
-                        <customControls:ThreeColumnBorderedContentView.FormattedText1>
-                            <FormattedString>
-                                <Span Style="{DynamicResource SpanThreeBoxAmountStyle}" Text="{Binding CurrencySymbol}" />
-                                <Span Style="{DynamicResource SpanThreeBoxAmountStyle}" Text="{Binding TermPaymentRoundedWithComma}" />
-                                <Span Text="{Binding NewLine}" />
-                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text="{Binding RepaymentFrequencySelected}" />
-                                <Span Text=" " />
-                                <Span
-                                    FontSize="{DynamicResource FontSizeLarge}"
-                                    Style="{DynamicResource SpanThreeBoxAmountStyle}"
-                                    Text="{Binding LoanTermInYears}" />
-                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text=" years with " />
-                                <Span
-                                    FontSize="{DynamicResource FontSizeLarge}"
-                                    Style="{DynamicResource SpanThreeBoxAmountStyle}"
-                                    Text="{Binding InterestRateFormatted}" />
-                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text=" interest rate" />
-                            </FormattedString>
-                        </customControls:ThreeColumnBorderedContentView.FormattedText1>
-                        <customControls:ThreeColumnBorderedContentView.FormattedText2>
-                            <FormattedString>
-                                <!--  LoanAmountStrFormatted / DepositAmountStrFormatted already include the
-                                      currency symbol, so no separate symbol span here (avoids "$$").  -->
-                                <Span Style="{DynamicResource SpanThreeBoxAmountStyle}" Text="{Binding LoanAmountStrFormatted}" />
-                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text=" loan with " />
-                                <Span Style="{DynamicResource SpanThreeBoxAmountStyle}" Text="{Binding DepositAmountStrFormatted}" />
-                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text=" down payment" />
-                            </FormattedString>
-                        </customControls:ThreeColumnBorderedContentView.FormattedText2>
-                        <customControls:ThreeColumnBorderedContentView.FormattedText3>
-                            <FormattedString>
-                                <Span Style="{DynamicResource SpanThreeBoxAmountStyle}" Text="{Binding AffordabilityCurrencySymbol}" />
-                                <Span Style="{DynamicResource SpanThreeBoxAmountStyle}" Text="{Binding Affordability}" />
+                        Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                        Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                        StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1.5">
+                        <VerticalStackLayout Spacing="10">
+
+                            <!--
+                                Three SHARED rows (header / figure / notes), not one stack per half. Each
+                                half used to be its own vertically-centred stack, so the figures landed at
+                                different heights; fixed-height boxes then clipped the comma off the payment.
+                                In a shared row both figures use the same font size and so the same baseline.
+                                The affordability half is a link, so its tap is attached to each of its three
+                                cells in code-behind (see VerdictCaption / VerdictFigure / VerdictNote).
+                            -->
+                            <!--
+                                Repayment frequency lives on the card it changes: tap a chip and the payment
+                                beside it moves. It replaced a Syncfusion segmented control further down the
+                                page - two controls for one setting would be confusing, and that control was
+                                invisible to accessibility and needed an iOS touch fix to be tappable at all.
+                            -->
+                            <HorizontalStackLayout
+                                AutomationId="LoanFrequencyChips"
+                                HorizontalOptions="Center"
+                                Spacing="6">
+                                <customControls:FrequencyChip
+                                    AutomationId="LoanFrequencyMonthly"
+                                    Index="0"
+                                    IsSelected="{Binding IsFrequencyMonthly}"
+                                    Tapped="OnFrequencyChipTapped"
+                                    Text="Monthly" />
+                                <customControls:FrequencyChip
+                                    AutomationId="LoanFrequencyFortnightly"
+                                    Index="1"
+                                    IsSelected="{Binding IsFrequencyFortnightly}"
+                                    Tapped="OnFrequencyChipTapped"
+                                    Text="Fortnightly" />
+                                <customControls:FrequencyChip
+                                    AutomationId="LoanFrequencyWeekly"
+                                    Index="2"
+                                    IsSelected="{Binding IsFrequencyWeekly}"
+                                    Tapped="OnFrequencyChipTapped"
+                                    Text="Weekly" />
+                            </HorizontalStackLayout>
+
+                            <Grid
+                                ColumnDefinitions="*,1,*"
+                                ColumnSpacing="10"
+                                RowDefinitions="Auto,Auto,Auto"
+                                RowSpacing="4">
+
+                                <!--  Left: payment  -->
+                                <Label
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    HorizontalTextAlignment="Center"
+                                    Opacity="0.7"
+                                    Text="Payment"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                 <!--
-                                    Underlined because this box is a link, matching the
-                                    prototype's `.boxes a .lbl` rule. Without some affordance the
-                                    tap target is invisible and nobody finds it.
+                                    Symbol and number are separate labels so the $ can be centred against the
+                                    digits; a FormattedString cannot offset one span vertically. The symbol is
+                                    bold and smaller, the number is the figure. Margin top = the extra space
+                                    under the header line.
                                 -->
-                                <Span
-                                    Style="{DynamicResource SpanThreeBoxTextStyle}"
-                                    Text="{Binding AffordabilityTextDescription}"
-                                    TextDecorations="Underline" />
-                            </FormattedString>
-                        </customControls:ThreeColumnBorderedContentView.FormattedText3>
-                    </customControls:ThreeColumnBorderedContentView>
+                                <HorizontalStackLayout
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,8,0,0"
+                                    HorizontalOptions="Center"
+                                    Spacing="3">
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{OnIdiom Phone=24, Tablet=36, Desktop=36, Default=24}"
+                                        Text="{Binding CurrencySymbol}"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        VerticalOptions="Center" />
+                                    <Label
+                                        AutomationId="LoanHeroPayment"
+                                        FontAttributes="Bold"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{OnIdiom Phone=40, Tablet=60, Desktop=60, Default=40}"
+                                        LineBreakMode="NoWrap"
+                                        Text="{Binding TermPaymentRoundedWithComma}"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="2">
+                                    <Label
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{DynamicResource FontSizeXS}"
+                                        HorizontalTextAlignment="Center"
+                                        Opacity="0.6"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding LoanTermInYears}" />
+                                                <Span Text=" years at " />
+                                                <Span Text="{Binding InterestRateFormatted}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label
+                                        AutomationId="LoanPaidOff"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{DynamicResource FontSizeXS}"
+                                        HorizontalTextAlignment="Center"
+                                        IsVisible="{Binding HasRepaymentSplit}"
+                                        Opacity="0.6"
+                                        Text="{Binding PaidOffLabel}"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </VerticalStackLayout>
+
+                                <BoxView
+                                    Grid.Row="0"
+                                    Grid.RowSpan="3"
+                                    Grid.Column="1"
+                                    BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                    Opacity="0.2"
+                                    WidthRequest="1" />
+
+                                <!--  Right: affordability - the prime figure, and the link  -->
+                                <Label
+                                    x:Name="VerdictCaption"
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    AutomationId="LoanVerdictLink"
+                                    FontAttributes="Bold"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeMedium}"
+                                    HorizontalTextAlignment="Center"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding AnswerVerdictShort}" />
+                                            <Span Text=" ›" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <HorizontalStackLayout
+                                    x:Name="VerdictFigure"
+                                    Grid.Row="1"
+                                    Grid.Column="2"
+                                    Margin="0,8,0,0"
+                                    HorizontalOptions="Center"
+                                    IsVisible="{Binding IsAffordabilityAvailable}"
+                                    Spacing="3">
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{OnIdiom Phone=24, Tablet=36, Desktop=36, Default=24}"
+                                        Text="{Binding AffordabilityCurrencySymbol}"
+                                        TextColor="{DynamicResource LoanAppPositiveValueColor}"
+                                        VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger
+                                                x:DataType="primaryModels:LoanViewModel"
+                                                Binding="{Binding IsAffordabilityNegative}"
+                                                TargetType="Label"
+                                                Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource LoanAppNegativeValueColor}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label
+                                        AutomationId="LoanVerdictFigure"
+                                        FontAttributes="Bold"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{OnIdiom Phone=40, Tablet=60, Desktop=60, Default=40}"
+                                        LineBreakMode="NoWrap"
+                                        Text="{Binding Affordability}"
+                                        TextColor="{DynamicResource LoanAppPositiveValueColor}"
+                                        VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger
+                                                x:DataType="primaryModels:LoanViewModel"
+                                                Binding="{Binding IsAffordabilityNegative}"
+                                                TargetType="Label"
+                                                Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource LoanAppNegativeValueColor}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </HorizontalStackLayout>
+                                <!--  Also the call to action when affordability is unavailable ("record your income and expenses", "try premium").  -->
+                                <Label
+                                    x:Name="VerdictNote"
+                                    Grid.Row="2"
+                                    Grid.Column="2"
+                                    AutomationId="LoanVerdictDescription"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    HorizontalTextAlignment="Center"
+                                    Opacity="0.7"
+                                    Text="{Binding AffordabilityHeroNote}"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            </Grid>
+
+                            <!--  Where the money goes  -->
+                            <VerticalStackLayout AutomationId="LoanSplitCard" IsVisible="{Binding HasRepaymentSplit}" Spacing="8">
+                                <BoxView
+                                    BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                    HeightRequest="1"
+                                    Opacity="0.2" />
+                                <Grid ColumnDefinitions="*,*">
+                                    <VerticalStackLayout Grid.Column="0">
+                                        <Label
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            Opacity="0.7"
+                                            Text="Total repaid"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label
+                                            AutomationId="LoanSplitTotalRepaid"
+                                            FontAttributes="Bold"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeMedium}"
+                                            Text="{Binding TotalRepaidLabel}"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                        <Label
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            HorizontalTextAlignment="End"
+                                            Opacity="0.7"
+                                            Text="Interest included"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label
+                                            AutomationId="LoanSplitTotalInterest"
+                                            FontAttributes="Bold"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeMedium}"
+                                            HorizontalTextAlignment="End"
+                                            Text="{Binding TotalInterestLabel}"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <customControls:PrincipalInterestSplitBar
+                                    AutomationId="LoanSplitBar"
+                                    InterestShare="{Binding InterestShareOfRepayment}"
+                                    InterestText="{Binding InterestShareLabel}"
+                                    PrincipalText="{Binding PrincipalShareLabel}" />
+                            </VerticalStackLayout>
+
+                            <!--
+                                Saved loans. This was a plain centred caption and was missed: it read as a
+                                footnote. A bordered pill with a bold label reads as a control, and names
+                                what is behind it (save, load AND compare) so the feature is advertised.
+                            -->
+                            <!--
+                                Same construction as FrequencyChip: the tint is its own BoxView layer, because
+                                a Brush has no Opacity (that attribute fails the XAML parse and crashes the page
+                                on load) and BackgroundColor on a Border does not paint.
+                            -->
+                            <Border
+                                AutomationId="LoanMyLoansLink"
+                                Padding="0"
+                                HorizontalOptions="Center"
+                                Stroke="{DynamicResource LoanAppHeroBorderStart}"
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMyLoansTapped" />
+                                </Border.GestureRecognizers>
+                                <Grid>
+                                    <BoxView BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.08" />
+                                    <Label
+                                        Padding="13,6"
+                                        FontAttributes="Bold"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{DynamicResource FontSizeSmall}"
+                                        HorizontalTextAlignment="Center"
+                                        Text="My loans: save &amp; compare  ›"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
 
                     <!--  ── Main input card — all inputs in one bordered box  ──  -->
                     <Border
@@ -117,86 +355,54 @@
                         StrokeThickness="1">
                         <VerticalStackLayout Spacing="12">
 
-                            <!--  Asset Value & Total  -->
-                                <Grid Margin="5,0,5,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="50*" />
-                                        <ColumnDefinition Width="50*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!--  Asset Value — same box style as Total asset amount, tappable  -->
-                                    <Border
+                            <!--
+                                Asset value: one row in the same shape as Deposit and Loan amount below
+                                it (label left, big figure right, pencil). It replaced two pastel tiles
+                                that showed the same figure until an upfront cost existed. The total
+                                (asset plus upfront costs) now appears only when it differs, via the
+                                existing ShowAssetTotalBreakdown.
+                            -->
+                            <VerticalStackLayout Spacing="2">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label
                                         Grid.Column="0"
-                                        Margin="10"
-                                        HorizontalOptions="Fill"
-                                        Style="{DynamicResource BorderTopHighlightBox}"
-                                        VerticalOptions="Fill">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnAssetValueTapped" />
-                                        </Border.GestureRecognizers>
-                                        <StackLayout
-                                            Padding="{OnIdiom Phone=10, Tablet=22, Desktop=22, Default=10}"
-                                            HorizontalOptions="Center"
-                                            Spacing="2"
-                                            VerticalOptions="Center">
-                                            <Label
-                                                FontSize="{DynamicResource FontSizeBody}"
-                                                HorizontalTextAlignment="Center"
-                                                Text="Asset Value  ✎"
-                                                TextColor="{DynamicResource LoanAppHighlightFgColor}" />
-                                            <Label
-                                                FontAttributes="Bold"
-                                                FontSize="{DynamicResource FontSizeLarge}"
-                                                HorizontalTextAlignment="Center"
-                                                Text="{Binding PropertyAmountFormatted}"
-                                                TextColor="{DynamicResource LoanAppHighlightFgColor}" />
-                                        </StackLayout>
-                                    </Border>
-
-                                    <Border
+                                        CharacterSpacing="{StaticResource TrackingFigureLabel}"
+                                        FontSize="{DynamicResource FontSizeSmall}"
+                                        Opacity="0.55"
+                                        Text="ASSET VALUE"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        VerticalOptions="Center" />
+                                    <Label
                                         Grid.Column="1"
-                                        Margin="10"
-                                        HorizontalOptions="Fill"
-                                        Style="{DynamicResource BorderTopHighlightBox}"
-                                        VerticalOptions="Fill">
-
-                                        <StackLayout
-                                            Padding="{OnIdiom Phone=10, Tablet=22, Desktop=22, Default=10}"
-                                            HorizontalOptions="Center"
-                                            Spacing="2"
-                                            VerticalOptions="Center">
-
-                                            <Label
-                                                FontSize="{DynamicResource FontSizeBody}"
-                                                HorizontalTextAlignment="Center"
-                                                Text="Total asset amount"
-                                                TextColor="{DynamicResource LoanAppHighlightFgColor}" />
-
-                                            <Label
-                                                FontAttributes="Bold"
-                                                FontSize="{DynamicResource FontSizeLarge}"
-                                                HorizontalTextAlignment="Center"
-                                                Text="{Binding PropertyTotalAmount}"
-                                                TextColor="{DynamicResource LoanAppHighlightFgColor}" />
-
-                                            <!--
-                                                Accounts for the gap between this box and "Asset
-                                                Value" beside it. Hidden until there is an upfront
-                                                cost, because until then the two boxes show the
-                                                same figure and there is nothing to explain.
-                                            -->
-                                            <Label
-                                                AutomationId="LoanAssetTotalBreakdown"
-                                                FontSize="{DynamicResource FontSizeXS}"
-                                                HorizontalTextAlignment="Center"
-                                                IsVisible="{Binding ShowAssetTotalBreakdown}"
-                                                Opacity="0.75"
-                                                Text="{Binding AssetTotalBreakdown}"
-                                                TextColor="{DynamicResource LoanAppHighlightFgColor}" />
-
-                                        </StackLayout>
-                                    </Border>
+                                        AutomationId="LoanAssetValue"
+                                        FontAttributes="Bold"
+                                        FontSize="{OnIdiom Phone=20, Tablet=30, Desktop=30, Default=20}"
+                                        Text="{Binding PropertyAmountFormatted, StringFormat='{0}  ✎'}"
+                                        TextColor="{DynamicResource LoanAppInputTextFgColor}"
+                                        VerticalOptions="Center">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnAssetValueTapped" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
                                 </Grid>
+                                <Label
+                                    AutomationId="LoanAssetTotalBreakdown"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    HorizontalTextAlignment="End"
+                                    IsVisible="{Binding ShowAssetTotalBreakdown}"
+                                    Opacity="0.7"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Total " />
+                                            <Span FontAttributes="Bold" Text="{Binding PropertyTotalAmount}" />
+                                            <Span Text="&#10;" />
+                                            <Span Text="{Binding AssetTotalBreakdown}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
 
                             <!--  Deposit slider + Loan result  -->
 
@@ -219,7 +425,7 @@
                                                         <Label
                                                             Grid.Column="1"
                                                             FontAttributes="Bold"
-                                                            FontSize="{DynamicResource FontSizeFigure}"
+                                                            FontSize="{OnIdiom Phone=20, Tablet=30, Desktop=30, Default=20}"
                                                             Text="{Binding DepositAmountStrFormatted, StringFormat='{0}  ✎'}"
                                                             TextColor="{DynamicResource LoanAppInputTextFgColor}"
                                                             VerticalOptions="Center">
@@ -291,7 +497,7 @@
                                                         <Label
                                                             Grid.Column="1"
                                                             FontAttributes="Bold"
-                                                            FontSize="{DynamicResource FontSizeFigure}"
+                                                            FontSize="{OnIdiom Phone=20, Tablet=30, Desktop=30, Default=20}"
                                                             Text="{Binding LoanAmountStrFormatted, StringFormat='{0}  ✎'}"
                                                             TextColor="{DynamicResource LoanAppInputTextFgColor}"
                                                             VerticalOptions="Center">
@@ -404,14 +610,6 @@
                         </Grid>
                     </Border>
 
-                <buttons:SfSegmentedControl
-                    AutomationId="LoanFrequencyControl"
-                    x:Name="SegmentedRepaymentFrequency"
-                    Margin="15,0,15,10"
-                    ItemsSource="{Binding RepaymentFrequencyCollection}"
-                    SelectedIndex="{Binding RepaymentFrequencySelectedIndex, Mode=TwoWay}"
-                    Style="{DynamicResource SegmentDefaultStyle}"
-                    VisibleSegmentsCount="3" />
                         </VerticalStackLayout>
                     </Border>
 
@@ -499,102 +697,12 @@
                         </Grid>
                     </Border>
 
-                    <FlexLayout
-                        Margin="0"
-                        AlignItems="Stretch"
-                        Direction="Column"
-                        JustifyContent="Center">
-                        <Border Style="{DynamicResource LoanAppChartBorderStyle}">
-                            <Border.Content>
-                                <chart:SfCircularChart Margin="{StaticResource MarginSection}">
-                                    <chart:SfCircularChart.Legend>
-                                        <chart:ChartLegend Placement="{OnIdiom Phone=Bottom, Tablet=Left, Desktop=Left, TV=Left, Default=Bottom}" ToggleSeriesVisibility="True">
-                                            <chart:ChartLegend.LabelStyle>
-                                                <chart:ChartLegendLabelStyle
-                                                    FontFamily="{DynamicResource DefaultFontFamily}"
-                                                    FontSize="{DynamicResource LoanAppTextChartLegend}"
-                                                    TextColor="{DynamicResource LoanAppChartLegendTextColor}" />
-                                            </chart:ChartLegend.LabelStyle>
-                                        </chart:ChartLegend>
-                                    </chart:SfCircularChart.Legend>
-                                    <chart:SfCircularChart.Series>
-                                        <chart:DoughnutSeries
-                                            ExplodeAll="False"
-                                            ExplodeOnTouch="False"
-                                            InnerRadius="0.5"
-                                            ItemsSource="{Binding ChartPropertyValueWithInterestPayment}"
-                                            LegendIcon="Circle"
-                                            PaletteBrushes="{Binding CustomChartColors}"
-                                            ShowDataLabels="True"
-                                            XBindingPath="Category"
-                                            YBindingPath="Value">
-                                            <chart:DoughnutSeries.DataLabelSettings>
-                                                <chart:CircularDataLabelSettings LabelPosition="Inside" UseSeriesPalette="True">
-                                                    <chart:CircularDataLabelSettings.LabelStyle>
-                                                        <chart:ChartDataLabelStyle
-                                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                                            FontSize="{DynamicResource FontSizeXS}"
-                                                            LabelFormat="{Binding CurrencyFormat}" />
-                                                    </chart:CircularDataLabelSettings.LabelStyle>
-                                                </chart:CircularDataLabelSettings>
-                                            </chart:DoughnutSeries.DataLabelSettings>
+                    <!--  Moved to the foot of the page: the answer comes first, the small print after. The first-launch popup still gates acceptance.  -->
+                    <customControls:DisclaimerBannerView
+                        BannerType="Information"
+                        HeaderText="Disclaimer"
+                        Text="{DynamicResource LoanAppDisclaimerBannerText}" />
 
-                                            <chart:DoughnutSeries.CenterView>
-                                                <StackLayout
-                                                    HorizontalOptions="Center"
-                                                    Spacing="1"
-                                                    VerticalOptions="Center">
-                                                    <!--
-                                                        "TO REPAY", not "REPAID". This is a
-                                                        projection of what the loan will cost over
-                                                        its whole term — the user has not paid any
-                                                        of it yet, and the past tense read as a
-                                                        statement about money already handed over.
-                                                        The legend and the caption below the chart
-                                                        both say "over N yrs", which is
-                                                        future-facing; this label was the only one
-                                                        out of step.
-                                                    -->
-                                                    <Label
-                                                        FontFamily="{DynamicResource DefaultFontFamily}"
-                                                        FontSize="{DynamicResource FontSizeXS}"
-                                                        HorizontalTextAlignment="Center"
-                                                        Opacity="0.6"
-                                                        Text="TOTAL TO REPAY"
-                                                        TextColor="{DynamicResource LoanAppChartDataMarkerTextColor}" />
-                                                    <Label HorizontalTextAlignment="Center">
-                                                        <Label.FormattedText>
-                                                            <FormattedString>
-                                                                <Span
-                                                                    FontAttributes="Bold"
-                                                                    FontSize="{DynamicResource FontSizeSmall}"
-                                                                    Text="{Binding Source={x:Reference thisPage}, Path=BindingContext.CurrencySymbol}"
-                                                                    TextColor="{DynamicResource LoanAppChartDataMarkerTextColor}" />
-                                                                <Span
-                                                                    FontAttributes="Bold"
-                                                                    FontSize="{DynamicResource FontSizeSmall}"
-                                                                    Text="{Binding Source={x:Reference thisPage}, Path=BindingContext.TotalPaymentRoundedWithComma}"
-                                                                    TextColor="{DynamicResource LoanAppChartDataMarkerTextColor}" />
-                                                            </FormattedString>
-                                                        </Label.FormattedText>
-                                                    </Label>
-                                                </StackLayout>
-                                            </chart:DoughnutSeries.CenterView>
-                                        </chart:DoughnutSeries>
-                                    </chart:SfCircularChart.Series>
-                                </chart:SfCircularChart>
-                            </Border.Content>
-                        </Border>
-                        <Label
-                            Margin="0,4,0,12"
-                            FontFamily="{DynamicResource DefaultFontFamily}"
-                            FontSize="{DynamicResource FontSizeXS}"
-                            HorizontalOptions="Center"
-                            HorizontalTextAlignment="Center"
-                            Opacity="0.5"
-                            Text="{Binding ChartTotalCostSubtitle}"
-                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                    </FlexLayout>
                 </StackLayout>
             </ScrollView>
 
@@ -610,7 +718,7 @@
                 x:Name="FabWizard"
                 AutomationId="FabWizard"
                 Margin="0,0,20,20"
-                Opacity="0.85"
+                Opacity="0.55"
                 BackgroundColor="{DynamicResource LoanAppInputTextFgColor}"
                 Clicked="OnWizardFab_Clicked"
                 CornerRadius="28"
@@ -623,7 +731,7 @@
                 VerticalOptions="End"
                 WidthRequest="56">
                 <Button.Shadow>
-                    <Shadow Brush="#000000" Offset="0,4" Opacity="0.35" Radius="10" />
+                    <Shadow Brush="#000000" Offset="0,4" Opacity="0.2" Radius="10" />
                 </Button.Shadow>
             </Button>
 

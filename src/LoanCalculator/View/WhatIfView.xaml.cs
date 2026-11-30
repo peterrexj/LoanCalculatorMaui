@@ -624,16 +624,16 @@ public partial class WhatIfView : ContentPage
     /// code-written tiles and bound tiles cannot disagree — including the fallback when a key is
     /// missing, which is "looks unstyled" rather than "throws".
     ///
-    /// LoanAppNegativeValueOnHighlightColor, not LoanAppNegativeValueColor: these figures sit on
-    /// the highlight card, which needs its own red to stay legible against that background. Both
-    /// keys are defined in all four themes.
+    /// LoanAppNegativeValueColor and the default foreground: the figures sit on the dark-in-dark-themes
+    /// hero card, so the "on highlight" navy/deep-red pair used for the old pale tiles would be
+    /// unreadable here.
     /// </remarks>
     private static readonly NegativeToThemeColorConverter TileFigureColourConverter =
-        new() { NegativeKey = "LoanAppNegativeValueOnHighlightColor" };
+        new() { NegativeKey = "LoanAppNegativeValueColor" };
 
     private static Color TileFigureColour(bool isNegative) =>
         (Color)TileFigureColourConverter.Convert(
-            isNegative, typeof(Color), "LoanAppHighlightFgColor", CultureInfo.InvariantCulture);
+            isNegative, typeof(Color), "LoanAppDefaultForegroundColor", CultureInfo.InvariantCulture);
 
     private void UpdateProjectionSummaryBar()
     {

@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
+    xmlns:customControls="clr-namespace:LoanCalculatorMaui.Controls"
     xmlns:expander="clr-namespace:Syncfusion.Maui.Expander;assembly=Syncfusion.Maui.Expander"
     xmlns:models="clr-namespace:LoanCalculator.Core.Models;assembly=LoanCalculator.Core"
     xmlns:primaryModels="clr-namespace:LoanCalculator.Core.Models.ViewModels.PrimaryModels;assembly=LoanCalculator.Core"
@@ -52,14 +53,105 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <StackLayout Padding="12,0" Grid.Row="0">
+                    <StackLayout Padding="0" Grid.Row="0">
+
+                        <!--
+                            Header: the answer to "when is this over, and what did it cost" before the chart
+                            asks you to read bars. Same tinted card as the Loan page's hero so the two read
+                            as one family. Insight lines are read off the yearly schedule (see
+                            AmortisationInsight) and hide themselves when there is nothing to say.
+                        -->
+                        <Border
+                            Margin="0,8,0,10"
+                            Padding="14,12"
+                            AutomationId="AmortisationHeader"
+                            Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                            Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="1.5">
+                            <VerticalStackLayout Spacing="8">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label
+                                        AutomationId="AmortisationPaidOff"
+                                        FontAttributes="Bold"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{OnIdiom Phone=26, Tablet=38, Desktop=38, Default=26}"
+                                        HorizontalTextAlignment="Center"
+                                        Text="{Binding PaidOffLabel}"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    <Label
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                        FontSize="{DynamicResource FontSizeSmall}"
+                                        HorizontalTextAlignment="Center"
+                                        Opacity="0.7"
+                                        Text="{Binding AmortTermLabel}"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </VerticalStackLayout>
+                                <Grid ColumnDefinitions="*,*">
+                                    <VerticalStackLayout Grid.Column="0">
+                                        <Label
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            Opacity="0.7"
+                                            Text="Total repaid"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeMedium}"
+                                            Text="{Binding TotalRepaidLabel}"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                        <Label
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            HorizontalTextAlignment="End"
+                                            Opacity="0.7"
+                                            Text="Interest included"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeMedium}"
+                                            HorizontalTextAlignment="End"
+                                            Text="{Binding TotalInterestLabel}"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <customControls:PrincipalInterestSplitBar
+                                    AutomationId="AmortisationSplitBar"
+                                    InterestShare="{Binding InterestShareOfRepayment}"
+                                    InterestText="{Binding InterestShareLabel}"
+                                    PrincipalText="{Binding PrincipalShareLabel}" />
+                                <Label
+                                    AutomationId="AmortisationHalfRepaid"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    HorizontalTextAlignment="Center"
+                                    IsVisible="{Binding HasAmortHalfRepaid}"
+                                    Opacity="0.8"
+                                    Text="{Binding AmortHalfRepaidLabel}"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                <Label
+                                    AutomationId="AmortisationCrossover"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    HorizontalTextAlignment="Center"
+                                    IsVisible="{Binding HasAmortCrossover}"
+                                    Opacity="0.8"
+                                    Text="{Binding AmortCrossoverLabel}"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            </VerticalStackLayout>
+                        </Border>
 
                         <FlexLayout
                             Margin="0"
                             AlignItems="Stretch"
                             Direction="Column"
                             JustifyContent="Center">
-                            <Border Style="{DynamicResource LoanAppChartBorderStyle}">
+                            <!--  Margin 0: the style's 12pt side margin plus the old 12pt page padding made this narrower than the schedule cards below it.  -->
+                            <Border Margin="0,5,0,2" Style="{DynamicResource LoanAppChartBorderStyle}">
                                 <Border.Content>
                                     <Grid Padding="8,8,8,4">
                                         <Grid.RowDefinitions>
@@ -107,24 +199,26 @@
                                                     ShowMajorGridLines="False">
                                                     <chart:CategoryAxis.LabelStyle>
                                                         <chart:ChartAxisLabelStyle
-                                                            FontAttributes="Bold"
                                                             FontFamily="{DynamicResource DefaultFontFamily}"
-                                                            FontSize="{DynamicResource LoanAppTextChartAxis}"
+                                                            FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                             TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                     </chart:CategoryAxis.LabelStyle>
                                                     <chart:CategoryAxis.MajorTickStyle>
-                                                        <chart:ChartAxisTickStyle TickSize="8" />
+                                                        <chart:ChartAxisTickStyle TickSize="0" />
                                                     </chart:CategoryAxis.MajorTickStyle>
                                                 </chart:CategoryAxis>
                                             </chart:SfCartesianChart.XAxes>
                                             <chart:SfCartesianChart.YAxes>
                                                 <!--  Left axis: per-year principal + interest amounts  -->
-                                                <chart:NumericalAxis Name="leftAxis" LabelCreated="OnAmortizationAxisLabelCreated" RangePadding="None">
+                                                <chart:NumericalAxis
+                                                    Name="leftAxis"
+                                                    LabelCreated="OnAmortizationAxisLabelCreated"
+                                                    RangePadding="None"
+                                                    ShowMajorGridLines="False">
                                                     <chart:NumericalAxis.LabelStyle>
                                                         <chart:ChartAxisLabelStyle
-                                                            FontAttributes="Bold"
                                                             FontFamily="{DynamicResource DefaultFontFamily}"
-                                                            FontSize="{DynamicResource LoanAppTextChartAxis}"
+                                                            FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                             TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                     </chart:NumericalAxis.LabelStyle>
                                                     <chart:NumericalAxis.AxisLineStyle>
@@ -144,9 +238,8 @@
                                                     ShowMajorGridLines="False">
                                                     <chart:NumericalAxis.LabelStyle>
                                                         <chart:ChartAxisLabelStyle
-                                                            FontAttributes="Bold"
                                                             FontFamily="{DynamicResource DefaultFontFamily}"
-                                                            FontSize="{DynamicResource LoanAppTextChartAxis}"
+                                                            FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                             TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                     </chart:NumericalAxis.LabelStyle>
                                                     <chart:NumericalAxis.AxisLineStyle>
@@ -187,7 +280,7 @@
                                                 <chart:SplineSeries
                                                     EnableAnimation="True"
                                                     ItemsSource="{Binding AmortizationChartBalanceAxis}"
-                                                    Label="{Binding AmortizationBalanceSubtitle}"
+                                                    Label="Remaining balance"
                                                     LegendIcon="HorizontalLine"
                                                     StrokeWidth="3"
                                                     XBindingPath="Name"
@@ -242,48 +335,89 @@
                                         IsExpanded="{Binding IsExpanded}"
                                         Style="{DynamicResource CommonExpanderStyle}">
                                         <expander:SfExpander.Header>
-                                            <Grid Padding="14,12" ColumnSpacing="6">
+                                            <!--
+                                                Reads top to bottom: the period with what is left and what the decade
+                                                repaid on the right; the bar; then the two values that ARE the bar, principal
+                                                under the teal end and interest under the amber end. Nothing else
+                                                sits above a two-colour bar, so figures and segments match.
+                                            -->
+                                            <Grid Padding="14,12" ColumnSpacing="6" RowSpacing="6">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="28" />
                                                 </Grid.ColumnDefinitions>
-                                                <VerticalStackLayout Grid.Column="0" Spacing="3">
-                                                    <Label
-                                                        FontAttributes="Bold"
-                                                        FontSize="{DynamicResource FontSizeBody}"
-                                                        Text="{Binding PeriodLabel}"
-                                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                                    <Label
-                                                        FontSize="{DynamicResource FontSizeXS}"
-                                                        Opacity="0.55"
-                                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
-                                                        <Label.FormattedText>
-                                                            <FormattedString>
-                                                                <Span Text="Interest " />
-                                                                <Span Text="{Binding InterestTotal}" />
-                                                                <Span Text="  ·  Principal " />
-                                                                <Span Text="{Binding PrincipalTotal}" />
-                                                            </FormattedString>
-                                                        </Label.FormattedText>
-                                                    </Label>
-                                                </VerticalStackLayout>
-                                                <VerticalStackLayout
+
+                                                <Label
+                                                    Grid.Row="0"
+                                                    Grid.Column="0"
+                                                    Grid.ColumnSpan="2"
+                                                    FontAttributes="Bold"
+                                                    FontSize="{DynamicResource FontSizeBody}"
+                                                    Text="{Binding PeriodLabel}"
+                                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+
+                                                <Label
+                                                    Grid.Row="0"
+                                                    Grid.Column="0"
+                                                    Grid.ColumnSpan="2"
+                                                    FontSize="{DynamicResource FontSizeSmall}"
+                                                    HorizontalTextAlignment="End"
+                                                    LineBreakMode="TailTruncation"
+                                                    MaxLines="1"
+                                                    Opacity="0.85"
+                                                    VerticalOptions="Center"
+                                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span FontAttributes="Bold" Text="{Binding EndBalance}" />
+                                                            <Span Text=" left   " />
+                                                            <Span FontAttributes="Bold" Text="{Binding RepaymentTotal}" />
+                                                            <Span Text=" repaid" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+
+                                                <customControls:PrincipalInterestSplitBar
+                                                    Grid.Row="1"
+                                                    Grid.Column="0"
+                                                    Grid.ColumnSpan="2"
+                                                    BarHeight="6"
+                                                    InterestShare="{Binding InterestShare}"
+                                                    ShowLabels="False" />
+
+                                                <Label
+                                                    Grid.Row="2"
+                                                    Grid.Column="0"
+                                                    FontAttributes="Bold"
+                                                    FontSize="{DynamicResource FontSizeXS}"
+                                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="Principal " TextColor="{DynamicResource LoanAppSplitPrincipalTextColor}" />
+                                                            <Span Text="{Binding PrincipalTotal}" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                                <Label
+                                                    Grid.Row="2"
                                                     Grid.Column="1"
-                                                    HorizontalOptions="End"
-                                                    Spacing="3">
-                                                    <Label
-                                                        FontAttributes="Bold"
-                                                        FontSize="{DynamicResource FontSizeBody}"
-                                                        HorizontalTextAlignment="End"
-                                                        Text="{Binding RepaymentTotal}"
-                                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                                    <Label
-                                                        FontSize="{DynamicResource FontSizeXS}"
-                                                        HorizontalTextAlignment="End"
-                                                        Opacity="0.55"
-                                                        Text="{Binding EndBalance, StringFormat='{0} left'}"
-                                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                                </VerticalStackLayout>
+                                                    FontAttributes="Bold"
+                                                    FontSize="{DynamicResource FontSizeXS}"
+                                                    HorizontalTextAlignment="End"
+                                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="Interest " TextColor="{DynamicResource LoanAppSplitInterestTextColor}" />
+                                                            <Span Text="{Binding InterestTotal}" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
                                             </Grid>
                                         </expander:SfExpander.Header>
                                         <expander:SfExpander.Content>

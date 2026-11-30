@@ -173,32 +173,28 @@
 
                 <BoxView Style="{DynamicResource LoanAppSeparatorStyle}" />
 
-                <!--  KPI tiles — 3 columns  -->
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Padding="10,8" BackgroundColor="{DynamicResource LoanAppChartColorSeries3}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeXS}" Opacity="0.85" Text="TIME SAVED" TextColor="White" />
-                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding CombinedTimeSaved}" TextColor="White" />
+                <!--  Hero panel, three figures.  -->
+                <Border Padding="14,12" Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                    Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                    StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1.5">
+                    <Grid ColumnDefinitions="*,1,*,1,*" ColumnSpacing="8">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" HorizontalTextAlignment="Center" Opacity="0.75" Text="TIME SAVED" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" HorizontalTextAlignment="Center" Text="{Binding CombinedTimeSaved}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Column="1" Padding="10,8" BackgroundColor="{DynamicResource LoanAppChartColorSeries3}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeXS}" Opacity="0.85" Text="INT. SAVED" TextColor="White" />
-                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding CombinedInterestSaved}" TextColor="White" />
+                        <BoxView Grid.Column="1" BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.2" WidthRequest="1" />
+                        <VerticalStackLayout Grid.Column="2" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" HorizontalTextAlignment="Center" Opacity="0.75" Text="INT. SAVED" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" HorizontalTextAlignment="Center" Text="{Binding CombinedInterestSaved}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Column="2" Padding="10,8" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeXS}" Opacity="0.6" Text="PAID OFF IN" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding CombinedNewTerm}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                        <BoxView Grid.Column="3" BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.2" WidthRequest="1" />
+                        <VerticalStackLayout Grid.Column="4" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" HorizontalTextAlignment="Center" Opacity="0.75" Text="PAID OFF IN" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" HorizontalTextAlignment="Center" Text="{Binding CombinedNewTerm}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                </Grid>
+                    </Grid>
+                </Border>
 
                 <!--  Chart: Baseline vs Combined balance  -->
                 <Border
@@ -218,10 +214,10 @@
                                 <chart:ChartLegend Placement="Bottom" LabelStyle="{chart:ChartLegendLabelStyle TextColor={DynamicResource LoanAppChartLegendTextColor}, FontSize=10}"/>
                             </chart:SfCartesianChart.Legend>
                             <chart:SfCartesianChart.XAxes>
-                                <chart:NumericalAxis ShowMajorGridLines="False" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"/>
+                                <chart:NumericalAxis ShowMajorGridLines="False" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"><chart:NumericalAxis.MajorTickStyle><chart:ChartAxisTickStyle TickSize="0" /></chart:NumericalAxis.MajorTickStyle></chart:NumericalAxis>
                             </chart:SfCartesianChart.XAxes>
                             <chart:SfCartesianChart.YAxes>
-                                <chart:NumericalAxis Minimum="0" RangePadding="None" LabelCreated="OnWhatIfAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"/>
+                                <chart:NumericalAxis ShowMajorGridLines="False" Minimum="0" RangePadding="None" LabelCreated="OnWhatIfAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"><chart:NumericalAxis.AxisLineStyle><chart:ChartLineStyle StrokeWidth="0" /></chart:NumericalAxis.AxisLineStyle><chart:NumericalAxis.MajorTickStyle><chart:ChartAxisTickStyle TickSize="0" /></chart:NumericalAxis.MajorTickStyle></chart:NumericalAxis>
                             </chart:SfCartesianChart.YAxes>
                             <chart:SplineAreaSeries ItemsSource="{Binding CombinedBaselineData}" XBindingPath="Name" YBindingPath="Value" Opacity="0.4" StrokeWidth="2" Stroke="{DynamicResource LoanAppChartColorSeries1}" Label="Baseline" LegendIcon="HorizontalLine" Fill="{DynamicResource LoanAppChartColorSeries1}"/>
                             <chart:SplineAreaSeries ItemsSource="{Binding CombinedStrategyData}" XBindingPath="Name" YBindingPath="Value" Opacity="0.6" StrokeWidth="2" Stroke="{DynamicResource LoanAppChartColorSeries3}" Label="Combined" LegendIcon="HorizontalLine" Fill="{DynamicResource LoanAppChartColorSeries3}"/>

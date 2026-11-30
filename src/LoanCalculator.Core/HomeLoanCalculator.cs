@@ -127,7 +127,7 @@ namespace LoanCalculator.Core
             }
         }
 
-        public static void UpdateLoanPaymentAmortizationDataByYear(PaymentSummary? paymentSummary)
+        public static void UpdateLoanPaymentAmortizationDataByYear(PaymentSummary? paymentSummary, DateTime? asOf = null)
         {
             // The schedule is no longer built by CalculateHomeLoanPayments — it is built here, on
             // the path that actually needs it. Callers are unchanged.
@@ -140,39 +140,50 @@ namespace LoanCalculator.Core
             // throws ArgumentOutOfRangeException('size'), surfacing as an "unexpected error" dialog.
             if (paymentSummary.Payment.TotalNumberPaymentPerYear <= 0) return;
 
-            var inYearData = paymentSummary.PaymentTerms.Chunk(paymentSummary.Payment.TotalNumberPaymentPerYear).ToList();
+            // Payments are dated from the CURRENT period, not from 1 January: the first payment falls
+            // this month, so in November a monthly loan's first row is the current year holding two
+            // payments (Nov, Dec), then whole years, then a partial final year. Chunking by
+            // payments-per-year instead labelled the first twelve payments "next year" and left the
+            // current year at zero.
+            var perYear = paymentSummary.Payment.TotalNumberPaymentPerYear;
+            var start = (asOf ?? DateTime.Today).Date;
+            var firstOfMonth = new DateTime(start.Year, start.Month, 1);
+
+            DateTime PaymentDate(int index) => perYear switch
+            {
+                12 => firstOfMonth.AddMonths(index),
+                24 => firstOfMonth.AddMonths(index / 2),
+                52 => start.AddDays(7 * index),
+                _ => firstOfMonth.AddMonths((int)(index * 12.0 / perYear)),
+            };
+
+            var byYear = paymentSummary.PaymentTerms
+                .Select((t, i) => (Term: t, Year: PaymentDate(i).Year))
+                .GroupBy(x => x.Year)
+                .OrderBy(g => g.Key)
+                .ToList();
+
             paymentSummary.PaymentAmortizationTerms = new List<PaymentAmortisationOutput>();
-            var incrementDate = new DateTime(DateTime.Now.Year, 01, 01);
 
             // Outstanding balance starts at the loan principal (total repayable minus total interest)
             double remainingBalance = paymentSummary.Payment.TotalPayment - paymentSummary.Payment.TotalInterestPayment;
 
-            paymentSummary.PaymentAmortizationTerms.Add(new PaymentAmortisationOutput
+            for (int i = 0; i < byYear.Count; i++)
             {
-                TermNumber = 0,
-                DateTimeOfPayment = incrementDate,
-                InterestAmount = 0,
-                PrincipalAmount = 0,
-                PaymentAmount = 0,
-                PaymentPeriod = incrementDate.Year.ToString(),
-                BalanceAmount = remainingBalance
-            });
-
-            for (int i = 0; i < inYearData.Count(); i++)
-            {
-                var yearPrincipal = inYearData[i].Sum(x => x.PrincipalAmount);
+                var rows = byYear[i].Select(x => x.Term).ToList();
+                var yearPrincipal = rows.Sum(x => x.PrincipalAmount);
                 remainingBalance -= yearPrincipal;
 
                 var amortizationOutput = new PaymentAmortisationOutput
                 {
                     TermNumber = i + 1,
-                    DateTimeOfPayment = incrementDate.AddYears(i + 1),
-                    InterestAmount = inYearData[i].Sum(x => x.InterestAmount),
+                    DateTimeOfPayment = new DateTime(byYear[i].Key, 1, 1),
+                    InterestAmount = rows.Sum(x => x.InterestAmount),
                     PrincipalAmount = yearPrincipal,
-                    PaymentAmount = inYearData[i].Sum(x => x.PaymentAmount),
+                    PaymentAmount = rows.Sum(x => x.PaymentAmount),
                     BalanceAmount = remainingBalance
                 };
-                amortizationOutput.PaymentPeriod = amortizationOutput.DateTimeOfPayment.Year.ToString();
+                amortizationOutput.PaymentPeriod = byYear[i].Key.ToString();
                 paymentSummary.PaymentAmortizationTerms.Add(amortizationOutput);
             }
             paymentSummary.PaymentAmortizationTerms.Last().BalanceAmount = 0;

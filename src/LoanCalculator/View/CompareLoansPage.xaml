@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LoanCalculatorMaui.View.CompareLoansPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Compare loans">
+
+    <!--
+        High level first, detail below: pickers → verdict (one sentence + cost bars) → the two plans
+        side by side → a full details table. The sections below the pickers are built in code-behind
+        because their number and colours depend on which two loans are selected. Plain MAUI controls
+        only — no Syncfusion — so CLAUDE.md's iOS overlay problems cannot apply.
+    -->
+    <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" RowDefinitions="Auto,Auto,*">
+
+        <Grid Grid.Row="0" Padding="16,14,8,4" ColumnDefinitions="*,Auto">
+            <Label Grid.Column="0" Style="{DynamicResource PopupTitleLabelStyle}" Text="Compare loans" />
+            <Button
+                AutomationId="CompareCloseButton"
+                Grid.Column="1"
+                Clicked="OnClose"
+                Style="{DynamicResource PopupDismissButtonStyle}" />
+        </Grid>
+
+        <Grid
+            Grid.Row="1"
+            Padding="12,4"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="10">
+            <Border
+                AutomationId="ComparePickA"
+                Grid.Column="0"
+                Style="{DynamicResource FormCardStyle}"
+                Margin="0"
+                Padding="12,8">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPickA" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="0">
+                    <Label
+                        FontFamily="{DynamicResource DefaultFontFamily}"
+                        FontSize="{DynamicResource FontSizeXS}"
+                        FontAttributes="Bold"
+                        Opacity="1"
+                        Text="PLAN A  ▾"
+                        TextColor="{DynamicResource LoanAppComparePlanATextColor}" />
+                    <Label
+                        x:Name="NameA"
+                        FontAttributes="Bold"
+                        FontFamily="{DynamicResource DefaultFontFamily}"
+                        FontSize="{DynamicResource FontSizeBody}"
+                        LineBreakMode="TailTruncation"
+                        MaxLines="1"
+                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border
+                AutomationId="ComparePickB"
+                Grid.Column="1"
+                Style="{DynamicResource FormCardStyle}"
+                Margin="0"
+                Padding="12,8">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPickB" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="0">
+                    <Label
+                        FontFamily="{DynamicResource DefaultFontFamily}"
+                        FontSize="{DynamicResource FontSizeXS}"
+                        FontAttributes="Bold"
+                        Opacity="1"
+                        Text="PLAN B  ▾"
+                        TextColor="{DynamicResource LoanAppComparePlanBTextColor}" />
+                    <Label
+                        x:Name="NameB"
+                        FontAttributes="Bold"
+                        FontFamily="{DynamicResource DefaultFontFamily}"
+                        FontSize="{DynamicResource FontSizeBody}"
+                        LineBreakMode="TailTruncation"
+                        MaxLines="1"
+                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout
+                x:Name="Body"
+                Padding="12,6,12,40"
+                Spacing="12" />
+        </ScrollView>
+    </Grid>
+</ContentPage>

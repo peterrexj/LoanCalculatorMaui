@@ -302,6 +302,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         /// </remarks>
         [JsonIgnore] public double NetAfterOutgoingsMonthly => TotalIncomeMonthly - TotalOutgoingsMonthly;
         [JsonIgnore] public bool NetAfterOutgoingsIsPositive => NetAfterOutgoingsMonthly >= 0;
+        [JsonIgnore] public bool NetAfterOutgoingsIsNegative => !NetAfterOutgoingsIsPositive;
 
         [JsonIgnore] public string NetAfterOutgoingsMonthlyFormatted =>
             $"{(NetAfterOutgoingsIsPositive ? "+" : "-")}{CurrencySymbol}{Math.Abs(NetAfterOutgoingsMonthly):N0}";
@@ -521,6 +522,9 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         /// so that the colour and the displayed value are deciding off the same condition.
         /// </summary>
         [JsonIgnore] public bool IsSpareAfterLoanNegative => IsSpareAfterLoanAvailable && SpareAfterLoan < 0;
+
+        /// <summary>The spare figure for colouring, or null while it is just a "--" placeholder.</summary>
+        [JsonIgnore] public double? SpareAfterLoanOrNull => IsSpareAfterLoanAvailable ? SpareAfterLoan : null;
 
         [JsonIgnore] public string SpareAfterLoanFormatted =>
             IsSpareAfterLoanAvailable
@@ -783,6 +787,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(TotalOutgoingsMonthlyFormatted));
             OnPropertyChanged(nameof(NetAfterOutgoingsMonthly));
             OnPropertyChanged(nameof(NetAfterOutgoingsIsPositive));
+            OnPropertyChanged(nameof(NetAfterOutgoingsIsNegative));
             OnPropertyChanged(nameof(NetAfterOutgoingsMonthlyFormatted));
             OnPropertyChanged(nameof(AssetRunningCostYearly));
             OnPropertyChanged(nameof(TotalOutgoingsYearly));
@@ -800,6 +805,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(IsSpareAfterLoanNegative));
             OnPropertyChanged(nameof(SpareAfterLoan));
             OnPropertyChanged(nameof(SpareAfterLoanFormatted));
+            OnPropertyChanged(nameof(SpareAfterLoanOrNull));
             OnPropertyChanged(nameof(Affordability));
             OnPropertyChanged(nameof(IsAffordabilityAvailable));
             OnPropertyChanged(nameof(AffordabilityTextDescription));

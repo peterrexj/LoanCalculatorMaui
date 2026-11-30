@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LoanCalculatorMaui.View.SavedLoansPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:customControls="clr-namespace:LoanCalculatorMaui.Controls"
+    x:Name="thisPage"
+    Title="My loans">
+
+    <!--
+        Saved loans: the loan inputs only, by name. Tap a row to load it into the Loan tab.
+        Plain MAUI controls throughout (BindableLayout, not SfListView) so none of the Syncfusion iOS
+        overlay or autofit/scroll problems documented in CLAUDE.md can apply. Row figures are
+        recalculated from the saved inputs each time the list is built.
+    -->
+    <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" RowDefinitions="Auto,Auto,*">
+
+        <Grid Grid.Row="0" Padding="16,14,8,4" ColumnDefinitions="*,Auto,Auto">
+            <Label Grid.Column="0" Style="{DynamicResource PopupTitleLabelStyle}" Text="My loans" />
+            <!--  A chip, same construction as the Loan page's frequency chips, so it reads as tappable  -->
+            <Border
+                AutomationId="SavedLoansCompareButton"
+                Grid.Column="1"
+                Margin="0,0,4,0"
+                Padding="0"
+                Stroke="{DynamicResource LoanAppHeroBorderStart}"
+                StrokeShape="RoundRectangle 14"
+                StrokeThickness="1"
+                VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCompareTapped" />
+                </Border.GestureRecognizers>
+                <Grid>
+                    <BoxView BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.14" />
+                    <Label
+                        Padding="14,7"
+                        FontAttributes="Bold"
+                        FontFamily="{DynamicResource DefaultFontFamily}"
+                        FontSize="{DynamicResource FontSizeSmall}"
+                        Text="Compare"
+                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                </Grid>
+            </Border>
+            <Button
+                AutomationId="SavedLoansCloseButton"
+                Grid.Column="2"
+                Clicked="OnClose"
+                Style="{DynamicResource PopupDismissButtonStyle}" />
+        </Grid>
+
+        <Grid Grid.Row="1" Padding="12,4" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Label
+                AutomationId="SavedLoansLimitNote"
+                Grid.Column="0"
+                x:Name="LimitNote"
+                FontFamily="{DynamicResource DefaultFontFamily}"
+                FontSize="{DynamicResource FontSizeSmall}"
+                Opacity="0.7"
+                TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                VerticalOptions="Center" />
+            <Button
+                AutomationId="SavedLoansSaveButton"
+                Grid.Column="1"
+                BackgroundColor="{DynamicResource LoanAppButtonBgColor}"
+                Clicked="OnSaveCurrent"
+                CornerRadius="18"
+                FontFamily="{DynamicResource DefaultFontFamily}"
+                FontSize="{DynamicResource FontSizeBody}"
+                MinimumHeightRequest="38"
+                Text="Save current loan"
+                TextColor="{DynamicResource LoanAppButtonFgColor}" />
+        </Grid>
+
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout Padding="12,6,12,40" Spacing="10">
+
+                <Label
+                    AutomationId="SavedLoansEmpty"
+                    x:Name="EmptyNote"
+                    FontFamily="{DynamicResource DefaultFontFamily}"
+                    FontSize="{DynamicResource FontSizeBody}"
+                    HorizontalTextAlignment="Center"
+                    IsVisible="False"
+                    Margin="0,40,0,0"
+                    Opacity="0.7"
+                    Text="No saved loans yet. Set up a loan, then tap “Save current loan”."
+                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+
+                <VerticalStackLayout x:Name="Rows" Spacing="10" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

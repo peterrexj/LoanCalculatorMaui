@@ -7,7 +7,7 @@ test on either platform**, and **what to check when it fails**.
 - Setup, architecture and conventions → [README.md](README.md)
 - Failures organised by symptom → [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 
-**39 cases across 36 test methods.** Theme/font/currency selection is iOS-only — Syncfusion
+**46 cases across 43 test methods.** Theme/font/currency selection is iOS-only — Syncfusion
 drop-downs cannot be opened on Android; see [TC-5.1](#tc-51).
 
 **Test data is managed centrally.** `Infrastructure/TestData.cs` seeds a loan and a budget at most
@@ -321,6 +321,54 @@ display.
     list for `LoanTab*` ids before touching any XAML.
 
 ---
+
+## 2c. SavedLoansTests — `TestCategory=SavedLoans`
+
+Saved loans and the Compare page. Both are modals opened from the **My loans** chip
+(`LoanMyLoansLink`) in the Loan tab's hero card; Compare opens *on top of* My loans.
+
+Every test starts from an empty list and leaves one (`SetUp`/`TearDown` delete everything), because
+saved loans persist on the device. Saving, renaming and deleting go through **native dialogs**, which
+have no `AutomationId` and different button text per platform (`Save` / `SAVE`), so they are driven by
+dialog structure: `AppDriver.EnterTextInPrompt` and `AppDriver.AcceptDialog`. Row ids are
+`SavedLoanRow_<key>` / `SavedLoanRename_<key>` / `SavedLoanDelete_<key>`, where `<key>` is the name
+with every non-alphanumeric replaced by `_` (`SavedLoansPage.Key`).
+
+**Not covered:** the free-tier limit of two. While `TESTING_PREMIUM_OVERRIDE` is on every build is
+premium, so a third save succeeds. The rule is unit-tested (`FreeLimit_IsTwo_PremiumIsUnlimited`);
+add a UI case once the override is removed.
+
+### TC-2c.1 `TheMyLoansChipOpensTheSavedLoansPageAndCloseReturnsToTheLoanTab`
+- **Objective:** the entry point works and the modal dismisses cleanly (its re-entry latch is cleared).
+- **Steps:** seed loan → tap the chip → assert Save, Compare and the empty-state note → close → assert the hero card is back.
+- **Run:** `--filter "Name=TheMyLoansChipOpensTheSavedLoansPageAndCloseReturnsToTheLoanTab"`
+- **On failure:** chip not found → the hero card's `LoanMyLoansLink` id or the scroll to it; page opens but will not close → `SavedLoansCloseButton` / `_isSavedLoansOpen` latch.
+
+### TC-2c.2 `ASavedLoanAppearsInTheListAndSurvivesARestart`
+- **Objective:** a saved loan is written to `savedloans.json`, not just held in memory.
+- **Steps:** save "Saved Home" → close → restart the app → reopen → row exists.
+- **On failure:** row missing after restart → the store's write (`SavedLoanStore`) or its file path; check the prompt step first if it never got that far.
+
+### TC-2c.3 `LoadingASavedLoanRestoresItsInterestRate`
+- **Objective:** loading puts the saved inputs back. Rate is asserted because it is plain readable text.
+- **Steps:** set 4.5% → save → set 7.5% → open → tap the row → the rate label reads 4.5.
+- **On failure:** rate unchanged → `SavedLoanMapper.Apply` (run `SavedLoanTests` first); page did not dismiss → `SavedLoansPage.LoadAsync`.
+
+### TC-2c.4 `RenamingASavedLoanReplacesItsRow`
+- **Steps:** save "Old Name" → Rename chip → type "New Name" → accept → new row present, old row gone.
+- **On failure:** the prompt's text field not found → `AppDriver.DialogTextField` XPath for that platform.
+
+### TC-2c.5 `DeletingASavedLoanRemovesItFromTheList`
+- **Steps:** save → Delete chip → accept the confirmation → row gone and the empty note returns.
+- **On failure:** the confirmation never accepted → `AppDriver.DialogAcceptButton`. Note the chip and the dialog both say "Delete", which is why the dialog is addressed structurally.
+
+### TC-2c.6 `CompareNamesTheCheaperLoanInItsHeadline`
+- **Objective:** the headline makes the specific, falsifiable claim — not merely that the page rendered.
+- **Steps:** save a 4.5% loan "Cheap Loan" → set the live loan to 7.5% → My loans ▸ Compare → headline starts "Cheap Loan costs" and ends "less overall"; both plan cards and the details table exist → close Compare → My loans is showing again.
+- **On failure:** wrong name → `LoanComparison` (run `LoanComparisonTests`) or the default picks in `CompareLoansPage.OnAppearing`.
+
+### TC-2c.7 `CompareWithNothingSavedExplainsWhatToDoInsteadOfOpeningEmpty`
+- **Steps:** empty list → tap Compare → a dialog is shown → accept → Compare did not open.
 
 ## 3. BudgetTests — `TestCategory=Calculation`
 
@@ -728,9 +776,10 @@ by accident.
 
 ### TC-6.7 `SwitchingRepaymentFrequencyChangesTheSummary`
 
-- **Objective:** the Monthly/Fortnightly/Weekly segmented control needed `SyncfusionIosTouchFix` to
-  be tappable at all. If that regresses the taps are swallowed **silently** — no error, nothing
-  happens — so this asserts the summary actually moved.
+- **Objective:** the Monthly/Fortnightly/Weekly chips (`LoanFrequencyMonthly` / `…Fortnightly` /
+  `…Weekly`, inside the hero card) must change the payment. They replaced a Syncfusion segmented
+  control that needed `SyncfusionIosTouchFix`; the chips are plain MAUI views, but a tap that does
+  nothing still fails **silently**, so this asserts the summary actually moved.
 - **Steps:** seed a loan → select Monthly, read the summary block → select Fortnightly → wait for
   the summary text to differ.
 - **Run:** `--filter "Name=SwitchingRepaymentFrequencyChangesTheSummary"`
@@ -774,6 +823,8 @@ If a navigation step fails, these are the elements being waited for.
 | Shell → Settings | `SettingsPageTitle` |
 | Loan (the page itself) | `LoanSummaryBox` |
 | Loan → repayment schedule (pushed page) | `LoanAmortisationGrid` |
+| Loan → My loans (modal) | `SavedLoansSaveButton` |
+| My loans → Compare (modal) | `CompareVerdict` |
 | Budget → Income | `BudgetIncomeAddFab` |
 | Budget → Expenses | `BudgetExpenseAddFab` |
 | Budget → Asset costs | `LoanRunningCostFilter` |

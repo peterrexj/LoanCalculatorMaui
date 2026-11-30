@@ -245,6 +245,33 @@ def panorama(pal, skin=None):
     return run
 
 
+def landscape(pal, skin=None):
+    """Landscape canvas: headline on the left, one whole device on the right. For the tablet10l device."""
+    def run(cfg, files):
+        W, H = cfg["size"]
+        out = []
+        for i, (path, slug, text) in enumerate(files):
+            bg = _canvas(pal, (W, H))
+            with Image.open(path) as im:
+                aspect = im.width / im.height
+            width = int(H * 0.86 * aspect)
+            dev = _fd(path, cfg, width, skin)
+            if dev.height > int(H * 0.92):                      # bezel makes it taller than the capture
+                dev = dev.resize((int(dev.width * H * 0.92 / dev.height), int(H * 0.92)), Image.LANCZOS)
+            devx = int(W * 0.74) - dev.width // 2
+            devy = (H - dev.height) // 2
+            b.glow(bg, int(W * 0.74), H // 2, int(W * 0.26), int(H * 0.46), pal["glow"], 70)
+            fs = int(H * 0.115)
+            lines = len(text.split("\n"))
+            top = (H - int(fs * 1.2) * lines) // 2
+            _title(bg, text, int(W * 0.27), top, fs, pal["ink"], maxw=int(W * 0.44))
+            sd = b.shadowed(dev)
+            b._paste_clipped(bg, sd, devx - (sd.width - dev.width) // 2, devy - (sd.height - dev.height) // 2)
+            out.append((_name(i, slug), bg.convert("RGB")))
+        return out, None
+    return run
+
+
 # ── The catalogue ────────────────────────────────────────────────────────────
 # (number, folder name, one-line description, layout function)
 # 1 and 2 keep the original folder names so earlier uploads still make sense.
@@ -272,4 +299,7 @@ STYLES = [
     (18, "paper-duo",        "Light, two devices per image, silver phones",                       duo(P["paper"], skin="silver")),
     (19, "ocean-rugged",     "Ocean classic with a thick rugged case",                            bleed(P["ocean"], skin="case-rugged")),
     (20, "sunset-float",     "Sunset, whole device floating, clear case",                         floating(P["sunset"], skin="case-clear")),
+    # Landscape (tablet10l): headline left, device right.
+    (21, "ocean-landscape",  "Landscape: ocean, headline left, tablet right",                     landscape(P["ocean"])),
+    (22, "paper-landscape",  "Landscape: light, headline left, tablet right",                     landscape(P["paper"])),
 ]

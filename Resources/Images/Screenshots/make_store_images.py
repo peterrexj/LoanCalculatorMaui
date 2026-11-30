@@ -61,6 +61,24 @@ HERO = [
     ("18-scenario-stress-test",  "stress",     "Stress-test\nyour budget"),
     ("07-whatif-projection",     "projection", "Project your\nfinancial future"),
     ("02-schedule",              "schedule",   "Every repayment,\nyear by year"),
+    # Saved loans and Compare, added with the saved-loans feature. Captured by StoreScreenshots
+    # (SeedSavedLoansForStore); until a run produces them they are reported missing and skipped.
+    ("24-compare",               "compare",    "Compare two loans\nside by side"),
+    ("23-my-loans",              "myloans",    "Save the loans\nyou are weighing"),
+]
+
+# Android 10" tablet listing. Play wants tablet screenshots that are NOT the phone set re-used, so
+# this has its own order and headlines, leading with the screens that gain most from the width
+# (the schedule, the scenarios, the projection) rather than the phone set's "afford" opener.
+TABLET_HERO = [
+    ("02-schedule",              "schedule",   "Every repayment,\nyear by year"),
+    ("10-whatif-scenarios",      "scenarios",  "Nine ‘what if’\nscenarios"),
+    ("07-whatif-projection",     "projection", "Project your\nfinancial future"),
+    ("06-whatif-answer",         "afford",     "Know what you can\nreally afford"),
+    ("05-budget-summary",        "budget",     "See where every\ndollar goes"),
+    ("24-compare",               "compare",    "Compare two loans\nside by side"),
+    ("11-scenario-rate-change",  "rates",      "Test interest\nrate changes"),
+    ("01-loan",                  "loan",       "Set up your loan\nin seconds"),
 ]
 
 # Canvas = the store's required size. fs = headline size and tw = device width, both as a
@@ -75,6 +93,22 @@ DEVICES = {
     "ipad": dict(
         folder="ios-ipad-13", prefix="iOS", size=(2064, 2752), fs=0.050, tw=0.88,
         corner=0.030, bezel=0.014, island=False, punch=False,
+        status=dict(fill=62, clock=(80, 32, 30), battery=(1950, 20, 2012, 44), bars=None),
+    ),
+    # Android 10" tablet. There is no Android-tablet capture set: the iPad captures are reused as the
+    # screen content (same app, wide layout), framed as an Android tablet and written to their own
+    # folder. "out" is where the images go; "folder" is where the captures are read from. 1600x2560 is
+    # 5:8, inside Play's 16:9 limit, and above its 1080 px minimum.
+    "tablet10": dict(
+        folder="ios-ipad-13", out="android-tablet-10", prefix="iOS", size=(1600, 2560), fs=0.052, tw=0.88,
+        corner=0.030, bezel=0.014, island=False, punch=False, hero=TABLET_HERO,
+        status=dict(fill=62, clock=(80, 32, 30), battery=(1950, 20, 2012, 44), bars=None),
+    ),
+    # The same, landscape (2560x1600). Use it with the "landscape" styles (21, 22): headline on the
+    # left, one device on the right.
+    "tablet10l": dict(
+        folder="ios-ipad-13", out="android-tablet-10-landscape", prefix="iOS", size=(2560, 1600), fs=0.052, tw=0.50,
+        corner=0.030, bezel=0.014, island=False, punch=False, hero=TABLET_HERO, landscape=True,
         status=dict(fill=62, clock=(80, 32, 30), battery=(1950, 20, 2012, 44), bars=None),
     ),
     "android": dict(
@@ -393,7 +427,7 @@ def _skin_menu():
 def _render(cfg, name, files, style, skin_label):
     num, folder, desc, run = style
     folder = folder if not skin_label else f"{folder}+{skin_label}"
-    out_dir = os.path.join(HERE, "Store", cfg["folder"], folder)
+    out_dir = os.path.join(HERE, "Store", cfg.get("out", cfg["folder"]), folder)
     os.makedirs(out_dir, exist_ok=True)
     images, full = run(cfg, files)
     for fname, im in images:
@@ -407,7 +441,7 @@ def _render(cfg, name, files, style, skin_label):
 def _hero_files(cfg, name, quiet=False):
     cap = os.path.join(HERE, "Captures", cfg["folder"])
     files = []
-    for stem, slug, text in HERO:
+    for stem, slug, text in cfg.get("hero", HERO):
         p = os.path.join(cap, f"{cfg['prefix']}-default-{stem}.png")
         if not os.path.exists(p):
             if not quiet:
@@ -434,7 +468,7 @@ def main():
 
     ap = argparse.ArgumentParser(
         description="Build store images. With no --style, shows a menu of numbered styles.")
-    ap.add_argument("devices", nargs="*", help="iphone ipad android (default: all)")
+    ap.add_argument("devices", nargs="*", help="iphone ipad android tablet10 tablet10l (default: all)")
     ap.add_argument("-s", "--style", help="style numbers, e.g. 3  or 3,5,8  or 2-6  or all")
     ap.add_argument("-k", "--skin", help="phone type / case for every style: a name, or 'all' "
                                          "(see --list). Default: each style's own")

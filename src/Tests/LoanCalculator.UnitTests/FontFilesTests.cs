@@ -24,6 +24,7 @@ namespace LoanCalculator.UnitTests
         }
 
         [TestCase("Lato-Regular.ttf")]
+        [TestCase("Lato-Bold.ttf")]
         [TestCase("Nunito-Regular.ttf")]
         [TestCase("Quicksand-Regular.ttf")]
         [TestCase("Raleway-Regular.ttf")]

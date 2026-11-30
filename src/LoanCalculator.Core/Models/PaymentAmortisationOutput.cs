@@ -19,6 +19,7 @@
         public string InterestAmountRounded => $"{Helper.CurrencySymbol}{Math.Round(InterestAmount, 2):N2}";
         public string BalanceAmountRounded => $"{Helper.CurrencySymbol}{Math.Round(BalanceAmount, 2):N2}";
         public int YearOfPayment => DateTimeOfPayment.Year;
+
         public string PaymentPeriod { get; set; }
     }
 }

@@ -66,40 +66,49 @@
                         <ScrollView>
                             <VerticalStackLayout x:Name="AnswerRoot" Padding="12,16,12,32" Spacing="0">
 
+                        <!--
+                            Hero card, same construction as the Loan and Budget tabs'. It used to be the pale
+                            "highlight" card with three separate pale tiles under it; the three figures now sit
+                            inside the card as quiet supporting figures, under the verdict they explain.
+
+                            Colour for the two signed figures is a converter on the view model's flag, not a
+                            DataTrigger: a trigger Setter carrying a DynamicResource left a hero figure pale on
+                            pale elsewhere in the app. And the dark "on highlight" reds are no use here — the
+                            card is dark in dark themes — so the ordinary negative colour is used.
+
+                            "of income" is the MONTHLY repayment as a share of GROSS monthly income — the
+                            standard payment-to-income ratio. The prototype's own 35% does not reconcile with
+                            its $2,792/$6,000 (that is 46.5%), so the definition is pinned in
+                            AnswerRepaymentShareOfIncome rather than copied from the mock. Both halves of the
+                            ratio have to be monthly, and the display is capped — see the remarks there.
+                        -->
                         <Border
                             AutomationId="WhatIfAnswerCard"
                             Margin="0,0,0,12"
-                            Padding="18"
-                            Style="{DynamicResource BorderTopHighlightBox}">
+                            Padding="18,16"
+                            Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                            Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="1.5">
                             <VerticalStackLayout Spacing="4">
                                 <Label
                                     AutomationId="WhatIfAnswerVerdict"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
                                     FontSize="{DynamicResource FontSizeBody}"
                                     Opacity="0.8"
                                     Text="{Binding AnswerVerdictCaption}"
-                                    TextColor="{DynamicResource LoanAppHighlightFgColor}" />
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                 <!--
-                                    One FormattedString, not three labels: the prototype runs the
-                                    symbol, the figure and "/mo spare" together on one line with the
-                                    tail at a smaller weight. Spans are also the only way to get the
-                                    sign right — AffordabilityCurrencySymbol carries the minus ("-$")
-                                    so a negative reads "-$6,328" and not "$-6,328".
+                                    One FormattedString, not three labels: the symbol, the figure and the
+                                    "monthly spare" tail run together on one line, the tail at a smaller
+                                    weight. Spans are also the only way to get the sign right —
+                                    AffordabilityCurrencySymbol carries the minus ("-$"), so a negative reads
+                                    "-$6,328" and not "$-6,328". IsAffordabilityNegative rather than the sign
+                                    of the string, for the same reason.
                                 -->
-                                <!--
-                                    The hero figure turns red when you are short. IsAffordabilityNegative
-                                    rather than the sign of the string: AffordabilityCurrencySymbol
-                                    already carries the minus, so the text itself is not a reliable
-                                    thing to test.
-                                -->
-                                <Label AutomationId="WhatIfAnswerAmount" TextColor="{DynamicResource LoanAppHighlightFgColor}">
-                                    <Label.Triggers>
-                                        <DataTrigger
-                                            Binding="{Binding IsAffordabilityNegative}"
-                                            TargetType="Label"
-                                            Value="True">
-                                            <Setter Property="TextColor" Value="{DynamicResource LoanAppNegativeValueOnHighlightColor}" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
+                                <Label
+                                    AutomationId="WhatIfAnswerAmount"
+                                    TextColor="{Binding IsAffordabilityNegative, Converter={StaticResource NegativeToThemeColorConverter}}">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span
@@ -120,18 +129,38 @@
                                     </Label.FormattedText>
                                 </Label>
                                 <!--
-                                    One card covers both states: AnswerSpareBasis says what the
-                                    figure is net of when there is one, and falls back to the
-                                    "record your income & expenses" / trial prompt when there is
-                                    not. Same idiom as the Loan summary box, so no inverse-boolean
-                                    converter is needed.
+                                    One card covers both states: AnswerSpareBasis says what the figure is net
+                                    of when there is one, and falls back to the "record your income &amp;
+                                    expenses" / trial prompt when there is not.
                                 -->
                                 <Label
                                     AutomationId="WhatIfAnswerBasis"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
                                     FontSize="{DynamicResource FontSizeSmall}"
                                     Opacity="0.75"
                                     Text="{Binding AnswerSpareBasis}"
-                                    TextColor="{DynamicResource LoanAppHighlightFgColor}" />
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+
+                                <BoxView
+                                    Margin="0,8,0,6"
+                                    BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                    HeightRequest="1"
+                                    Opacity="0.2" />
+
+                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                        <Label AutomationId="WhatIfAnswerRepayment" FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" HorizontalTextAlignment="Center" Text="{Binding AnswerRepaymentDisplay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" HorizontalTextAlignment="Center" Opacity="0.7" Text="repayment" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                        <Label AutomationId="WhatIfAnswerNetIncome" FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" HorizontalTextAlignment="Center" Text="{Binding AnswerNetIncomeDisplay}" TextColor="{Binding AnswerNetIncomeIsNegative, Converter={StaticResource NegativeToThemeColorConverter}}" />
+                                        <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" HorizontalTextAlignment="Center" Opacity="0.7" Text="net income" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                        <Label AutomationId="WhatIfAnswerIncomeShare" FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" HorizontalTextAlignment="Center" Text="{Binding AnswerRepaymentShareOfIncome}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" HorizontalTextAlignment="Center" Opacity="0.7" Text="of income" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                </Grid>
                             </VerticalStackLayout>
                         </Border>
                                 <Label
@@ -141,62 +170,7 @@
                                     Text="{DynamicResource LoanAppEstimateMicrocopy}"
                                     TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
 
-                                <!--
-                                    The prototype's three boxes under the hero. "of income" is the
-                                    MONTHLY repayment as a share of GROSS monthly income — the
-                                    standard payment-to-income ratio. The prototype's own 35% does
-                                    not reconcile with its $2,792/$6,000 (that is 46.5%), so the
-                                    definition is pinned in AnswerRepaymentShareOfIncome rather
-                                    than copied from the mock. Both halves of the ratio have to be
-                                    monthly, and the display is capped — see the remarks there.
-                                -->
-                                <Grid
-                                    Margin="0,0,0,12"
-                                    ColumnDefinitions="*,*,*"
-                                    ColumnSpacing="8">
-                                    <Border
-                                        Grid.Column="0"
-                                        Padding="10"
-                                        Style="{DynamicResource BorderTopHighlightBox}">
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label AutomationId="WhatIfAnswerRepayment" HorizontalTextAlignment="Center" Style="{DynamicResource LabelThreeBoxAmountStyle}" Text="{Binding AnswerRepaymentDisplay}" />
-                                            <Label HorizontalTextAlignment="Center" Style="{DynamicResource LabelThreeBoxTextStyle}" Text="repayment" />
-                                        </VerticalStackLayout>
-                                    </Border>
-                                    <Border
-                                        Grid.Column="1"
-                                        Padding="10"
-                                        Style="{DynamicResource BorderTopHighlightBox}">
-                                        <VerticalStackLayout Spacing="2">
-                                            <!--
-                                                Goes red only when the figure is actually negative,
-                                                driven by the VM flag rather than by parsing the
-                                                formatted string. On the highlight card, which is
-                                                pale in every theme, so the deep variant.
-                                            -->
-                                            <Label AutomationId="WhatIfAnswerNetIncome" HorizontalTextAlignment="Center" Style="{DynamicResource LabelThreeBoxAmountStyle}" Text="{Binding AnswerNetIncomeDisplay}">
-                                                <Label.Triggers>
-                                                    <DataTrigger
-                                                        Binding="{Binding AnswerNetIncomeIsNegative}"
-                                                        TargetType="Label"
-                                                        Value="True">
-                                                        <Setter Property="TextColor" Value="{DynamicResource LoanAppNegativeValueOnHighlightColor}" />
-                                                    </DataTrigger>
-                                                </Label.Triggers>
-                                            </Label>
-                                            <Label HorizontalTextAlignment="Center" Style="{DynamicResource LabelThreeBoxTextStyle}" Text="net income" />
-                                        </VerticalStackLayout>
-                                    </Border>
-                                    <Border
-                                        Grid.Column="2"
-                                        Padding="10"
-                                        Style="{DynamicResource BorderTopHighlightBox}">
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label AutomationId="WhatIfAnswerIncomeShare" HorizontalTextAlignment="Center" Style="{DynamicResource LabelThreeBoxAmountStyle}" Text="{Binding AnswerRepaymentShareOfIncome}" />
-                                            <Label HorizontalTextAlignment="Center" Style="{DynamicResource LabelThreeBoxTextStyle}" Text="of income" />
-                                        </VerticalStackLayout>
-                                    </Border>
-                                </Grid>
+                                
                                 
                                 <!--
                                     The same explanation card the nine scenario pages use, with this user's own figures
@@ -278,7 +252,7 @@
                                     <Border.Content>
                                         <chart:SfCartesianChart Margin="4,8,8,4">
                                             <chart:SfCartesianChart.Legend>
-                                                <chart:ChartLegend Placement="Bottom">
+                                                <chart:ChartLegend Placement="Bottom" ToggleSeriesVisibility="True">
                                                     <chart:ChartLegend.LabelStyle>
                                                         <chart:ChartLegendLabelStyle
                                                             FontFamily="{DynamicResource DefaultFontFamily}"
@@ -294,27 +268,41 @@
                                                     anything numeric — it would render 2027 as
                                                     "$2K".
                                                 -->
-                                                <chart:CategoryAxis PlotOffsetEnd="4">
+                                                <chart:CategoryAxis
+                                                    EdgeLabelsDrawingMode="Fit"
+                                                    LabelPlacement="BetweenTicks"
+                                                    PlotOffsetEnd="4"
+                                                    ShowMajorGridLines="False">
+                                                    <chart:CategoryAxis.MajorTickStyle>
+                                                        <chart:ChartAxisTickStyle TickSize="0" />
+                                                    </chart:CategoryAxis.MajorTickStyle>
                                                     <chart:CategoryAxis.LabelStyle>
                                                         <chart:ChartAxisLabelStyle
                                                             FontFamily="{DynamicResource DefaultFontFamily}"
-                                                            FontSize="{DynamicResource FontSizeXS}"
+                                                            FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                             TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                     </chart:CategoryAxis.LabelStyle>
                                                 </chart:CategoryAxis>
                                             </chart:SfCartesianChart.XAxes>
                                             <chart:SfCartesianChart.YAxes>
-                                                <chart:NumericalAxis LabelCreated="OnAnswerChartValueLabelCreated" ShowMajorGridLines="True">
+                                                <chart:NumericalAxis LabelCreated="OnAnswerChartValueLabelCreated" RangePadding="None" ShowMajorGridLines="False">
                                                     <chart:NumericalAxis.LabelStyle>
                                                         <chart:ChartAxisLabelStyle
                                                             FontFamily="{DynamicResource DefaultFontFamily}"
-                                                            FontSize="{DynamicResource FontSizeXS}"
+                                                            FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                             TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                     </chart:NumericalAxis.LabelStyle>
+                                                    <chart:NumericalAxis.AxisLineStyle>
+                                                        <chart:ChartLineStyle StrokeWidth="0" />
+                                                    </chart:NumericalAxis.AxisLineStyle>
+                                                    <chart:NumericalAxis.MajorTickStyle>
+                                                        <chart:ChartAxisTickStyle TickSize="0" />
+                                                    </chart:NumericalAxis.MajorTickStyle>
                                                 </chart:NumericalAxis>
                                             </chart:SfCartesianChart.YAxes>
                                             <chart:SfCartesianChart.Series>
                                                 <chart:StackingColumnSeries
+                                                    EnableAnimation="True"
                                                     x:Name="AnswerPrincipalSeries"
                                                     Fill="{DynamicResource LoanAppChartColor1}"
                                                     Label="Principal"
@@ -322,6 +310,7 @@
                                                     XBindingPath="Name"
                                                     YBindingPath="Value" />
                                                 <chart:StackingColumnSeries
+                                                    EnableAnimation="True"
                                                     x:Name="AnswerInterestSeries"
                                                     Fill="{DynamicResource LoanAppChartColor2}"
                                                     Label="Interest"
@@ -925,22 +914,36 @@
                                         TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
 
 
-                                    <!--  Summary bar  -->
-                                    <customControls:ThreeColumnBorderedContentView x:Name="ProjectionSummaryBar" Box3Visible="False">
-                                        <customControls:ThreeColumnBorderedContentView.FormattedText1>
-                                            <FormattedString>
-                                                <!--  The break is written with the figure in UpdateProjectionSummaryBar — see the note there.  -->
-                                                <Span x:Name="ProjectionIncomeSpan" Style="{DynamicResource SpanThreeBoxAmountStyle}" />
-                                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text="Projected Income" />
-                                            </FormattedString>
-                                        </customControls:ThreeColumnBorderedContentView.FormattedText1>
-                                        <customControls:ThreeColumnBorderedContentView.FormattedText2>
-                                            <FormattedString>
-                                                <Span x:Name="ProjectionExpenseSpan" Style="{DynamicResource SpanThreeBoxAmountStyle}" />
-                                                <Span Style="{DynamicResource SpanThreeBoxTextStyle}" Text="Projected Expense" />
-                                            </FormattedString>
-                                        </customControls:ThreeColumnBorderedContentView.FormattedText2>
-                                    </customControls:ThreeColumnBorderedContentView>
+                                    <!--  Summary: hero card, same construction as the other tabs'.  -->
+                                    <Border
+                                        x:Name="ProjectionSummaryBar"
+                                        Padding="14,12"
+                                        Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                                        Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                                        StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="1.5">
+                                        <Grid ColumnDefinitions="*,1,*" ColumnSpacing="10">
+                                            <Label Grid.Column="0" FontFamily="{DynamicResource DefaultFontFamily}" HorizontalTextAlignment="Center" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <!--  The break is written with the figure in UpdateProjectionSummaryBar — see the note there.  -->
+                                                        <Span x:Name="ProjectionIncomeSpan" FontAttributes="Bold" FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{OnIdiom Phone=26, Tablet=38, Desktop=38, Default=26}" />
+                                                        <Span FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" Text="Projected Income" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <BoxView Grid.Column="1" BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.2" WidthRequest="1" />
+                                            <Label Grid.Column="2" FontFamily="{DynamicResource DefaultFontFamily}" HorizontalTextAlignment="Center" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <!--  The break is written with the figure in UpdateProjectionSummaryBar — see the note there.  -->
+                                                        <Span x:Name="ProjectionExpenseSpan" FontAttributes="Bold" FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{OnIdiom Phone=26, Tablet=38, Desktop=38, Default=26}" />
+                                                        <Span FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" Text="Projected Expense" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                        </Grid>
+                                    </Border>
                             </VerticalStackLayout>
 
                             <ScrollView
@@ -1014,23 +1017,21 @@
                                                             ShowMajorGridLines="False">
                                                             <chart:CategoryAxis.LabelStyle>
                                                                 <chart:ChartAxisLabelStyle
-                                                                    FontAttributes="Bold"
                                                                     FontFamily="{DynamicResource DefaultFontFamily}"
-                                                                    FontSize="{DynamicResource LoanAppTextChartAxis}"
+                                                                    FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                                     TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                             </chart:CategoryAxis.LabelStyle>
                                                             <chart:CategoryAxis.MajorTickStyle>
-                                                                <chart:ChartAxisTickStyle TickSize="8" />
+                                                                <chart:ChartAxisTickStyle TickSize="0" />
                                                             </chart:CategoryAxis.MajorTickStyle>
                                                         </chart:CategoryAxis>
                                                     </chart:SfCartesianChart.XAxes>
                                                     <chart:SfCartesianChart.YAxes>
-                                                        <chart:NumericalAxis LabelCreated="OnProjectionAxisLabelCreated">
+                                                        <chart:NumericalAxis LabelCreated="OnProjectionAxisLabelCreated" RangePadding="None" ShowMajorGridLines="False">
                                                             <chart:NumericalAxis.LabelStyle>
                                                                 <chart:ChartAxisLabelStyle
-                                                                    FontAttributes="Bold"
                                                                     FontFamily="{DynamicResource DefaultFontFamily}"
-                                                                    FontSize="{DynamicResource LoanAppTextChartAxis}"
+                                                                    FontSize="{OnIdiom Phone=9, Tablet=13, Desktop=13, Default=9}"
                                                                     TextColor="{DynamicResource LoanAppChartAxisTextColor}" />
                                                             </chart:NumericalAxis.LabelStyle>
                                                             <chart:NumericalAxis.AxisLineStyle>

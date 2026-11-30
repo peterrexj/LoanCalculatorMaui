@@ -192,6 +192,75 @@ Tail a specific shard's log while it runs:
 Get-Content TestResults\uitest-android-shard0\shard.log -Wait
 ```
 
+### 4.4 Saved loans, Compare, and the store screenshots
+
+Everything here runs from `src/Tests/LoanCalculator.UITests`. **Build first** (omit `--no-build`) the
+first time after pulling these changes: the new screens only exist in a fresh build, and
+`--no-build` would test the old one (see the staleness check in §4.1).
+
+**The new tests** — `SavedLoansTests`, category `SavedLoans` (7 cases, see TEST-CASES.md §2c):
+
+```bash
+# iPhone
+./run-uitests.sh --ios --filter "TestCategory=SavedLoans"
+# iPad (tablet layout)
+./run-uitests.sh --ios --device "iPad Pro 13-inch (M5)" --filter "TestCategory=SavedLoans"
+# Android phone
+./run-uitests.sh --android --avd Medium_Phone_API_36.1 --filter "TestCategory=SavedLoans"
+# Android 10" tablet — list your AVDs, pick the tablet one
+emulator -list-avds
+./run-uitests.sh --android --avd <tablet-avd-name> --filter "TestCategory=SavedLoans"
+
+# Windows, Android only
+pwsh ./run-uitests-windows-android.ps1 -Avd Medium_Phone_API_36.1 -Filter "TestCategory=SavedLoans"
+pwsh ./run-uitests-windows-android.ps1 -Avd <tablet-avd-name> -Filter "TestCategory=SavedLoans"
+
+# one case
+./run-uitests.sh --ios --no-build --filter "Name=CompareNamesTheCheaperLoanInItsHeadline"
+```
+
+Everything else that touches the Loan tab was re-checked against the new hero card, so also run the
+regular suites on each device: `--filter "TestCategory=Smoke"`, then `--filter "TestCategory=Calculation"`
+and `--filter "TestCategory=EdgeCase"` (add `-Filter` in the PowerShell form).
+
+**Store screenshots** — `StoreScreenshots`, category `Store`. Point `UITEST_ARTIFACTS` at the folder
+`make_store_images.py` reads, so the files land in place with the right names
+(`<Prefix>-default-NN-name.png`):
+
+```bash
+CAPS="$PWD/../../../Resources/Images/Screenshots/Captures"
+
+# iPhone 6.9"
+UITEST_ARTIFACTS="$CAPS/ios-iphone-6.9"  ./run-uitests.sh --ios --device "iPhone 17 Pro Max" --filter "TestCategory=Store"
+# iPad 13"
+UITEST_ARTIFACTS="$CAPS/ios-ipad-13"     ./run-uitests.sh --ios --device "iPad Pro 13-inch (M5)" --filter "TestCategory=Store"
+# Android phone
+UITEST_ARTIFACTS="$CAPS/android-phone"   ./run-uitests.sh --android --avd Medium_Phone_API_36.1 --filter "TestCategory=Store"
+# Android 10" tablet (new folder; make_store_images.py has no 'android-tablet' device entry yet)
+UITEST_ARTIFACTS="$CAPS/android-tablet-10" ./run-uitests.sh --android --avd <tablet-avd-name> --filter "TestCategory=Store"
+```
+
+Windows (Android only): `$env:UITEST_ARTIFACTS = "<repo>\Resources\Images\Screenshots\Captures\android-phone"` then
+`pwsh ./run-uitests-windows-android.ps1 -Avd Medium_Phone_API_36.1 -Filter "TestCategory=Store"`.
+
+What the fixture now captures, beyond the old set: `default-23-my-loans` and `default-24-compare`
+(it seeds two saved loans, "Variable 6.10%" and "Fixed 5.25%", and leaves the live loan at 6.10% so
+Compare has a clear cheaper side), plus `landscape-01…04` from a separate `CaptureLandscape` test that
+rotates the device and **always rotates back**. If rotation is unsupported it is reported as ignored,
+not failed. `CaptureOtherThemes` is iOS-only. Read `store-report.txt` in the same folder for anything
+it could not reach.
+
+Then build the images (new heroes `compare` and `myloans` are already in `make_store_images.py`;
+a missing capture is reported and skipped):
+
+```bash
+cd ../../../Resources/Images/Screenshots
+python3 make_store_images.py iphone ipad android -s 1,2
+```
+
+Not built yet: the Android tablet device entry, landscape layouts and the 1024×500 feature graphic
+(plan/ThirdImprovement/README.md §4).
+
 ### 4.3 Reading results
 
 - `src/Tests/LoanCalculator.UITests/README.md` — setup, running, architecture, writing a test

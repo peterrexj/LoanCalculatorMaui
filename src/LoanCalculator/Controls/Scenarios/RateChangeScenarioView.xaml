@@ -86,63 +86,41 @@
 
                 <BoxView Style="{DynamicResource LoanAppSeparatorStyle}" />
 
-                <!--  Impact tiles  -->
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <!--  New Rate  -->
-                    <Border Grid.Column="0" Padding="10,8" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="NEW RATE" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                            <Label AutomationId="WhatIfRateNewRate" FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding RateChangeNewRate}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                <!--
+                    Hero panel. Monthly change leads and is coloured by direction: an increase is the
+                    ordinary negative colour, a saving the positive one. A converter on the bool, not a
+                    DataTrigger — and not a tinted tile, which fought the dark card.
+                -->
+                <Border Padding="14,12" Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                    Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                    StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1.5">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,1,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" Opacity="0.75" Text="NEW RATE" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label AutomationId="WhatIfRateNewRate" FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeXL}" Text="{Binding RateChangeNewRate}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                    <!--  Monthly change — tinted amber (increase) or teal (saving)  -->
-                    <Border Grid.Column="1" Padding="10,8" BackgroundColor="{DynamicResource LoanAppChartColor2}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <Border.Triggers>
-                            <DataTrigger Binding="{Binding RateChangeDiffIsPositive}" TargetType="Border" Value="False">
-                                <Setter Property="BackgroundColor" Value="{DynamicResource LoanAppChartColor1}" />
-                            </DataTrigger>
-                        </Border.Triggers>
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.85" Text="MONTHLY CHANGE" TextColor="{DynamicResource LoanAppChartDataMarkerTextColor2}">
-                                <Label.Triggers>
-                                    <DataTrigger Binding="{Binding RateChangeDiffIsPositive}" TargetType="Label" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource LoanAppChartDataMarkerTextColor1}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding RateChangeMonthlyDiff}" TextColor="{DynamicResource LoanAppChartDataMarkerTextColor2}">
-                                <Label.Triggers>
-                                    <DataTrigger Binding="{Binding RateChangeDiffIsPositive}" TargetType="Label" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource LoanAppChartDataMarkerTextColor1}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                            <BoxView Grid.Column="1" BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.2" WidthRequest="1" />
+                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" Opacity="0.75" Text="MONTHLY CHANGE" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeXL}" Text="{Binding RateChangeMonthlyDiff}" TextColor="{Binding RateChangeDiffIsPositive, Converter={StaticResource NegativeToThemeColorConverter}, ConverterParameter=LoanAppPositiveValueColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                </Grid>
-
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Padding="10,8" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="NEW MONTHLY" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                            <Label AutomationId="WhatIfRateNewMonthly" FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="{Binding RateChangeMonthlyRepayment}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                        </Grid>
+                        <BoxView BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" HeightRequest="1" Opacity="0.2" />
+                        <Grid ColumnDefinitions="*,1,*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" Opacity="0.75" Text="NEW MONTHLY" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label AutomationId="WhatIfRateNewMonthly" FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="{Binding RateChangeMonthlyRepayment}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Column="1" Padding="10,8" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" StrokeShape="RoundRectangle 8" StrokeThickness="0">
-                        <VerticalStackLayout Spacing="2">
-                            <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="TOTAL INTEREST" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="{Binding RateChangeTotalInterest}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <BoxView Grid.Column="1" BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.2" WidthRequest="1" />
+                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontSize="{DynamicResource FontSizeSmall}" Opacity="0.75" Text="TOTAL INTEREST" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            <Label FontFamily="{DynamicResource DefaultFontFamily}" FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="{Binding RateChangeTotalInterest}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
-                    </Border>
-                </Grid>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
 
                 <!--  Chart: Annual principal/interest breakdown + balance at new rate  -->
                 <Border
@@ -165,11 +143,11 @@
                                 <chart:ChartLegend Placement="Bottom" LabelStyle="{chart:ChartLegendLabelStyle TextColor={DynamicResource LoanAppChartLegendTextColor}, FontSize=10}"/>
                             </chart:SfCartesianChart.Legend>
                             <chart:SfCartesianChart.XAxes>
-                                <chart:CategoryAxis Name="rateXAxis" ShowMajorGridLines="False" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"/>
+                                <chart:CategoryAxis Name="rateXAxis" ShowMajorGridLines="False" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"><chart:CategoryAxis.MajorTickStyle><chart:ChartAxisTickStyle TickSize="0" /></chart:CategoryAxis.MajorTickStyle></chart:CategoryAxis>
                             </chart:SfCartesianChart.XAxes>
                             <chart:SfCartesianChart.YAxes>
-                                <chart:NumericalAxis Name="rateLeftAxis" RangePadding="None" LabelCreated="OnWhatIfAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"/>
-                                <chart:NumericalAxis Name="rateRightAxis" CrossAxisName="rateXAxis" CrossesAt="1.7976931348623157E+308" RenderNextToCrossingValue="True" ShowMajorGridLines="False" LabelCreated="OnWhatIfAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"/>
+                                <chart:NumericalAxis ShowMajorGridLines="False" Name="rateLeftAxis" RangePadding="None" LabelCreated="OnWhatIfAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"><chart:NumericalAxis.AxisLineStyle><chart:ChartLineStyle StrokeWidth="0" /></chart:NumericalAxis.AxisLineStyle><chart:NumericalAxis.MajorTickStyle><chart:ChartAxisTickStyle TickSize="0" /></chart:NumericalAxis.MajorTickStyle></chart:NumericalAxis>
+                                <chart:NumericalAxis Name="rateRightAxis" CrossAxisName="rateXAxis" CrossesAt="1.7976931348623157E+308" RenderNextToCrossingValue="True" ShowMajorGridLines="False" LabelCreated="OnWhatIfAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"><chart:NumericalAxis.AxisLineStyle><chart:ChartLineStyle StrokeWidth="0" /></chart:NumericalAxis.AxisLineStyle><chart:NumericalAxis.MajorTickStyle><chart:ChartAxisTickStyle TickSize="0" /></chart:NumericalAxis.MajorTickStyle></chart:NumericalAxis>
                             </chart:SfCartesianChart.YAxes>
                             <chart:StackingColumnSeries ItemsSource="{Binding RateChangePrincipalData}" XBindingPath="Name" YBindingPath="Value" YAxisName="rateLeftAxis" Label="Principal" LegendIcon="Rectangle" Fill="{DynamicResource LoanAppChartColorSeries1}"/>
                             <chart:StackingColumnSeries ItemsSource="{Binding RateChangeInterestData}" XBindingPath="Name" YBindingPath="Value" YAxisName="rateLeftAxis" Label="Interest" LegendIcon="Rectangle" Fill="{DynamicResource LoanAppChartColorSeries2}"/>

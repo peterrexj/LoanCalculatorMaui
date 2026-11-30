@@ -102,6 +102,77 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
         }
 
         [Test]
+        public void HeroLabels_FrequencyIsCapitalised_AndPaidOffIsTodayPlusTerm()
+        {
+            var vm = BuildInitialized(propertyAmount: 600_000, depositDirect: 100_000, termYears: 25);
+            vm.HomeLoanInfo.PaymentSummary = HomeLoanCalculator.CalculateHomeLoanPayments(
+                vm.HomeLoanInfo.LoanAmount, vm.HomeLoanInfo.HomeLoanRepaymentRequest);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(vm.RepaymentFrequencyTitle, Is.EqualTo("Monthly payment"));
+                Assert.That(vm.PaidOffLabel, Is.EqualTo($"Paid off {DateTime.Today.AddMonths(25 * 12 - 1):MMM yyyy}"));
+            });
+        }
+
+        [TestCase(0, true, false, false)]
+        [TestCase(1, false, true, false)]
+        [TestCase(2, false, false, true)]
+        public void FrequencyChips_ExactlyOneIsSelected_AndFollowsTheIndex(int index, bool monthly, bool fortnightly, bool weekly)
+        {
+            var vm = BuildInitialized();
+
+            vm.RepaymentFrequencySelectedIndex = index;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(vm.IsFrequencyMonthly, Is.EqualTo(monthly));
+                Assert.That(vm.IsFrequencyFortnightly, Is.EqualTo(fortnightly));
+                Assert.That(vm.IsFrequencyWeekly, Is.EqualTo(weekly));
+            });
+        }
+
+        [Test]
+        public void PaidOffLabel_IsEmptyBeforeAPaymentExists()
+        {
+            var vm = BuildInitialized();
+            vm.HomeLoanInfo.PaymentSummary = new PaymentSummary();
+
+            Assert.That(vm.PaidOffLabel, Is.Empty);
+        }
+
+        [Test]
+        public void HeroVerdict_WithNoBudget_IsTheNeutralLabelAndKeepsTheWordEstimateOutOfThePrompt()
+        {
+            var vm = BuildInitialized();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Affordability"));
+                Assert.That(vm.AffordabilityHeroNote, Does.Not.Contain("estimate").Or.Contain("premium"));
+            });
+        }
+
+        [Test]
+        public void RepaymentSplit_PrincipalAndInterestSumToOne_AndMatchTheTotals()
+        {
+            var vm = BuildInitialized(propertyAmount: 600_000, depositDirect: 100_000);
+            // BuildInitialized leaves PaymentSummary empty; calculate it directly (no side effects,
+            // unlike EventsTriggerPriceUpdate - see the note on BuildWithBudget).
+            vm.HomeLoanInfo.PaymentSummary = HomeLoanCalculator.CalculateHomeLoanPayments(
+                vm.HomeLoanInfo.LoanAmount, vm.HomeLoanInfo.HomeLoanRepaymentRequest);
+            var pay = vm.HomeLoanInfo.PaymentSummary.Payment;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(vm.HasRepaymentSplit, Is.True);
+                Assert.That(vm.InterestShareOfRepayment, Is.EqualTo(pay.TotalInterestPayment / pay.TotalPayment).Within(1e-9));
+                Assert.That(vm.InterestShareOfRepayment + vm.PrincipalShareOfRepayment, Is.EqualTo(1.0).Within(1e-9));
+                Assert.That(vm.InterestShareOfRepayment, Is.InRange(0.01, 0.99));
+            });
+        }
+
+        [Test]
         public void RaisingTheAssetPrice_GrowsTheLoanAndLeavesTheDepositAlone()
         {
             var vm = BuildInitialized(propertyAmount: 600_000, depositDirect: 100_000);

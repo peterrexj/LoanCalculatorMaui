@@ -70,11 +70,28 @@ public sealed class ShellTabs(AppDriver app)
 
         // Confirm arrival rather than assuming the tap took — a tap that lands during a page
         // transition is silently swallowed, and this turns that into a clear failure.
+        if (app.Exists(anchor, TimeSpan.FromSeconds(4))) return;
+
+        // The tab itself can raise a page over itself: with no loan on file, arriving at Loan
+        // auto-launches Loan Details, which covers the page and the tab bar. That is the app working
+        // as designed, and it opens AFTER the tap, so the dismiss above could not have seen it.
+        ModalPages.DismissAny(app);
+
         if (app.Exists(anchor, TimeSpan.FromSeconds(25))) return;
 
         // Landed, but the page is still scrolled from an earlier visit. Recover once, which also
         // leaves the page at a consistent starting position for whatever runs next.
-        app.ScrollTo(anchor, maxSwipes: 8, up: true);
+        try
+        {
+            app.ScrollTo(anchor, maxSwipes: 8, up: true);
+        }
+        catch (AssertionException)
+        {
+            // Capture HERE: by the time the fixture's teardown runs, cleanup has navigated elsewhere
+            // and the saved screenshot shows a screen the test never saw fail.
+            Artifacts.CaptureFailure(app, $"ShellTabs-GoTo-{tab}");
+            throw;
+        }
     }
 
     /// <summary>

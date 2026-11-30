@@ -271,3 +271,32 @@ repayment year by year. Change them in `HERO` (see Part 2).
 - Numeric keypads cover the lower half of the screen and have no Return key, so shots of filled-in forms often include
   one. Retake those by hand if it matters (see "Taking or replacing a screenshot by hand").
 - Do not run `--fresh` on a device whose theme or data you set by hand.
+
+## Android 10" tablet, landscape, and the Play feature graphic
+
+```bash
+python3 make_store_images.py tablet10  -s 1          # portrait 1600x2560  -> Store/android-tablet-10/
+python3 make_store_images.py tablet10l -s 21,22      # landscape 2560x1600 -> Store/android-tablet-10-landscape/
+python3 make_feature_graphic.py                      # 1024x500            -> Store/feature-graphic/
+```
+
+- `tablet10` / `tablet10l` read the **iPad captures** (`Captures/ios-ipad-13`) as screen content, so
+  re-capture the iPad set after UI changes before rendering. They use their own list, `TABLET_HERO`
+  (schedule, scenarios and projection first), so the set differs from the phone one, which Play requires.
+- Styles 21/22 are the landscape layouts (headline left, device right); use them with `tablet10l` only.
+- A capture that doesn't exist yet (e.g. `24-compare` on iPad) is reported and skipped.
+- The feature graphic is drawn from scratch with Pillow, not cropped from a screenshot. Words and the
+  example figures are the `COPY` and `CARD` dicts at the top of `make_feature_graphic.py`.
+
+## Promo video (HTML)
+
+```bash
+python3 make_promo_video.py              # both formats -> Store/promo/16x9/index.html and 9x16/index.html
+python3 make_promo_video.py --list       # scenes, and which captures each needs
+```
+
+Open `index.html` in a browser: Space = pause, ←/→ = scene, F = fullscreen, R = restart. Query options:
+`?scene=3 ?loop ?paused ?speed=2 ?static ?record` (`?record` hides the cursor and progress bar so it can be
+screen-recorded to an MP4). `?static` turns the animation off, for stills. Edit the `SCENES` list at the top
+of the script to change words, order or screens. A scene whose captures are missing (saved loans, compare)
+is skipped with a warning. The phones are the iPhone captures, so recapture and re-run after UI changes.

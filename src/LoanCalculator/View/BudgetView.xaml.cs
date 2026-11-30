@@ -75,7 +75,7 @@ public partial class BudgetView : ContentPage
             // sort the asset list, then refresh the cross-tab affordability cache. Later visits
             // still redo the theme/affordability pass. Scrim it rather than leaving the user on a
             // page of stale figures with no sign anything is happening.
-            BusyOverlay.Show(_hasInitialized ? "Updating…" : "Loading your budget…");
+            if (!_hasInitialized) BusyOverlay.Show("Loading your budget…");
 
             // Yield one frame so the page skeleton renders before we do any work.
             await Task.Delay(100);
@@ -248,6 +248,7 @@ public partial class BudgetView : ContentPage
             {
                 Target = _viewModel.Income,
                 TitleNoun = "Income",
+                NamePlaceholder = "e.g. Salary",
                 NameAutomationId = "BudgetIncomeNameEntry",
                 AmountAutomationId = "BudgetIncomeAmountEntry",
                 SaveAutomationId = "BudgetIncomeSaveButton",
@@ -300,6 +301,7 @@ public partial class BudgetView : ContentPage
             {
                 Target = _viewModel.Expense,
                 TitleNoun = "Expense",
+                NamePlaceholder = "e.g. Groceries",
                 NameAutomationId = "BudgetExpenseNameEntry",
                 AmountAutomationId = "BudgetExpenseAmountEntry",
                 SaveAutomationId = "BudgetExpenseSaveButton",
@@ -441,6 +443,7 @@ public partial class BudgetView : ContentPage
             {
                 Target = _loanViewModel,
                 TitleNoun = "Asset Expense",
+                NamePlaceholder = "e.g. Legal fees",
                 NameAutomationId = "AssetExpenseNameEntry",
                 AmountAutomationId = "AssetExpenseAmountEntry",
                 SaveAutomationId = "AssetExpenseSaveButton",

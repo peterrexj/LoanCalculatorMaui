@@ -101,6 +101,36 @@ public class StoreScreenshots : CaptureFixtureBase
         }
     }
 
+    /// <summary>
+    /// Leaves two saved loans and a live loan that differs from the newest of them, so that both
+    /// the My loans list and the Compare page have something worth photographing. The live loan is
+    /// at 6.10% and the newest saved loan at 5.25%, so Compare has a clear cheaper side.
+    /// Everything is deleted first: names must not carry over from an earlier run.
+    /// </summary>
+    private void SeedSavedLoansForStore()
+    {
+        TestData.EnsureLoan(Tabs, Loan);
+        Tabs.GoTo(AppTab.Loan);
+
+        SavedLoans.Open();
+        SavedLoans.DeleteAll();
+        SavedLoans.Close();
+
+        // Oldest first: the list is newest-first and Compare defaults Plan B to the newest.
+        Loan.SetInterestRate("6.1");
+        SavedLoans.Open();
+        SavedLoans.SaveCurrentAs("Variable 6.10%");
+        SavedLoans.Close();
+
+        Loan.SetInterestRate("5.25");
+        SavedLoans.Open();
+        SavedLoans.SaveCurrentAs("Fixed 5.25%");
+        SavedLoans.Close();
+
+        // Back to 6.10% live, so Plan A (live) and Plan B (Fixed 5.25%) differ.
+        Loan.SetInterestRate("6.1");
+    }
+
     /// <summary>The core listing set, in whichever theme is currently active.</summary>
     private void CaptureHeroSet(string prefix)
     {
@@ -160,6 +190,13 @@ public class StoreScreenshots : CaptureFixtureBase
         });
         try { App.Tap("TransactionEntryCancelButton"); } catch { }
 
+        // Saved loans and Compare. Seeded here, after the other data entry, because it changes the
+        // live interest rate; it restores it, but the order keeps everything above on the original.
+        Try("seed saved loans", SeedSavedLoansForStore);
+        Capture("default-23-my-loans", () => { Tabs.GoTo(AppTab.Loan); SavedLoans.Open(); });
+        Capture("default-24-compare", SavedLoans.OpenCompare);
+        Try("close compare and my loans", () => { SavedLoans.CloseCompare(); SavedLoans.Close(); });
+
         Capture("default-22-settings", () => Tabs.GoTo(AppTab.Settings));
     }
 
@@ -187,6 +224,39 @@ public class StoreScreenshots : CaptureFixtureBase
             // Theme persists on the device; leave it on the default so later runs start from Dark.
             Tabs.GoTo(AppTab.Settings);
             Settings.SelectTheme("Dark");
+        }
+    }
+
+    /// <summary>
+    /// The listing screens rotated to landscape, for the landscape and tablet-landscape store images.
+    /// Orientation is reset in <c>finally</c>: it is a device setting that outlives the test, and a
+    /// device left sideways would fail every later run in a way that looks like a layout bug.
+    /// </summary>
+    [Test, Order(3)]
+    public void CaptureLandscape()
+    {
+        SeedMarketingData();
+
+        try
+        {
+            App.Raw.Orientation = OpenQA.Selenium.ScreenOrientation.Landscape;
+        }
+        catch (Exception ex)
+        {
+            Assert.Ignore($"This device or build cannot be rotated to landscape: {ex.Message.Split('\n')[0]}");
+        }
+
+        try
+        {
+            Capture("landscape-01-loan", () => { Tabs.GoTo(AppTab.Loan); Loan.OpenAssetTab(); });
+            Capture("landscape-02-schedule", Loan.OpenAmortisationTab);
+            Capture("landscape-03-whatif-answer", WhatIf.OpenAnswerTab);
+            Capture("landscape-04-budget-summary", () => { Tabs.GoTo(AppTab.Budget); Budget.OpenSummaryTab(); });
+        }
+        finally
+        {
+            try { App.Raw.Orientation = OpenQA.Selenium.ScreenOrientation.Portrait; }
+            catch { /* nothing more can be done from here */ }
         }
     }
 }

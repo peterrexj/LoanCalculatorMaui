@@ -23,6 +23,9 @@ internal static class ModalPages
     private static readonly string[] DismissButtons =
     [
         "SettingsDisclaimerCloseButton",
+        // Compare opens on top of My loans, so it must be closed first.
+        "CompareCloseButton",
+        "SavedLoansCloseButton",
         "SettingsPrivacyCloseButton",
         "ScenarioBackButton",
         "AmortisationBackButton",

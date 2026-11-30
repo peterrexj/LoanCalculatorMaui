@@ -535,8 +535,11 @@ public sealed class AppDriver : IDisposable
     {
         var element = Find(automationId, timeout);
 
+        // iOS exposes a Label that carries a tap gesture (the Loan hero's verdict link and note) as an
+        // XCUIElementTypeButton, not StaticText, so Buttons are collected too. Android needs nothing
+        // extra: android.widget.Button is a TextView.
         var textNodes = Platform == TestPlatform.iOS
-            ? ".//XCUIElementTypeStaticText | .//XCUIElementTypeTextField"
+            ? ".//XCUIElementTypeStaticText | .//XCUIElementTypeTextField | .//XCUIElementTypeButton"
             : ".//android.widget.TextView | .//android.widget.EditText";
 
         var parts = new List<string>();
@@ -652,6 +655,77 @@ public sealed class AppDriver : IDisposable
         catch (StaleElementReferenceException)
         {
             FindByText(text, timeout).Click();
+        }
+    }
+
+    // ── Native dialogs ───────────────────────────────────────────────────────────
+    //
+    // DisplayAlert / DisplayPromptAsync are NATIVE dialogs: their controls carry no AutomationId,
+    // and their button text differs by platform ("Save" on iOS, "SAVE" on Android). Matching by text
+    // is also ambiguous when the screen behind has a control with the same word ("Delete" is both a
+    // row chip and the confirmation button). So these are addressed by dialog structure instead.
+
+    private static string DialogTextField =>
+        UITestConfig.Platform == TestPlatform.iOS
+            ? "//XCUIElementTypeAlert//XCUIElementTypeTextField"
+            : "//android.widget.EditText";
+
+    /// <summary>The dialog's affirmative button: the one that is not "Cancel" (iOS), or <c>button1</c> (Android).</summary>
+    private static string DialogAcceptButton =>
+        UITestConfig.Platform == TestPlatform.iOS
+            ? "//XCUIElementTypeAlert//XCUIElementTypeButton[@name!='Cancel']"
+            : "//*[@resource-id='android:id/button1']";
+
+    private static string DialogCancelButton =>
+        UITestConfig.Platform == TestPlatform.iOS
+            ? "//XCUIElementTypeAlert//XCUIElementTypeButton[@name='Cancel']"
+            : "//*[@resource-id='android:id/button2']";
+
+    /// <summary>Replaces the text in the open prompt dialog.</summary>
+    public void EnterTextInPrompt(string text)
+    {
+        var field = WaitForXPath(DialogTextField, "a text field in the open prompt dialog");
+        field.Click();
+        field.Clear();
+        field.SendKeys(text);
+    }
+
+    /// <summary>Taps the open dialog's affirmative button (Save / Delete / Update / OK).</summary>
+    public void AcceptDialog() => WaitForXPath(DialogAcceptButton, "the open dialog's accept button").Click();
+
+    /// <summary>Taps the open dialog's Cancel button.</summary>
+    public void CancelDialog() => WaitForXPath(DialogCancelButton, "the open dialog's cancel button").Click();
+
+    /// <summary>True when a native dialog with an accept button is showing.</summary>
+    public bool DialogIsOpen(TimeSpan? timeout = null)
+    {
+        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(3));
+        while (true)
+        {
+            try { if (Raw.FindElements(MobileBy.XPath(DialogAcceptButton)).Any()) return true; }
+            catch (WebDriverException) { /* transient tree rebuild */ }
+
+            if (DateTime.UtcNow >= deadline) return false;
+            Thread.Sleep(PollInterval);
+        }
+    }
+
+    private AppiumElement WaitForXPath(string xpath, string describe)
+    {
+        var deadline = DateTime.UtcNow + UITestConfig.DefaultTimeout;
+        while (true)
+        {
+            try
+            {
+                var found = Raw.FindElements(MobileBy.XPath(xpath)).Cast<AppiumElement>().FirstOrDefault();
+                if (found != null) return found;
+            }
+            catch (WebDriverException) { /* transient tree rebuild */ }
+
+            if (DateTime.UtcNow >= deadline)
+                throw new AssertionException($"Timed out waiting for {describe} on {Platform}.");
+
+            Thread.Sleep(PollInterval);
         }
     }
 
@@ -784,6 +858,31 @@ public sealed class AppDriver : IDisposable
 
         // Clear() is unreliable on some MAUI/Syncfusion fields — fall back to backspaces.
         element.SendKeys(string.Concat(Enumerable.Repeat(Keys.Backspace, remaining.Length + 2)));
+    }
+
+    /// <summary>
+    /// Taps the ✓ iOS 26 draws just above the top-right of a numeric keypad (which has no Return
+    /// key). Returns false when there is no keyboard or this is not iOS.
+    /// </summary>
+    public bool TapKeyboardDoneAccessory()
+    {
+        if (Platform != TestPlatform.iOS) return false;
+
+        try
+        {
+            var keyboard = Raw.FindElements(MobileBy.XPath("//XCUIElementTypeKeyboard")).FirstOrDefault();
+            if (keyboard is null) return false;
+
+            var origin = keyboard.Location;
+            var size = keyboard.Size;
+            TapAt(origin.X + size.Width - 40, origin.Y - 39);
+            Thread.Sleep(400);
+            return true;
+        }
+        catch (WebDriverException)
+        {
+            return false;
+        }
     }
 
     public void DismissKeyboard()

@@ -25,6 +25,7 @@ public partial class TransactionEntryPage : ContentPage
     {
         public required ExpenseEntryViewBaseModel Target { get; init; }
         public required string TitleNoun { get; init; }
+        public string NamePlaceholder { get; init; } = "e.g. Name";
         public required string NameAutomationId { get; init; }
         public required string AmountAutomationId { get; init; }
         public required string SaveAutomationId { get; init; }
@@ -59,6 +60,7 @@ public partial class TransactionEntryPage : ContentPage
         BindingContext = config.Target;
 
         lblTitle.Text = $"{config.TitleNoun} Entry";
+        entryName.Placeholder = config.NamePlaceholder;
         entryName.AutomationId = config.NameAutomationId;
         entryAmount.AutomationId = config.AmountAutomationId;
         btnSave.AutomationId = config.SaveAutomationId;

@@ -45,7 +45,12 @@ public partial class LoanView : ContentPage
         // The affordability box links through to the full answer. Assigned here rather than bound
         // in XAML because switching Shell tabs is a MAUI concern and this page's BindingContext is
         // LoanViewModel, which lives in Core and must stay ignorant of Shell.
-        LoanSummaryBox.Box3Command = new Command(() => _ = GoToWhatIfAnswerAsync());
+        // The verdict is three cells in a shared grid (so the figures line up with the payment's),
+        // not one container, so each cell carries the tap. A transparent overlay would be one
+        // gesture, but iOS does not reliably hit-test fully transparent views.
+        var openAnswer = new Command(() => _ = GoToWhatIfAnswerAsync());
+        foreach (var cell in new Microsoft.Maui.Controls.View[] { VerdictCaption, VerdictFigure, VerdictNote })
+            cell.GestureRecognizers.Add(new TapGestureRecognizer { Command = openAnswer });
 
         // Subscribe once — auto-show wizard after the disclaimer is accepted on first launch
         SharedServiceCore.DisclaimerAccepted += OnDisclaimerAccepted;
@@ -204,7 +209,6 @@ public partial class LoanView : ContentPage
 #if IOS || MACCATALYST
         // No ApplyToTabView: this page no longer has a tab strip, and passing a removed
         // element would null-ref rather than fail visibly.
-        SyncfusionIosTouchFix.ApplyToSegmentedControl(SegmentedRepaymentFrequency);
         // None of this page's expanders have an x:Name, so the fix walks the tree for them.
         SyncfusionIosTouchFix.ApplyToExpanders(this);
 #endif
@@ -558,6 +562,41 @@ public partial class LoanView : ContentPage
     {
         if (_viewModel.LoanTermInYears > 1)
             _viewModel.LoanTermInYears -= 1;
+    }
+
+    // ── Saved loans ──────────────────────────────────────────────────────────
+    private bool _isSavedLoansOpen;
+
+    private void OnMyLoansTapped(object? sender, TappedEventArgs e) => _ = LaunchSavedLoansAsync();
+
+    private async Task LaunchSavedLoansAsync()
+    {
+        if (_isSavedLoansOpen) return;
+        _isSavedLoansOpen = true;
+
+        try
+        {
+            var page = ServiceLocator.GetService<SavedLoansPage>();
+            if (page is null) return;
+
+            await Navigation.PushModalAsync(page);
+            await page.Completion;
+        }
+        catch (Exception ex)
+        {
+            _errorHandlingService.HandleException(ex);
+        }
+        finally
+        {
+            // Always clear the latch, or the link is dead for the rest of the session.
+            _isSavedLoansOpen = false;
+        }
+    }
+
+    private void OnFrequencyChipTapped(object? sender, EventArgs e)
+    {
+        if (sender is LoanCalculatorMaui.Controls.FrequencyChip chip)
+            _viewModel.RepaymentFrequencySelectedIndex = chip.Index;
     }
 
     private void OnLoanTermIncrease(object sender, EventArgs e)

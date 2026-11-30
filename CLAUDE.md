@@ -315,6 +315,7 @@ Calibri was removed — it is proprietary Microsoft IP and cannot be redistribut
 **When adding UI, always use `{DynamicResource DefaultFontFamily}` for `FontFamily`** — never `StaticResource` and never a hard-coded font name, or that control will not follow the user's choice.
 
 - UI fonts in `src/LoanCalculator/Resources/Fonts/`: Lato, Nunito, Quicksand, Raleway, Merriweather, SourceSerif4, PlayfairDisplay, Pacifico (all `-Regular`).
+  **Only Lato also ships `Lato-Bold.ttf`.** The others are Regular-only, so `FontAttributes="Bold"` has no bold face to select there and renders regular on iOS. If bold emphasis matters under another font, add its Bold file the same way (OFL licence).
 - **NotoSans and OpenSans are PDF-only — never offer them in the UI picker.**
 - Default is `Lato`, defined in `src/LoanCalculator.Core/Constants/RegisteredFonts.cs` (canonical list) and used as the Preferences fallback in `SharedServiceCore.GetAppFontFamilyAsync()`.
 
@@ -552,6 +553,38 @@ grep -rn 'Property="BackgroundColor" Value="{DynamicResource [A-Za-z]*Brush}"' -
 ```
 Anything that matches is a bug. The reverse — a `Color` assigned to `Background` — is fine; MAUI
 wraps it in a `SolidColorBrush`.
+
+### A `Brush` has no `Opacity` — and a bad XAML attribute crashes the page on load
+
+`<SolidColorBrush Color="…" Opacity="0.5" />` is not valid: `Opacity` belongs to `VisualElement`,
+not `Brush`. Written on the Loan page's "My loans" chip it made `LoanView.InitializeComponent()`
+throw, so **the whole app crashed on load** — the Loan tab is the first page. To tint a control, use
+the `FrequencyChip` construction: a `Border` for the outline, a `BoxView` fill layer with its own
+`Opacity`, the label on top. (Also why that fill is a `BoxView`: `BackgroundColor` on a `Border` does
+not paint, and the app-wide `BoxView` style sets a grey `BackgroundColor`, so set it explicitly.)
+
+When a page crashes at launch after a markup change, suspect the markup first; a stack trace for it is
+a `XamlParseException` and is easy to miss behind the MAUI marshal boundary.
+
+### Saved loans and Compare
+
+`SavedLoan` holds loan **inputs only**, including the itemised running costs (`RunningCosts`:
+`null` = "not captured, leave the current ones alone", empty = "none, clear them"). Loading goes through
+`SavedLoanMapper.Apply`, which follows `WizardViewModel.Commit()`'s order — costs, asset, then exactly
+the loan amount last — so a saved loan can never credit its upfront costs to the deposit. `SavedLoanStore`
+serialises writes through a `SemaphoreSlim` and treats an unreadable file as empty.
+
+`LoanComparison` is pure (two `SavedLoan` snapshots in, rows and a headline out) and never touches the
+live `LoanViewModel`. Two rules in it are easy to undo by accident: payments of different frequencies
+are shown **as made** (untinted) with a separate "≈ per month" row that *is* compared, and the colours on
+the Compare page are per plan (`LoanAppComparePlanA/B(Text)Color`) — never teal/amber, which already
+mean principal/interest in the split bars. The `…TextColor` keys are separate from the fill keys because
+text needs its own contrast on each theme's background.
+
+UI tests for both are in `SavedLoansTests`. Their prompts and confirmations are **native dialogs**
+(no `AutomationId`, `Save` vs `SAVE` by platform), so they are driven by structure —
+`AppDriver.EnterTextInPrompt` / `AcceptDialog` — not by text, which would also match the identically
+worded row chips behind the dialog.
 
 ### `SfTabView.SelectedIndex` assigned in code does not raise `SelectionChanging`
 

@@ -646,6 +646,37 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         [JsonIgnore] public string TotalPaymentRoundedWithComma =>
             HomeLoanInfo?.PaymentSummary?.Payment?.TotalPaymentRoundedWithComma ?? "0";
 
+        /// <summary>Share of everything repaid that is interest, 0..1. Zero until a payment exists.</summary>
+        [JsonIgnore] public double InterestShareOfRepayment
+        {
+            get
+            {
+                var p = HomeLoanInfo?.PaymentSummary?.Payment;
+                if (p is null || p.TotalPayment <= 0) return 0;
+                return Math.Clamp(p.TotalInterestPayment / p.TotalPayment, 0, 1);
+            }
+        }
+
+        /// <summary>Principal share, the exact complement of <see cref="InterestShareOfRepayment"/>
+        /// so the two bar segments always sum to the full width.</summary>
+        [JsonIgnore] public double PrincipalShareOfRepayment =>
+            (HomeLoanInfo?.PaymentSummary?.Payment?.TotalPayment ?? 0) > 0 ? 1 - InterestShareOfRepayment : 0;
+
+        [JsonIgnore] public bool HasRepaymentSplit =>
+            (HomeLoanInfo?.PaymentSummary?.Payment?.TotalPayment ?? 0) > 0;
+
+        [JsonIgnore] public string PrincipalShareLabel =>
+            $"{PrincipalShareOfRepayment:P0} principal";
+
+        [JsonIgnore] public string InterestShareLabel =>
+            $"{InterestShareOfRepayment:P0} interest";
+
+        [JsonIgnore] public string TotalRepaidLabel =>
+            $"{CurrencySymbol}{HomeLoanInfo?.PaymentSummary?.Payment?.TotalPaymentRoundedWithComma ?? "0"}";
+
+        [JsonIgnore] public string TotalInterestLabel =>
+            $"{CurrencySymbol}{HomeLoanInfo?.PaymentSummary?.Payment?.TotalInterestPaymentRoundedWithComma ?? "0"}";
+
         [JsonIgnore] public string ChartInterestCategoryLabel =>
             $"Interest over {LoanTermInYears} yr{(LoanTermInYears == 1 ? "" : "s")}";
 
@@ -1041,6 +1072,61 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         }
 
         /// <summary>
+        /// One word for the hero card, where the full sentence in <see cref="AnswerVerdictCaption"/>
+        /// wrapped to two lines and made the right half the tallest thing on the card. The sentence
+        /// stays on What If ▸ Answer. Same thresholds as the caption, so the two cannot disagree.
+        /// </summary>
+        [JsonIgnore]
+        public string AnswerVerdictShort
+        {
+            get
+            {
+                if (!IsAffordabilityAvailable) return "Affordability";
+                if (IsAffordabilityNegative) return "Short";
+                var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
+                return MonthlySurplus >= repayment ? "Affordable" : "Tight";
+            }
+        }
+
+        /// <summary>
+        /// Short line under the hero affordability figure. Keeps the word "estimate" - the UI tests
+        /// read it, and it is the honest label for a figure built from the user's own entries.
+        /// </summary>
+        [JsonIgnore]
+        public string AffordabilityHeroNote
+        {
+            get
+            {
+                if (SharedServiceCore.IsTrialUser) return "try premium";
+                if (HasIncomeExpensesRecorded == false) return "record your income & expenses";
+                return "left each month · estimate";
+            }
+        }
+
+        /// <summary>"Fortnightly payment" - the hero label. <see cref="RepaymentFrequencySelected"/>
+        /// carries a leading space and lower case, which suits mid-sentence use only.</summary>
+        [JsonIgnore]
+        public string RepaymentFrequencyTitle
+        {
+            get
+            {
+                var word = RepaymentFrequencySelected.Trim();
+                return word.Length == 0 ? "Payment" : $"{char.ToUpperInvariant(word[0])}{word[1..]} payment";
+            }
+        }
+
+        // Which repayment-frequency chip is selected. Derived from the index so the chips and the
+        // payment can never disagree.
+        [JsonIgnore] public bool IsFrequencyMonthly => RepaymentFrequencySelectedIndex == 0;
+        [JsonIgnore] public bool IsFrequencyFortnightly => RepaymentFrequencySelectedIndex == 1;
+        [JsonIgnore] public bool IsFrequencyWeekly => RepaymentFrequencySelectedIndex == 2;
+
+        /// <summary>"Paid off Oct 2056": today plus the term. Empty until a payment exists.</summary>
+        [JsonIgnore]
+        public string PaidOffLabel =>
+            HasRepaymentSplit ? $"Paid off {DateTime.Today.AddMonths(LoanTermInYears * 12 - 1):MMM yyyy}" : string.Empty;
+
+        /// <summary>
         /// The "monthly spare" tail on the hero figure. Empty when the figure is not a figure —
         /// <see cref="Affordability"/> returns the literal word "Affordability" in that state, and
         /// "Affordability monthly spare" is what appending unconditionally produces.
@@ -1272,6 +1358,38 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
 
         [JsonIgnore] public bool HasAmortisationDecades => AmortisationDecades.Count > 0;
 
+        // ── Schedule page header ────────────────────────────────────────────────
+
+        [JsonIgnore]
+        public string AmortHalfRepaidLabel
+        {
+            get
+            {
+                var year = AmortisationInsight.HalfRepaidYear(PaymentAmortization, HomeLoanInfo?.LoanAmount ?? 0);
+                return year is null ? string.Empty : $"Half the loan is repaid by {year}";
+            }
+        }
+
+        [JsonIgnore]
+        public string AmortCrossoverLabel
+        {
+            get
+            {
+                var year = AmortisationInsight.PrincipalOvertakesInterestYear(PaymentAmortization);
+                if (year is null) return string.Empty;
+                var first = PaymentAmortization?.Min(t => t.YearOfPayment);
+                return year == first
+                    ? "More goes to principal than interest from the start"
+                    : $"From {year}, more goes to principal than interest";
+            }
+        }
+
+        [JsonIgnore] public bool HasAmortHalfRepaid => AmortHalfRepaidLabel.Length > 0;
+        [JsonIgnore] public bool HasAmortCrossover => AmortCrossoverLabel.Length > 0;
+
+        [JsonIgnore] public string AmortTermLabel =>
+            $"{LoanTermInYears} years at {InterestRateFormatted}";
+
         /// <summary>
         /// Re-reads the decade list. Needed because <see cref="AmortisationDecades"/> is computed
         /// on every get from <see cref="PaymentAmortization"/> and raises nothing of its own, so a
@@ -1281,6 +1399,17 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         {
             OnPropertyChanged(nameof(AmortisationDecades));
             OnPropertyChanged(nameof(HasAmortisationDecades));
+            OnPropertyChanged(nameof(AmortHalfRepaidLabel));
+            OnPropertyChanged(nameof(AmortCrossoverLabel));
+            OnPropertyChanged(nameof(AmortTermLabel));
+            OnPropertyChanged(nameof(HasAmortHalfRepaid));
+            OnPropertyChanged(nameof(HasAmortCrossover));
+            OnPropertyChanged(nameof(PaidOffLabel));
+            OnPropertyChanged(nameof(InterestShareOfRepayment));
+            OnPropertyChanged(nameof(PrincipalShareLabel));
+            OnPropertyChanged(nameof(InterestShareLabel));
+            OnPropertyChanged(nameof(TotalRepaidLabel));
+            OnPropertyChanged(nameof(TotalInterestLabel));
         }
 
         [JsonIgnore] private ObservableCollection<ChartDataModel> _amortizationChartPrincipal = new();
@@ -1344,21 +1473,21 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 return;
             }
 
-            var currentYear = DateTime.Now.Year;
-            var filtered = terms.Where(f => f.YearOfPayment != currentYear).ToList();
-
+            // Years are real calendar years: the first holds the remaining payments of the current year.
             RefillCollection(_amortizationChartPrincipal,
-                filtered.Select(f => new ChartDataModel(f.YearOfPayment.ToString(), f.PrincipalAmount)));
+                terms.Select(f => new ChartDataModel(f.YearOfPayment.ToString(), f.PrincipalAmount)));
 
             RefillCollection(_amortizationChartInterest,
-                filtered.Select(f => new ChartDataModel(f.YearOfPayment.ToString(), f.InterestAmount)));
+                terms.Select(f => new ChartDataModel(f.YearOfPayment.ToString(), f.InterestAmount)));
 
             // Balance chart: one point per year using the last payment of that year
-            var balanceByYear = filtered
+            var balanceByYear = terms
                 .GroupBy(f => f.YearOfPayment)
                 .Select(g => new ChartDataModel(g.Key.ToString(), g.Last().BalanceAmount))
                 .ToList();
             RefillCollection(_amortizationChartBalance, balanceByYear);
+
+            var filtered = terms;
 
             // Answer chart: principal and interest summed per year, so the stacked columns show
             // the shift from mostly-interest to mostly-principal across the life of the loan.
@@ -1846,9 +1975,21 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(InspectionFee));
             OnPropertyChanged(nameof(OtherExpenses));
             OnPropertyChanged(nameof(RepaymentFrequencySelected));
+            OnPropertyChanged(nameof(RepaymentFrequencyTitle));
+            OnPropertyChanged(nameof(IsFrequencyMonthly));
+            OnPropertyChanged(nameof(IsFrequencyFortnightly));
+            OnPropertyChanged(nameof(IsFrequencyWeekly));
+            OnPropertyChanged(nameof(PaidOffLabel));
             OnPropertyChanged(nameof(HomeLoanInfo));
             OnPropertyChanged(nameof(TermPaymentRoundedWithComma));
             OnPropertyChanged(nameof(TotalPaymentRoundedWithComma));
+            OnPropertyChanged(nameof(HasRepaymentSplit));
+            OnPropertyChanged(nameof(InterestShareOfRepayment));
+            OnPropertyChanged(nameof(PrincipalShareOfRepayment));
+            OnPropertyChanged(nameof(PrincipalShareLabel));
+            OnPropertyChanged(nameof(InterestShareLabel));
+            OnPropertyChanged(nameof(TotalRepaidLabel));
+            OnPropertyChanged(nameof(TotalInterestLabel));
             OnPropertyChanged(nameof(ChartInterestCategoryLabel));
             OnPropertyChanged(nameof(ChartTotalCostSubtitle));
             OnPropertyChanged(nameof(ChartInsightSubtitle));
@@ -1858,6 +1999,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(Affordability));
             OnPropertyChanged(nameof(IsAffordabilityNegative));
             OnPropertyChanged(nameof(AffordabilityTextDescription));
+            OnPropertyChanged(nameof(AnswerVerdictShort));
+            OnPropertyChanged(nameof(AffordabilityHeroNote));
 
             // The What If Answer tab's figures. None of these were notified anywhere, so they held
             // whatever they evaluated to when the page's BindingContext was first set — correct on
@@ -1901,6 +2044,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(Affordability));
             OnPropertyChanged(nameof(IsAffordabilityNegative));
             OnPropertyChanged(nameof(AffordabilityTextDescription));
+            OnPropertyChanged(nameof(AnswerVerdictShort));
+            OnPropertyChanged(nameof(AffordabilityHeroNote));
             ScheduleSave(() => SharedServiceCore.SaveData(this));
         }
 
@@ -1934,6 +2079,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(Affordability));
             OnPropertyChanged(nameof(IsAffordabilityNegative));
             OnPropertyChanged(nameof(AffordabilityTextDescription));
+            OnPropertyChanged(nameof(AnswerVerdictShort));
+            OnPropertyChanged(nameof(AffordabilityHeroNote));
 
             ScheduleSave(() => SharedServiceCore.SaveData(this));
         }

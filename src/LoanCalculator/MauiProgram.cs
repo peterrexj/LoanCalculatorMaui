@@ -44,6 +44,9 @@ namespace LoanCalculatorMaui
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("Lato-Regular.ttf", "Lato");
+                    // Bold face for the default font. Every UI font otherwise ships Regular only, so
+                    // FontAttributes="Bold" had no bold face to select and rendered regular on iOS.
+                    fonts.AddFont("Lato-Bold.ttf", "LatoBold");
                     fonts.AddFont("Nunito-Regular.ttf", "Nunito");
                     fonts.AddFont("Quicksand-Regular.ttf", "Quicksand");
                     fonts.AddFont("Raleway-Regular.ttf", "Raleway");
@@ -97,6 +100,11 @@ namespace LoanCalculatorMaui
             // hosts all nine scenarios; the content is chosen by Configure(WhatIfScenario).
             builder.Services.AddTransient<ScenarioPage>();
             builder.Services.AddTransient<AmortisationPage>();
+            // One store for the whole app: its SemaphoreSlim is what serialises writes to savedloans.json.
+            builder.Services.AddSingleton(sp => new SavedLoanStore(
+                Path.Combine(Path.GetDirectoryName(sp.GetRequiredService<ILocalStorage>().DefaultDataFilePath)!, "savedloans.json")));
+            builder.Services.AddTransient<SavedLoansPage>();
+            builder.Services.AddTransient<CompareLoansPage>();
             builder.Services.AddSingleton<WhatIfViewModel>();
             builder.Services.AddSingleton<WhatIfView>();
             builder.Services.AddSingleton<BudgetViewModel>();

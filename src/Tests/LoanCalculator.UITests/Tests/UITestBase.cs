@@ -18,6 +18,7 @@ public abstract class UITestBase
     protected BudgetPage Budget { get; private set; } = null!;
     protected WhatIfPage WhatIf { get; private set; } = null!;
     protected SettingsPage Settings { get; private set; } = null!;
+    protected SavedLoansPage SavedLoans { get; private set; } = null!;
 
     [SetUp]
     public void BaseSetUp()
@@ -28,6 +29,7 @@ public abstract class UITestBase
         Budget = new BudgetPage(App);
         WhatIf = new WhatIfPage(App);
         Settings = new SettingsPage(App);
+        SavedLoans = new SavedLoansPage(App, Loan);
 
         if (UITestConfig.RestartBetweenTests) App.RestartApp();
 

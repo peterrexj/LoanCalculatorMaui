@@ -37,11 +37,21 @@ public sealed class LoanPage(AppDriver app) : PageBase(app)
     /// </summary>
     public const string SummaryBox = "LoanSummaryBox";
 
+    /// <summary>The big payment figure in the hero card. Inert, so safe to tap to blur a field.</summary>
+    public const string HeroPayment = "LoanHeroPayment";
+
+    /// <summary>The hero card's chip that opens the saved-loans page.</summary>
+    public const string MyLoansLink = "LoanMyLoansLink";
+
     public const string InterestRateLabel = "LoanInterestRateLabel";
     public const string InterestRateEntry = "LoanInterestRateEntry";
     public const string InterestRateMinus = "LoanInterestRateMinus";
     public const string InterestRatePlus = "LoanInterestRatePlus";
-    public const string FrequencyControl = "LoanFrequencyControl";
+    /// <summary>The row of three frequency chips, inside the hero card. Was a Syncfusion segmented control.</summary>
+    public const string FrequencyControl = "LoanFrequencyChips";
+
+    /// <summary>AutomationId of one chip: LoanFrequencyMonthly / LoanFrequencyFortnightly / LoanFrequencyWeekly.</summary>
+    public static string FrequencyChipId(string frequency) => $"LoanFrequency{frequency}";
 
     // ── Loan Details page ────────────────────────────────────────────────────────
     //
@@ -105,19 +115,60 @@ public sealed class LoanPage(AppDriver app) : PageBase(app)
         // the FAB lives OUTSIDE the page's ScrollView — so it failed as "scrolled 8 times without
         // bringing FabWizard into view", which reads like a missing AutomationId.
         //
-        // SummaryBox is the blur target because it is inert (display-only, no gesture recognisers)
-        // and sits at the top of the page, so the tap cannot be swallowed by the keypad it is
-        // trying to dismiss.
-        App.Tap(SummaryBox);
+        // The payment figure is the blur target because it is inert (a plain label with no gesture
+        // recogniser) and sits at the top of the page, so the tap cannot be swallowed by the keypad
+        // it is trying to dismiss. It used to be the middle of SummaryBox, but that box now holds
+        // tappable things — the verdict link (navigates to What If) and the My loans chip — so the
+        // centre of it is no longer safe to hit.
+        BlurRateEntry();
+    }
+
+    /// <summary>
+    /// Blurs the rate entry by tapping the hero payment, and confirms it worked by waiting for the
+    /// rate label to come back — the label is hidden while the entry has focus and returns only when
+    /// the entry commits on unfocus.
+    /// </summary>
+    /// <remarks>
+    /// Two things made the old single <c>Tap(HeroPayment)</c> fail. Focusing the entry scrolls the
+    /// page so the field clears the keypad, which can carry the hero off the TOP of the screen —
+    /// tapping it then times out as "in the element tree but not visible". And a tap that does land
+    /// is not proof the field blurred, so a later read of the label waited 20s for something still
+    /// hidden. Scroll the hero back first, then verify, and retry rather than assume.
+    /// </remarks>
+    private void BlurRateEntry()
+    {
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                // iOS 26 draws a ✓ above the numeric keypad that resigns first responder. It is not
+                // in the accessibility tree, so it is addressed relative to the keyboard's bounds.
+                if (!App.TapKeyboardDoneAccessory())
+                {
+                    App.ScrollTo(HeroPayment, maxSwipes: 4, up: true);
+                    App.Tap(HeroPayment);
+                }
+            }
+            catch (AssertionException) when (attempt < 3)
+            {
+                continue;
+            }
+
+            if (App.Exists(InterestRateLabel, TimeSpan.FromSeconds(3))) return;
+        }
+
+        throw new AssertionException(
+            $"The interest rate entry never blurred: '{InterestRateLabel}' did not come back after " +
+            "tapping the hero payment three times.");
     }
 
     /// <summary>Monthly / Fortnightly / Weekly, in the order the control renders them.</summary>
     public static readonly string[] Frequencies = ["Monthly", "Fortnightly", "Weekly"];
 
     /// <summary>
-    /// Selects a repayment frequency. Tapped by segment position rather than by label: Syncfusion
-    /// draws the segment text, so it is visible but not findable. The position comes from the
-    /// control's own bounds — see AppDriver.TapSegment.
+    /// Selects a repayment frequency by tapping its chip. The chips are plain MAUI views, so each has
+    /// its own AutomationId; the old Syncfusion segmented control drew its text and had to be tapped by
+    /// position (AppDriver.TapSegment, still used by other segmented controls).
     /// </summary>
     public void SelectRepaymentFrequency(string frequency)
     {
@@ -126,7 +177,8 @@ public sealed class LoanPage(AppDriver app) : PageBase(app)
             throw new ArgumentException($"Unknown frequency '{frequency}'.", nameof(frequency));
 
         OpenAssetTab();
-        App.TapSegment(FrequencyControl, index, Frequencies.Length);
+        App.ScrollTo(FrequencyChipId(frequency));
+        App.Tap(FrequencyChipId(frequency));
     }
 
     // ── First-run setup ──────────────────────────────────────────────────────────

@@ -128,10 +128,14 @@
                             </VerticalStackLayout>
 
                             <!--  Mortgage + Conveyance  -->
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                <VerticalStackLayout Grid.Column="0" Spacing="0">
-                                    <Label Style="{DynamicResource PopupFieldLabelStyle}" Text="MORTGAGE CHARGES" />
-                                    <Border Style="{DynamicResource PopupInputBorderStyle}">
+                            <!--
+                                Shared rows, not one stack per column: "CONVEYANCE / SOLICITOR" wraps to two
+                                lines on a phone, and as a stack it pushed its entry below its neighbour's.
+                                With the label in its own row (bottom-aligned) both entries start together.
+                            -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto">
+                                    <Label Grid.Row="0" Grid.Column="0" VerticalOptions="End" Style="{DynamicResource PopupFieldLabelStyle}" Text="MORTGAGE CHARGES" />
+                                    <Border Grid.Row="1" Grid.Column="0" Style="{DynamicResource PopupInputBorderStyle}">
                                         <Entry
                                             AutomationId="MortgageEntry"
                                             BackgroundColor="Transparent"
@@ -146,14 +150,13 @@
                                             TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                     </Border>
                                     <Label
+                                        Grid.Row="2" Grid.Column="0"
                                         AutomationId="MortgageWords"
                                         Loaded="OnUpfrontLabelLoaded"
                                         Style="{DynamicResource PopupFieldHintStyle}"
                                         Text="" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                    <Label Style="{DynamicResource PopupFieldLabelStyle}" Text="CONVEYANCE / SOLICITOR" />
-                                    <Border Style="{DynamicResource PopupInputBorderStyle}">
+                                                                    <Label Grid.Row="0" Grid.Column="1" VerticalOptions="End" Style="{DynamicResource PopupFieldLabelStyle}" Text="CONVEYANCE / SOLICITOR" />
+                                    <Border Grid.Row="1" Grid.Column="1" Style="{DynamicResource PopupInputBorderStyle}">
                                         <Entry
                                             AutomationId="ConveyanceEntry"
                                             BackgroundColor="Transparent"
@@ -168,11 +171,11 @@
                                             TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                     </Border>
                                     <Label
+                                        Grid.Row="2" Grid.Column="1"
                                         AutomationId="ConveyanceWords"
                                         Loaded="OnUpfrontLabelLoaded"
                                         Style="{DynamicResource PopupFieldHintStyle}"
                                         Text="" />
-                                </VerticalStackLayout>
                             </Grid>
 
                             <!--  Bank fees + Inspection  -->

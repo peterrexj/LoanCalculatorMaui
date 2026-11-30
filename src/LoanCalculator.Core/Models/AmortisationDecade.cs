@@ -46,6 +46,21 @@ namespace LoanCalculator.Core.Models
         [JsonIgnore] public List<PaymentAmortisationOutput> Years { get; }
 
         /// <summary>
+        /// Interest as a share of what this decade pays, 0..1, for the header's thin bar. Summed over the
+        /// decade, not averaged across its years, so a year that pays nothing cannot drag it around.
+        /// </summary>
+        [JsonIgnore]
+        public double InterestShare
+        {
+            get
+            {
+                var interest = Years.Sum(y => y.InterestAmount);
+                var principal = Years.Sum(y => y.PrincipalAmount);
+                return interest + principal <= 0 ? 0 : Math.Clamp(interest / (interest + principal), 0, 1);
+            }
+        }
+
+        /// <summary>
         /// True for the first decade only. The prototype opens it to show what a decade contains —
         /// a page of identical collapsed rows does not communicate that they open at all.
         /// </summary>

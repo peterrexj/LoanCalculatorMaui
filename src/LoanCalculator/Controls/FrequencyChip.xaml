@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    One chip of the repayment-frequency toggle. A plain Border + Label with a tap gesture, deliberately
+    NOT a Syncfusion SfSegmentedControl: that control needed SyncfusionIosTouchFix to be tappable on iOS
+    at all, and it is invisible to accessibility (its text is painted, so no test could read it).
+-->
+<ContentView
+    x:Class="LoanCalculatorMaui.Controls.FrequencyChip"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Border
+        x:Name="ChipBorder"
+        Padding="0"
+        Stroke="{DynamicResource LoanAppHeroBorderStart}"
+        StrokeShape="RoundRectangle 14"
+        StrokeThickness="1">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnChipTapped" />
+        </Border.GestureRecognizers>
+        <!--
+            The fill is its own layer rather than the Border's background: BackgroundColor on a Border
+            did not paint, which left the selected chip unfilled with dark text on dark. Tint = a wash of
+            the foreground colour so an unselected chip still looks like a button; selected = solid accent.
+            Both are explicit, because Styles.xaml gives every BoxView a grey BackgroundColor.
+        -->
+        <Grid>
+            <BoxView x:Name="ChipFill" BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}" Opacity="0.14" />
+            <Label
+                x:Name="ChipLabel"
+                Padding="13,6"
+                FontAttributes="Bold"
+                FontFamily="{DynamicResource DefaultFontFamily}"
+                FontSize="{DynamicResource FontSizeSmall}"
+                HorizontalTextAlignment="Center"
+                VerticalTextAlignment="Center" />
+        </Grid>
+    </Border>
+</ContentView>

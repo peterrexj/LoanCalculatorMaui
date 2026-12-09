@@ -84,7 +84,7 @@ Already fixed: the driver is given only a bundle id, no `app` capability, and
 `run-uitests.sh` does the install itself. If you bypass the script, install by hand first:
 
 ```bash
-xcrun simctl install <udid> src/LoanCalculator/bin/Debug/net10.0-ios26.5/iossimulator-arm64/LoanCalculatorMaui.app
+xcrun simctl install <udid> src/LoanCalculator/bin/Debug/net10.0-ios27.2/iossimulator-arm64/LoanCalculatorMaui.app
 adb -s <serial> install -r src/LoanCalculator/bin/Debug/net10.0-android36.0/*-Signed.apk
 ```
 
@@ -188,7 +188,7 @@ strings "$(xcrun simctl get_app_container <udid> com.pj.loan.afford.calc)/LoanCa
   | grep -c YourNewAutomationId          # 0 means the installed app predates your edit
 
 # compare against what you just built
-strings src/LoanCalculator/bin/Debug/net10.0-ios26.5/iossimulator-arm64/LoanCalculatorMaui.app/LoanCalculatorMaui.dll \
+strings src/LoanCalculator/bin/Debug/net10.0-ios27.2/iossimulator-arm64/LoanCalculatorMaui.app/LoanCalculatorMaui.dll \
   | grep -c YourNewAutomationId
 ```
 
@@ -875,7 +875,7 @@ curl -s -X POST http://127.0.0.1:4723/session \
 # then GET /session/<id>/source, and DELETE /session/<id> when done
 
 # Every AutomationId the app actually ships
-strings src/LoanCalculator/bin/Debug/net10.0-ios26.5/iossimulator-arm64/LoanCalculatorMaui.app/LoanCalculatorMaui.dll | sort -u | less
+strings src/LoanCalculator/bin/Debug/net10.0-ios27.2/iossimulator-arm64/LoanCalculatorMaui.app/LoanCalculatorMaui.dll | sort -u | less
 
 # Android: what is on screen right now
 adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png

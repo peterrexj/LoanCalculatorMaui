@@ -1,0 +1,4 @@
+Name (30):            Loan Affordability Calculator
+Subtitle (30):        Can you afford the loan?
+Promotional text (170): Test your loan against your real budget. See what is left each month, compare two loans, and stress-test rate rises before you commit.
+Keywords (100):       mortgage,loan,repayment,budget,afford,interest,rate,calculator,home,car,planner,compare,finance

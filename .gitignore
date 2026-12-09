@@ -364,7 +364,13 @@ FodyWeavers.xsd
 /src/LoanCalculator/.idea/.idea.LoanCalculatorMaui/.idea
 .DS_Store
 
-# Raw Appium screenshot captures (~240 MB, regenerable via UITests StoreScreenshots + ScreenshotSweep).
-# The framed store images in Resources/Images/Screenshots/Store/ are the committed deliverable.
-Resources/Images/Screenshots/Captures/
+# Raw screenshots in Resources/Images/Screenshots/Captures/ ARE committed: they are the source the store
+# images, promo video and guide are built from. Generated output is not: Store/ (framed images, promo,
+# feature graphic) is rebuilt by make_store_images.py / make_promo_video.py / make_feature_graphic.py.
+# Appium run logs and reports that land beside the captures are not source either.
 Resources/Images/Screenshots/Store/
+Resources/Images/Screenshots/Captures/**/*.log
+Resources/Images/Screenshots/Captures/**/*.xml
+Resources/Images/Screenshots/Captures/**/*-report.txt
+Resources/Images/Screenshots/Captures/**/iOS-Capture*.png
+Resources/Images/Screenshots/Captures/**/Android-Capture*.png

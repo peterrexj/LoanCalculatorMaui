@@ -6,12 +6,12 @@ below** for every command and what it does.
 
 ```
 Resources/Images/Screenshots/
-  Captures/                       RAW screenshots, git-ignored (~240 MB), regenerable
+  Captures/                       RAW screenshots, committed (the source); logs/reports beside them are git-ignored
     ios-iphone-6.9/                 store set + design sweep      iPhone 17 Pro Max
     ios-ipad-13/                    store set                      iPad Pro 13" (M5)
     android-phone/                  store set                      Medium_Phone_API_36.1
     ios-iphone-6.9-guide/           user-guide walkthrough, in reading order (iOS-guide-NN-name.png)
-  Store/<device>/<style-name>/    FINISHED store images, one folder per style (classic, panorama, sunset-tilt ...)
+  Store/<device>/<style-name>/    FINISHED store images (git-ignored, regenerable), one folder per style (classic, panorama, sunset-tilt ...)
   make_store_images.py            Captures  ->  Store; the menu/CLI, phone frames, status bar, HERO headlines
   store_styles.py                 the 20 numbered styles (layouts + palettes); add yours here
   make_guide_images.py            guide captures  ->  framed WebP images for the website
@@ -300,3 +300,5 @@ Open `index.html` in a browser: Space = pause, ←/→ = scene, F = fullscreen, 
 screen-recorded to an MP4). `?static` turns the animation off, for stills. Edit the `SCENES` list at the top
 of the script to change words, order or screens. A scene whose captures are missing (saved loans, compare)
 is skipped with a warning. The phones are the iPhone captures, so recapture and re-run after UI changes.
+
+To get a real MP4 with music, see section 5b of `MANUAL-STORE-CAPTURE.md`: `python3 make_promo_mp4.py` (4K, 60 fps, frame-by-frame, not a screen recording), with the soundtrack from `make_promo_music.py`.

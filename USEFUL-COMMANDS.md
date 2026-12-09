@@ -16,7 +16,7 @@ explicitly — don't assume one exists.
 
 ```bash
 cd src/LoanCalculator
-dotnet build LoanCalculatorMaui.csproj -f net10.0-ios26.5 -c Debug
+dotnet build LoanCalculatorMaui.csproj -f net10.0-ios27.2 -c Debug
 dotnet build LoanCalculatorMaui.csproj -f net10.0-android36.0 -c Debug
 dotnet build LoanCalculatorMaui.csproj -f net10.0-maccatalyst -c Debug
 ```
@@ -31,7 +31,7 @@ Swap `-c Debug` for `-c Release` for a release build of any target.
 
 ```bash
 cd src/LoanCalculator
-./run-ios.sh                                    # iPhone 17 Pro (default, iOS 26.5), filtered logs
+./run-ios.sh                                    # iPhone 18 Pro (default), filtered logs
 ./run-ios.sh --ipad                             # iPad Pro 13-inch (M5)
 ./run-ios.sh --device "iPad mini (A17 Pro)"     # any named simulator
 ./run-ios.sh --logs                             # stream ALL app output, no filter
@@ -260,6 +260,35 @@ python3 make_store_images.py iphone ipad android -s 1,2
 
 Not built yet: the Android tablet device entry, landscape layouts and the 1024×500 feature graphic
 (plan/ThirdImprovement/README.md §4).
+
+### 4.5 Troubleshooting: iOS session will not start (`ECONNREFUSED 127.0.0.1:8100`)
+
+Symptom: every test fails in `OneTimeSetUp` with `Could not start an Appium session on iOS` /
+`Unable to start WebDriverAgent session … connect ECONNREFUSED 127.0.0.1:8100`. WebDriverAgent (WDA)
+was built but never started listening, so this is a driver/OS problem, not an app one. Typical trigger:
+moving to a newer Xcode / iOS simulator runtime than the installed `xcuitest` driver supports.
+
+```bash
+cd src/Tests/LoanCalculator.UITests
+export APPIUM_HOME=./.appium
+
+# 1. Update the iOS driver within the same major (13.x is flagged "potentially unsafe" - try last)
+npx appium driver list --updates
+npx appium driver update xcuitest
+
+# 2. Clear the stale WDA build (first run afterwards rebuilds it - several minutes, not hung)
+rm -rf ~/Library/Developer/Xcode/DerivedData/WebDriverAgent-*
+
+# 3. Make sure nothing holds the Appium or WDA ports
+lsof -i :4723 -i :8100
+
+# 4. Retry (--no-build if the app is already built)
+./run-uitests.sh --ios --no-build --filter "TestCategory=Smoke"
+```
+
+Still failing: run `npm run start` in one terminal and the test in another, and read the WDA error in the
+server output. Also check `xcodebuild -version` and `xcrun simctl list devices available`; see
+`TROUBLESHOOTING.md` ("iOS: WebDriverAgent fails or takes forever").
 
 ### 4.3 Reading results
 

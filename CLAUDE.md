@@ -27,7 +27,7 @@ All commands run from `src/LoanCalculator/` unless noted.
 ### Build
 
 ```bash
-dotnet build LoanCalculatorMaui.csproj -f net10.0-ios26.5 -c Debug
+dotnet build LoanCalculatorMaui.csproj -f net10.0-ios27.2 -c Debug
 dotnet build LoanCalculatorMaui.csproj -f net10.0-android36.0 -c Debug
 dotnet build LoanCalculatorMaui.csproj -f net10.0-maccatalyst -c Debug
 ```
@@ -35,7 +35,7 @@ dotnet build LoanCalculatorMaui.csproj -f net10.0-maccatalyst -c Debug
 ### Run on iOS Simulator
 
 ```bash
-./run-ios.sh                          # iPhone 17 Pro (default, iOS 26.5)
+./run-ios.sh                          # iPhone 18 Pro (default)
 ./run-ios.sh --ipad                   # iPad Pro 13-inch (M5)
 ./run-ios.sh --device "iPad mini (A17 Pro)"
 ```

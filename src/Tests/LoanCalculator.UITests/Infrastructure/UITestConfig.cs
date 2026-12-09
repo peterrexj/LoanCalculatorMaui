@@ -14,7 +14,7 @@ public enum TestPlatform
 public static class UITestConfig
 {
     public const string BundleId = "com.pj.loan.afford.calc";
-    public const string IosTargetFramework = "net10.0-ios26.5";
+    public const string IosTargetFramework = "net10.0-ios27.2";
     public const string AndroidTargetFramework = "net10.0-android36.0";
 
     public static TestPlatform Platform { get; }
@@ -117,10 +117,10 @@ public static class UITestConfig
         AvdName = Env("UITEST_AVD");
 
         DeviceName = Env("UITEST_DEVICE")
-            // iPhone 17 Pro lives on the iOS 26.5 runtime, which matches the SDK the app is built
-            // against (net10.0-ios26.5). The previous default, iPhone 16 Pro, only existed on an
+            // iPhone 18 Pro lives on the iOS 27.2 runtime, which matches the SDK the app is built
+            // against (net10.0-ios27.2). The previous default, iPhone 16 Pro, only existed on an
             // iOS 18.4 runtime — so the suite was running 8 major versions below its build SDK.
-            ?? (Platform == TestPlatform.iOS ? "iPhone 17 Pro" : "Android Emulator");
+            ?? (Platform == TestPlatform.iOS ? "iPhone 18 Pro" : "Android Emulator");
 
         AppPath = Env("UITEST_APP") ?? DefaultAppPath(Platform);
 

@@ -56,7 +56,7 @@ npm install && npm run drivers          # first time only
 
 | | iOS | Android |
 |---|---|---|
-| Device | iPhone 17 Pro simulator, iOS 26.5 (`--device "iPad Pro 13-inch (M5)"` to change) | first available AVD (`--avd <name>` to pick) |
+| Device | iPhone 18 Pro simulator, iOS 27.2 (`--device "iPad Pro 13-inch (M5)"` to change) | first available AVD (`--avd <name>` to pick) |
 | First run | Builds WebDriverAgent once — several minutes, not hung | Installs the UiAutomator2 server once |
 | Speed | ~1 min/test | ~30 s/test, but the app build is slower |
 | Prerequisite | Xcode, licence accepted | Android SDK + JDK 17+ |

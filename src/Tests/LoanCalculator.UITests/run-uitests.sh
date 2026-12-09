@@ -3,7 +3,7 @@
 # Runs the cross-platform UI suite against one platform at a time.
 #
 # Usage:
-#   ./run-uitests.sh --ios                      # iPhone 17 Pro simulator (iOS 26.5)
+#   ./run-uitests.sh --ios                      # iPhone 18 Pro simulator (iOS 27.2)
 #   ./run-uitests.sh --ios --device "iPad Pro 13-inch (M5)"
 #   ./run-uitests.sh --android                  # first available AVD
 #   ./run-uitests.sh --android --avd Medium_Phone_API_36.1
@@ -83,7 +83,7 @@ export UITEST_FRESH_INSTALL=$([ "$FRESH" = "1" ] && echo true || echo false)
 
 # ── iOS ──────────────────────────────────────────────────────────────────────
 if [ "$PLATFORM" = "ios" ]; then
-  SIMULATOR_NAME="${DEVICE:-iPhone 17 Pro}"
+  SIMULATOR_NAME="${DEVICE:-iPhone 18 Pro}"
 
   echo "==> Finding simulator: $SIMULATOR_NAME"
   # Resolve on the NEWEST installed iOS runtime. The same device name exists on every runtime you
@@ -116,10 +116,10 @@ if [ "$PLATFORM" = "ios" ]; then
 
   if [ "$BUILD" = "1" ]; then
     echo "==> Building iOS app..."
-    dotnet build "$APP_DIR/LoanCalculatorMaui.csproj" -f net10.0-ios26.5 -c Debug
+    dotnet build "$APP_DIR/LoanCalculatorMaui.csproj" -f net10.0-ios27.2 -c Debug
   fi
 
-  APP_BUNDLE="$APP_DIR/bin/Debug/net10.0-ios26.5/iossimulator-arm64/LoanCalculatorMaui.app"
+  APP_BUNDLE="$APP_DIR/bin/Debug/net10.0-ios27.2/iossimulator-arm64/LoanCalculatorMaui.app"
   if [ ! -d "$APP_BUNDLE" ]; then
     echo "ERROR: no app bundle at $APP_BUNDLE. Run without --no-build." >&2
     exit 1

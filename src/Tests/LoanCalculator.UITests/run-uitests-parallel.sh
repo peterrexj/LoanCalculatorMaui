@@ -124,7 +124,7 @@ shard_filter() {
 if [ "$BUILD" = "1" ]; then
   [ "$RUN_IOS" = "1" ] && {
     echo "==> Building iOS once for all shards..."
-    dotnet build "$APP_DIR/LoanCalculatorMaui.csproj" -f net10.0-ios26.5 -c Debug --nologo -v q
+    dotnet build "$APP_DIR/LoanCalculatorMaui.csproj" -f net10.0-ios27.2 -c Debug --nologo -v q
   }
   [ "$RUN_ANDROID" = "1" ] && {
     echo "==> Building Android once for all shards..."
@@ -137,7 +137,7 @@ fi
 # Clones of the SAME model, created on demand. Using different models instead (an iPad for shard 2)
 # would change layout and fail tests written for a phone, so the shards must be identical devices.
 
-BASE_IOS_DEVICE="${UITEST_DEVICE:-iPhone 17 Pro}"
+BASE_IOS_DEVICE="${UITEST_DEVICE:-iPhone 18 Pro}"
 
 ensure_ios_shard_device() {
   local idx="$1"

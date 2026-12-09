@@ -1,17 +1,17 @@
 #!/bin/zsh
 
 # Usage:
-#   ./run-ios.sh                # iPhone 17 Pro (default, iOS 26.5), filtered logs
+#   ./run-ios.sh                # iPhone 18 Pro (default), filtered logs
 #   ./run-ios.sh --ipad         # iPad Pro 13-inch (M5)
-#   ./run-ios.sh --device "iPad mini (A17 Pro)"
+#   ./run-ios.sh --device "iPad mini (A20 Pro)"
 #   ./run-ios.sh --logs         # stream ALL app output (no filter)
 #   ./run-ios.sh --nologs       # launch silently, no log streaming
 
 PROJECT="LoanCalculatorMaui.csproj"
-APP_BUNDLE="bin/Debug/net10.0-ios26.5/iossimulator-arm64/LoanCalculatorMaui.app"
+APP_BUNDLE="bin/Debug/net10.0-ios27.2/iossimulator-arm64/LoanCalculatorMaui.app"
 BUNDLE_ID="com.pj.loan.afford.calc"
 
-SIMULATOR_NAME="iPhone 17 Pro"
+SIMULATOR_NAME="iPhone 18 Pro"
 LOG_MODE="filtered"   # filtered | full | none
 
 for arg in "$@"; do
@@ -33,8 +33,8 @@ cd "$(dirname "$0")"
 
 echo "==> Finding simulator: $SIMULATOR_NAME..."
 # Two traps here, both of which silently give you the wrong simulator:
-#   1. The trailing " (" anchors the name — without it "iPhone 17 Pro" also matches
-#      "iPhone 17 Pro Max".
+#   1. The trailing " (" anchors the name — without it "iPhone 18 Pro" also matches
+#      "iPhone 18 Pro Max".
 #   2. The same name exists on every installed iOS runtime, and simctl lists them oldest-first,
 #      so `head -1` picks the OLDEST. Track the runtime header and keep the newest match instead.
 SIMULATOR_ID=$(xcrun simctl list devices available | awk -v name="$SIMULATOR_NAME" '
@@ -61,7 +61,7 @@ else
 fi
 
 echo "==> Building..."
-dotnet build "$PROJECT" -f net10.0-ios26.5 -c Debug || exit 1
+dotnet build "$PROJECT" -f net10.0-ios27.2 -c Debug || exit 1
 
 echo "==> Installing..."
 xcrun simctl install "$SIMULATOR_ID" "$APP_BUNDLE" || exit 1

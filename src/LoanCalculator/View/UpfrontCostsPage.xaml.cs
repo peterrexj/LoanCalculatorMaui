@@ -80,16 +80,26 @@ public partial class UpfrontCostsPage : ContentPage
         _viewModel.EndLiveEdit();
     }
 
+    /// <summary>
+    /// Runs <see cref="EndLiveEdit"/> once the dismissal animation has had time to finish, rather
+    /// than synchronously in OnDisappearing — that pass is ~55 notifications plus affordability
+    /// recalculation, and doing it first delays the close the user is waiting on. Still reached on
+    /// every dismissal route, because every route ends in OnDisappearing.
+    /// </summary>
+    private void EndLiveEditAfterClose()
+    {
+        if (!_liveEditActive) return;
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(350), EndLiveEdit);
+    }
+
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         _completion.TrySetResult(false);
 
-        // Flushes the one coalesced pass for everything typed while this page was open. Dismiss()
-        // also calls TriggerPropertyChangedOnPropertyTab when committing, but that call lands
-        // while coalescing is still on, so it only marks the pass as needed — this is what
-        // actually runs it.
-        EndLiveEdit();
+        // Flushes (shortly after the close) the one coalesced pass for everything typed while this
+        // page was open. Typing already marked the pass as needed, so Dismiss() no longer asks again.
+        EndLiveEditAfterClose();
     }
 
     protected override bool OnBackButtonPressed()
@@ -107,13 +117,12 @@ public partial class UpfrontCostsPage : ContentPage
 
         try
         {
-            if (committed)
-                _viewModel.TriggerPropertyChangedOnPropertyTab();
-
             _completion.TrySetResult(committed);
 
             if (Navigation.ModalStack.Count > 0)
-                await Navigation.PopModalAsync();
+                // Not animated: the dismissal animation was ~600 ms of the Save→closed time on a simulator, and
+                // responsiveness matters more here than the slide.
+                await Navigation.PopModalAsync(animated: false);
         }
         catch (Exception ex)
         {

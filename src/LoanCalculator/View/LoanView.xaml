@@ -450,6 +450,7 @@
                                                             TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
                                                             VerticalOptions="Center" />
                                                         <range:SfSlider
+                                                            x:Name="DepositSlider"
                                                             Grid.Column="1"
                                                             HeightRequest="44"
                                                             Maximum="99"

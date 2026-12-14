@@ -75,6 +75,17 @@
 	</ItemGroup>
 	<!--End of Windows (UAP)-->
 
+	<!-- Android Release: R8 shrinks the Java/DEX side. It does NOT obfuscate by default (AndroidR8ObfuscationMode=disabled);
+	     Play Console's 0% DEX obfuscation flag needs private-members - see USEFUL-COMMANDS.md 6.2b.
+	     Verified on an emulator Release build: launch, all four tabs, billing, Sentry, lazy tab bodies.
+	     Keep rules live in Platforms/Android/proguard.cfg. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and ($(TargetFramework.StartsWith('net10.0-android')))">
+	  <AndroidLinkTool>r8</AndroidLinkTool>
+	</PropertyGroup>
+	<ItemGroup Condition="'$(Configuration)' == 'Release' and ($(TargetFramework.StartsWith('net10.0-android')))">
+		<ProguardConfiguration Include="Platforms\Android\proguard.cfg" />
+	</ItemGroup>
+
 	<!-- Android Release signing (Play Store AAB) -->
 	<PropertyGroup Condition="'$(Configuration)' == 'Release' and ($(TargetFramework.StartsWith('net10.0-android')))">
 	  <AndroidKeyStore>true</AndroidKeyStore>

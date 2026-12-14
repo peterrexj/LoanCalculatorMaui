@@ -95,6 +95,7 @@ namespace LoanCalculatorMaui
             builder.Services.AddTransient<WizardViewModel>();
             builder.Services.AddTransient<LoanDetailsPage>();
             builder.Services.AddTransient<TransactionEntryPage>();
+            builder.Services.AddTransient<PremiumPromptPage>();
             builder.Services.AddTransient<UpfrontCostsPage>();
             // Transient, so each scenario opened gets a fresh Completion signal. One page class
             // hosts all nine scenarios; the content is chosen by Configure(WhatIfScenario).

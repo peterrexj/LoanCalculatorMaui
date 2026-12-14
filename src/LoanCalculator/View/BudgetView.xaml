@@ -19,368 +19,8 @@
     xmlns:viewModels="clr-namespace:LoanCalculator.Core.Models.ViewModels;assembly=LoanCalculator.Core"
     x:Name="thisPage"
     Title="Budget">
-    <ContentPage.Content>
-        <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}">
-
-            <customControls:InAppPurchaseView x:Name="PremiumWindow" Grid.RowSpan="2" />
-
-
-
-            <tabView:SfTabView
-                x:Name="tabView"
-                HeaderHorizontalTextAlignment="Center"
-                SelectionChanging="TabView_OnSelectionChanging">
-
-                <!--  ══ Tab 1: Income ══════════════════════════════════════════  -->
-                <tabView:SfTabItem AutomationId="BudgetTabIncome" Header="Income">
-                    <tabView:SfTabItem.Content>
-                        <!--
-                            Same three-part shape as the Asset costs tab, and it has to stay that
-                            way: fixed header rows, then ONE flex row holding the list. The flex row
-                            is what lets the FAB sit at the bottom-right of the list area — anchored
-                            to an Auto row it lands against whatever that row happens to measure,
-                            which is how it ended up over the section header.
-                        -->
-                        <Grid x:Name="IncomeTabGrid" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-
-                            <!--
-                                Hero card, same construction as the Loan tab's: one card, one dominant figure
-                                (left), a secondary one (right), then the line the tab exists to answer, then the
-                                two switches that change these figures. They used to be a row of three equal pale
-                                tiles plus a separate card of switches — the brightest things on the screen, with
-                                nothing saying which figure mattered.
-                            -->
-                            <Border
-                                Grid.Row="0"
-                                Margin="12,5,12,0"
-                                Padding="14,12"
-                                AutomationId="BudgetIncomeTabSummaryBox"
-                                Background="{DynamicResource LoanAppHeroBackgroundBrush}"
-                                Stroke="{DynamicResource LoanAppHeroBorderBrush}"
-                                StrokeShape="RoundRectangle 14"
-                                StrokeThickness="1.5">
-                                <VerticalStackLayout Spacing="10">
-                                    <Grid
-                                        ColumnDefinitions="*,1,*"
-                                        ColumnSpacing="10"
-                                        RowDefinitions="Auto,Auto"
-                                        RowSpacing="4">
-                                        <Label
-                                        Grid.Row="0"
-                                        Grid.Column="0"
-                                        FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{DynamicResource FontSizeSmall}"
-                                            HorizontalTextAlignment="Center"
-                                            Opacity="0.7"
-                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                        Text="{Binding Income.StringMonthlyTextOnTopBox}" />
-                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="0" HorizontalOptions="Center" Spacing="2">
-                                        <Label
-                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{OnIdiom Phone=20, Tablet=30, Desktop=30, Default=20}"
-                                            Text="{Binding Income.CurrencySymbol}"
-                                            TextColor="{Binding Income.IsTotalMonthlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
-                                            VerticalOptions="Center" />
-                                        <Label
-                                            
-                                            FontAttributes="Bold"
-                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{OnIdiom Phone=34, Tablet=52, Desktop=52, Default=34}"
-                                            LineBreakMode="NoWrap"
-                                            Text="{Binding Income.TotalMonthlyIncomeWithComma}"
-                                            TextColor="{Binding Income.IsTotalMonthlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
-                                            VerticalOptions="Center" />
-                                    </HorizontalStackLayout>
-                                        <BoxView
-                                            Grid.RowSpan="2"
-                                            Grid.Column="1"
-                                            BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                            Opacity="0.2"
-                                            WidthRequest="1" />
-                                        <Label
-                                        Grid.Row="0"
-                                        Grid.Column="2"
-                                        FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{DynamicResource FontSizeSmall}"
-                                            HorizontalTextAlignment="Center"
-                                            Opacity="0.7"
-                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                        Text="{Binding Income.StringYearlyTextOnTopBox}" />
-                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="2" HorizontalOptions="Center" Spacing="2">
-                                        <Label
-                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{OnIdiom Phone=16, Tablet=24, Desktop=24, Default=16}"
-                                            Text="{Binding Income.CurrencySymbol}"
-                                            TextColor="{Binding Income.IsTotalYearlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
-                                            VerticalOptions="Center" />
-                                        <Label
-                                            
-                                            FontAttributes="Bold"
-                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{OnIdiom Phone=24, Tablet=36, Desktop=36, Default=24}"
-                                            LineBreakMode="NoWrap"
-                                            Text="{Binding Income.TotalYearlyIncomeWithComma}"
-                                            TextColor="{Binding Income.IsTotalYearlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
-                                            VerticalOptions="Center" />
-                                    </HorizontalStackLayout>
-                                    </Grid>
-
-                                    <BoxView
-                                        BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                        HeightRequest="1"
-                                        Opacity="0.2" />
-
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                        <Label
-                                            Grid.Column="0"
-                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{DynamicResource FontSizeSmall}"
-                                            Opacity="0.75"
-                                            Text="{Binding Income.StringMonthlyExpenseOnTopBox}"
-                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                            VerticalOptions="Center" />
-                                        <Label
-                                            Grid.Column="1"
-                                            FontFamily="{DynamicResource DefaultFontFamily}"
-                                            FontSize="{DynamicResource FontSizeBody}"
-                                            HorizontalTextAlignment="End"
-                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                            VerticalOptions="Center">
-                                            <Label.FormattedText>
-                                                <FormattedString>
-                                                    <Span FontAttributes="Bold" Text="{Binding Income.CurrencySymbol}" />
-                                                    <Span FontAttributes="Bold" Text="{Binding Income.TotalMonthlySumExpenseWithComma}" />
-                                                    <Span FontSize="{DynamicResource FontSizeXS}" Text="{Binding Income.TotalMonthlyExpenseBreakdownWithComma}" />
-                                                </FormattedString>
-                                            </Label.FormattedText>
-                                        </Label>
-                                    </Grid>
-
-                                    <BoxView
-                                        BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
-                                        HeightRequest="1"
-                                        Opacity="0.2" />
-
-                                    <VerticalStackLayout Spacing="10">
-                                    <customControls:SwitchWithInfoView
-                                        DetailAutomationId="BudgetIncomeAfterExpenseDetail"
-                                        InfoAutomationId="BudgetIncomeAfterExpenseInfo"
-                                        IsOn="{Binding Income.ShowIncomeAfterExpense, Mode=TwoWay}"
-                                        SwitchAutomationId="BudgetIncomeAfterExpenseSwitch"
-                                        LiveExample="{Binding IncomeAfterExpensesLiveExample}"
-                                        Toggle="IncomeAfterExpenses" />
-                                    <BoxView Style="{DynamicResource LoanAppSeparatorStyle}" />
-                                    <customControls:SwitchWithInfoView
-                                        DetailAutomationId="BudgetIncomeAssetCostsDetail"
-                                        InfoAutomationId="BudgetIncomeAssetCostsInfo"
-                                        IsOn="{Binding Income.ShowIncomeAfterPropertyExpense, Mode=TwoWay}"
-                                        SwitchAutomationId="BudgetIncomeAssetCostsSwitch"
-                                        LiveExample="{Binding IncomeAfterLoanLiveExample}"
-                                        Toggle="IncomeAfterLoanAndAssetCosts" />
-                                </VerticalStackLayout>
-                                </VerticalStackLayout>
-                            </Border>
-
-
-                            <!--  ── Bottom section: search + header + list + FAB ──  -->
-                            <Grid Grid.Row="2">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-
-                            <!--  Search/filter bar  -->
-                            <Border
-                                Grid.Row="0"
-                                Margin="12,8,12,0"
-                                Padding="14,10"
-                                Background="{DynamicResource BorderControlBackgroundGradientBrush}"
-                                Stroke="{DynamicResource BorderControlGradientBrush}"
-                                StrokeShape="RoundRectangle 10"
-                                StrokeThickness="1">
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label
-                                        Grid.Column="0"
-                                        FontSize="{DynamicResource FontSizeBody}"
-                                        Opacity="0.45"
-                                        Text="🔍"
-                                        VerticalOptions="Center" />
-                                    <editors:SfAutocomplete
-                                        x:Name="IncomeAutoComplete"
-                                        Grid.Column="1"
-                                        BackgroundColor="Transparent"
-                                        Completed="OnIncomeAutoCompleteCompleted"
-                                        ItemsSource="{Binding Income.AutocompleteNameList}"
-                                        MinimumPrefixCharacters="1"
-                                        Placeholder="Filter income..."
-                                        PlaceholderColor="{DynamicResource LoanAppAutoCompleteWaterColor}"
-                                        SelectionChanged="OnIncomeAutoCompleteSelectionChanged"
-                                        Style="{DynamicResource SfAutocompleteFilterStyle}" />
-                                </Grid>
-                            </Border>
-
-                            <!--  Section header, per the prototype: names the list below it.  -->
-                            <Label
-                                Grid.Row="1"
-                                AutomationId="BudgetIncomeSectionHeader"
-                                Margin="4,10,4,2"
-                                FontSize="{DynamicResource FontSizeSmall}"
-                                Opacity="0.45"
-                                Text="SOURCES"
-                                TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-
-                            <!--
-                                `.rows` from app.css: ONE rounded container for the whole list, a single
-                                gradient sweeping across it, one 1px border. Rows inside are transparent so
-                                the gradient runs unbroken — per-row fills repeated it on every row, which
-                                is what made the list look dated.
-
-                                The ScrollView + AutoFitMode="Height" + VerticalOptions="Start" trio is
-                                what makes the card hug its rows rather than stretching to a tall empty
-                                box: the list measures to its content, the Border wraps that, and the
-                                ScrollView supplies the scrolling the list no longer does for itself.
-                                Changing any one of the three brings back one of the two bugs — a
-                                stretched card, or a long list clipped with no way to scroll it.
-                            -->
-                            <ScrollView Grid.Row="2">
-                            <Border
-                                Margin="12,2,12,12"
-                                Padding="0"
-                                Background="{DynamicResource BorderControlBackgroundGradientBrush}"
-                                Stroke="{DynamicResource BorderControlGradientBrush}"
-                                StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                VerticalOptions="Start">
-                                <sfList:SfListView
-                                    x:Name="IncomeList"
-                                    AutoFitMode="Height"
-                                    ItemsSource="{Binding Income.FilteredTransactions}"
-                                    SelectionMode="None">
-                                    <sfList:SfListView.ItemTemplate>
-                                        <DataTemplate x:DataType="income:IncomeExpense">
-                                            <Border
-                                                AutomationId="{Binding Name, StringFormat='IncomeRow_{0}'}"
-                                                Margin="0"
-                                                Padding="16,13"
-                                                BackgroundColor="Transparent"
-                                                Stroke="{DynamicResource BorderControlGradientBrush}"
-                                                StrokeThickness="1">
-                                                <Border.GestureRecognizers>
-                                                    <TapGestureRecognizer Tapped="OnBudgetIncomeEdit" />
-                                                </Border.GestureRecognizers>
-                                                <Grid ColumnSpacing="8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <VerticalStackLayout
-                                                        Grid.Column="0"
-                                                        Spacing="2"
-                                                        VerticalOptions="Center">
-                                                        <Label
-                                                            FontSize="{DynamicResource FontSizeBody}"
-                                                            LineBreakMode="TailTruncation"
-                                                            Text="{Binding Name}"
-                                                            TextColor="{DynamicResource LstForegroundColor}" />
-                                                        <Label
-                                                            FontSize="{DynamicResource FontSizeSmall}"
-                                                            Opacity="0.55"
-                                                            Text="{Binding Frequency}"
-                                                            TextColor="{DynamicResource LstForegroundColor}" />
-                                                    </VerticalStackLayout>
-                                                    <Label
-                                                        Grid.Column="1"
-                                                        FontAttributes="Bold"
-                                                        FontSize="{DynamicResource FontSizeBody}"
-                                                        Text="{Binding AmountString}"
-                                                        TextColor="{DynamicResource LstForegroundColor}"
-                                                        VerticalOptions="Center" />
-                                                    <Label
-                                                        Grid.Column="2"
-                                                        FontSize="{DynamicResource FontSizeMedium}"
-                                                        Opacity="0.4"
-                                                        Text="&#x203A;"
-                                                        TextColor="{DynamicResource LstForegroundColor}"
-                                                        VerticalOptions="Center" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </sfList:SfListView.ItemTemplate>
-                                </sfList:SfListView>
-                            </Border>
-                            </ScrollView>
-
-                            <!--  Empty state  -->
-                            <Border
-                                Grid.Row="2"
-                                Margin="12,2,12,12"
-                                Padding="24,32"
-                                Background="{DynamicResource BorderControlBackgroundGradientBrush}"
-                                IsVisible="{Binding Income.FilteredTransactions.Count, Converter={StaticResource IntToIsEmptyConverter}}"
-                                Stroke="{DynamicResource BorderControlGradientBrush}"
-                                StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                VerticalOptions="Start">
-                                <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
-                                    <Label
-                                        FontAttributes="Bold"
-                                        FontSize="{DynamicResource FontSizeMedium}"
-                                        HorizontalOptions="Center"
-                                        HorizontalTextAlignment="Center"
-                                        Text="No income yet"
-                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    <Label
-                                        FontSize="{DynamicResource FontSizeBody}"
-                                        HorizontalOptions="Center"
-                                        HorizontalTextAlignment="Center"
-                                        Opacity="0.7"
-                                        Text="Add your first income entry above to get started"
-                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </VerticalStackLayout>
-                            </Border>
-
-                            <Button
-                                Grid.Row="2"
-                                Margin="0,0,20,20"
-                                BackgroundColor="{DynamicResource LoanAppInputTextFgColor}"
-                                AutomationId="BudgetIncomeAddFab"
-                                Clicked="OnAddIncomeFab_Clicked"
-                                CornerRadius="28"
-                                FontAttributes="Bold"
-                                FontSize="{DynamicResource FontSizeHeading}"
-                                HeightRequest="56"
-                                HorizontalOptions="End"
-                                Opacity="0.85"
-                                Text="+"
-                                TextColor="{DynamicResource LoanAppAppShellBgColor}"
-                                VerticalOptions="End"
-                                WidthRequest="56">
-                                <Button.Shadow>
-                                    <Shadow
-                                        Brush="#000000"
-                                        Opacity="0.35"
-                                        Radius="10"
-                                        Offset="0,4" />
-                                </Button.Shadow>
-                            </Button>
-
-                            </Grid>
-                        </Grid>
-                    </tabView:SfTabItem.Content>
-                </tabView:SfTabItem>
-                <tabView:SfTabItem AutomationId="BudgetTabExpenses" Header="Expenses">
-                    <tabView:SfTabItem.Content>
+    <ContentPage.Resources>
+        <DataTemplate x:Key="BudgetExpensesTabTemplate">
                         <!--  Same three-part shape as Income and Asset costs — see the note there.  -->
                         <Grid x:Name="ExpenseTabGrid" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}">
                             <Grid.RowDefinitions>
@@ -708,18 +348,8 @@
 
                             </Grid>
                         </Grid>
-                    </tabView:SfTabItem.Content>
-                </tabView:SfTabItem>
-
-                <!--
-                    Tab ORDER is not load-bearing any more. TabView_OnSelectionChanging used to
-                    switch on e.Index, so moving a tab silently moved its premium gate onto a
-                    different tab — it had already drifted once when Projection left for What If.
-                    It now switches on each tab's AutomationId, so these can be reordered freely.
-                -->
-                <!--  ══ Tab 3: Asset costs ═════════════════════════════════════  -->
-                <tabView:SfTabItem AutomationId="BudgetTabAssetCosts" Header="Asset costs">
-                    <tabView:SfTabItem.Content>
+        </DataTemplate>
+        <DataTemplate x:Key="BudgetAssetCostsTabTemplate">
                         <Grid x:Name="AssetCostsRoot" x:DataType="primaryModels:LoanViewModel">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -958,12 +588,8 @@
 
                             </Grid>
                         </Grid>
-                    </tabView:SfTabItem.Content>
-                </tabView:SfTabItem>
-
-                <!--  ══ Tab 4: Summary ══════════════════════════════════════════  -->
-                <tabView:SfTabItem AutomationId="BudgetTabSummary" Header="Summary">
-                    <tabView:SfTabItem.Content>
+        </DataTemplate>
+        <DataTemplate x:Key="BudgetSummaryTabTemplate">
                         <ScrollView BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}">
                             <VerticalStackLayout
                                 x:Name="SummaryPanel"
@@ -1466,6 +1092,406 @@
 
                             </VerticalStackLayout>
                         </ScrollView>
+        </DataTemplate>
+    </ContentPage.Resources>
+    <ContentPage.Content>
+        <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}">
+
+            <customControls:InAppPurchaseView x:Name="PremiumWindow" Grid.RowSpan="2" />
+
+
+
+            <tabView:SfTabView
+                x:Name="tabView"
+                HeaderHorizontalTextAlignment="Center"
+                SelectionChanging="TabView_OnSelectionChanging">
+
+                <!--  ══ Tab 1: Income ══════════════════════════════════════════  -->
+                <tabView:SfTabItem AutomationId="BudgetTabIncome" Header="Income">
+                    <tabView:SfTabItem.Content>
+                        <!--
+                            Same three-part shape as the Asset costs tab, and it has to stay that
+                            way: fixed header rows, then ONE flex row holding the list. The flex row
+                            is what lets the FAB sit at the bottom-right of the list area — anchored
+                            to an Auto row it lands against whatever that row happens to measure,
+                            which is how it ended up over the section header.
+                        -->
+                        <Grid x:Name="IncomeTabGrid" BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!--
+                                Hero card, same construction as the Loan tab's: one card, one dominant figure
+                                (left), a secondary one (right), then the line the tab exists to answer, then the
+                                two switches that change these figures. They used to be a row of three equal pale
+                                tiles plus a separate card of switches — the brightest things on the screen, with
+                                nothing saying which figure mattered.
+                            -->
+                            <Border
+                                Grid.Row="0"
+                                Margin="12,5,12,0"
+                                Padding="14,12"
+                                AutomationId="BudgetIncomeTabSummaryBox"
+                                Background="{DynamicResource LoanAppHeroBackgroundBrush}"
+                                Stroke="{DynamicResource LoanAppHeroBorderBrush}"
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1.5">
+                                <VerticalStackLayout Spacing="10">
+                                    <Grid
+                                        ColumnDefinitions="*,1,*"
+                                        ColumnSpacing="10"
+                                        RowDefinitions="Auto,Auto"
+                                        RowSpacing="4">
+                                        <Label
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            HorizontalTextAlignment="Center"
+                                            Opacity="0.7"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        Text="{Binding Income.StringMonthlyTextOnTopBox}" />
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                                        <Label
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{OnIdiom Phone=20, Tablet=30, Desktop=30, Default=20}"
+                                            Text="{Binding Income.CurrencySymbol}"
+                                            TextColor="{Binding Income.IsTotalMonthlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
+                                            VerticalOptions="Center" />
+                                        <Label
+                                            
+                                            FontAttributes="Bold"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{OnIdiom Phone=34, Tablet=52, Desktop=52, Default=34}"
+                                            LineBreakMode="NoWrap"
+                                            Text="{Binding Income.TotalMonthlyIncomeWithComma}"
+                                            TextColor="{Binding Income.IsTotalMonthlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
+                                            VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                        <BoxView
+                                            Grid.RowSpan="2"
+                                            Grid.Column="1"
+                                            BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                            Opacity="0.2"
+                                            WidthRequest="1" />
+                                        <Label
+                                        Grid.Row="0"
+                                        Grid.Column="2"
+                                        FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            HorizontalTextAlignment="Center"
+                                            Opacity="0.7"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        Text="{Binding Income.StringYearlyTextOnTopBox}" />
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="2" HorizontalOptions="Center" Spacing="2">
+                                        <Label
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{OnIdiom Phone=16, Tablet=24, Desktop=24, Default=16}"
+                                            Text="{Binding Income.CurrencySymbol}"
+                                            TextColor="{Binding Income.IsTotalYearlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
+                                            VerticalOptions="Center" />
+                                        <Label
+                                            
+                                            FontAttributes="Bold"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{OnIdiom Phone=24, Tablet=36, Desktop=36, Default=24}"
+                                            LineBreakMode="NoWrap"
+                                            Text="{Binding Income.TotalYearlyIncomeWithComma}"
+                                            TextColor="{Binding Income.IsTotalYearlyIncomeNegative, Converter={StaticResource NegativeToThemeColorConverter}}"
+                                            VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    </Grid>
+
+                                    <BoxView
+                                        BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        HeightRequest="1"
+                                        Opacity="0.2" />
+
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <Label
+                                            Grid.Column="0"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeSmall}"
+                                            Opacity="0.75"
+                                            Text="{Binding Income.StringMonthlyExpenseOnTopBox}"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                            VerticalOptions="Center" />
+                                        <Label
+                                            Grid.Column="1"
+                                            FontFamily="{DynamicResource DefaultFontFamily}"
+                                            FontSize="{DynamicResource FontSizeBody}"
+                                            HorizontalTextAlignment="End"
+                                            TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                            VerticalOptions="Center">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span FontAttributes="Bold" Text="{Binding Income.CurrencySymbol}" />
+                                                    <Span FontAttributes="Bold" Text="{Binding Income.TotalMonthlySumExpenseWithComma}" />
+                                                    <Span FontSize="{DynamicResource FontSizeXS}" Text="{Binding Income.TotalMonthlyExpenseBreakdownWithComma}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </Grid>
+
+                                    <BoxView
+                                        BackgroundColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                        HeightRequest="1"
+                                        Opacity="0.2" />
+
+                                    <VerticalStackLayout Spacing="10">
+                                    <customControls:SwitchWithInfoView
+                                        DetailAutomationId="BudgetIncomeAfterExpenseDetail"
+                                        InfoAutomationId="BudgetIncomeAfterExpenseInfo"
+                                        IsOn="{Binding Income.ShowIncomeAfterExpense, Mode=TwoWay}"
+                                        SwitchAutomationId="BudgetIncomeAfterExpenseSwitch"
+                                        LiveExample="{Binding IncomeAfterExpensesLiveExample}"
+                                        Toggle="IncomeAfterExpenses" />
+                                    <BoxView Style="{DynamicResource LoanAppSeparatorStyle}" />
+                                    <customControls:SwitchWithInfoView
+                                        DetailAutomationId="BudgetIncomeAssetCostsDetail"
+                                        InfoAutomationId="BudgetIncomeAssetCostsInfo"
+                                        IsOn="{Binding Income.ShowIncomeAfterPropertyExpense, Mode=TwoWay}"
+                                        SwitchAutomationId="BudgetIncomeAssetCostsSwitch"
+                                        LiveExample="{Binding IncomeAfterLoanLiveExample}"
+                                        Toggle="IncomeAfterLoanAndAssetCosts" />
+                                </VerticalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+
+
+                            <!--  ── Bottom section: search + header + list + FAB ──  -->
+                            <Grid Grid.Row="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                            <!--  Search/filter bar  -->
+                            <Border
+                                Grid.Row="0"
+                                Margin="12,8,12,0"
+                                Padding="14,10"
+                                Background="{DynamicResource BorderControlBackgroundGradientBrush}"
+                                Stroke="{DynamicResource BorderControlGradientBrush}"
+                                StrokeShape="RoundRectangle 10"
+                                StrokeThickness="1">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label
+                                        Grid.Column="0"
+                                        FontSize="{DynamicResource FontSizeBody}"
+                                        Opacity="0.45"
+                                        Text="🔍"
+                                        VerticalOptions="Center" />
+                                    <editors:SfAutocomplete
+                                        x:Name="IncomeAutoComplete"
+                                        Grid.Column="1"
+                                        BackgroundColor="Transparent"
+                                        Completed="OnIncomeAutoCompleteCompleted"
+                                        ItemsSource="{Binding Income.AutocompleteNameList}"
+                                        MinimumPrefixCharacters="1"
+                                        Placeholder="Filter income..."
+                                        PlaceholderColor="{DynamicResource LoanAppAutoCompleteWaterColor}"
+                                        SelectionChanged="OnIncomeAutoCompleteSelectionChanged"
+                                        Style="{DynamicResource SfAutocompleteFilterStyle}" />
+                                </Grid>
+                            </Border>
+
+                            <!--  Section header, per the prototype: names the list below it.  -->
+                            <Label
+                                Grid.Row="1"
+                                AutomationId="BudgetIncomeSectionHeader"
+                                Margin="4,10,4,2"
+                                FontSize="{DynamicResource FontSizeSmall}"
+                                Opacity="0.45"
+                                Text="SOURCES"
+                                TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+
+                            <!--
+                                `.rows` from app.css: ONE rounded container for the whole list, a single
+                                gradient sweeping across it, one 1px border. Rows inside are transparent so
+                                the gradient runs unbroken — per-row fills repeated it on every row, which
+                                is what made the list look dated.
+
+                                The ScrollView + AutoFitMode="Height" + VerticalOptions="Start" trio is
+                                what makes the card hug its rows rather than stretching to a tall empty
+                                box: the list measures to its content, the Border wraps that, and the
+                                ScrollView supplies the scrolling the list no longer does for itself.
+                                Changing any one of the three brings back one of the two bugs — a
+                                stretched card, or a long list clipped with no way to scroll it.
+                            -->
+                            <ScrollView Grid.Row="2">
+                            <Border
+                                Margin="12,2,12,12"
+                                Padding="0"
+                                Background="{DynamicResource BorderControlBackgroundGradientBrush}"
+                                Stroke="{DynamicResource BorderControlGradientBrush}"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1"
+                                VerticalOptions="Start">
+                                <sfList:SfListView
+                                    x:Name="IncomeList"
+                                    AutoFitMode="Height"
+                                    ItemsSource="{Binding Income.FilteredTransactions}"
+                                    SelectionMode="None">
+                                    <sfList:SfListView.ItemTemplate>
+                                        <DataTemplate x:DataType="income:IncomeExpense">
+                                            <Border
+                                                AutomationId="{Binding Name, StringFormat='IncomeRow_{0}'}"
+                                                Margin="0"
+                                                Padding="16,13"
+                                                BackgroundColor="Transparent"
+                                                Stroke="{DynamicResource BorderControlGradientBrush}"
+                                                StrokeThickness="1">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnBudgetIncomeEdit" />
+                                                </Border.GestureRecognizers>
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <VerticalStackLayout
+                                                        Grid.Column="0"
+                                                        Spacing="2"
+                                                        VerticalOptions="Center">
+                                                        <Label
+                                                            FontSize="{DynamicResource FontSizeBody}"
+                                                            LineBreakMode="TailTruncation"
+                                                            Text="{Binding Name}"
+                                                            TextColor="{DynamicResource LstForegroundColor}" />
+                                                        <Label
+                                                            FontSize="{DynamicResource FontSizeSmall}"
+                                                            Opacity="0.55"
+                                                            Text="{Binding Frequency}"
+                                                            TextColor="{DynamicResource LstForegroundColor}" />
+                                                    </VerticalStackLayout>
+                                                    <Label
+                                                        Grid.Column="1"
+                                                        FontAttributes="Bold"
+                                                        FontSize="{DynamicResource FontSizeBody}"
+                                                        Text="{Binding AmountString}"
+                                                        TextColor="{DynamicResource LstForegroundColor}"
+                                                        VerticalOptions="Center" />
+                                                    <Label
+                                                        Grid.Column="2"
+                                                        FontSize="{DynamicResource FontSizeMedium}"
+                                                        Opacity="0.4"
+                                                        Text="&#x203A;"
+                                                        TextColor="{DynamicResource LstForegroundColor}"
+                                                        VerticalOptions="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </sfList:SfListView.ItemTemplate>
+                                </sfList:SfListView>
+                            </Border>
+                            </ScrollView>
+
+                            <!--  Empty state  -->
+                            <Border
+                                Grid.Row="2"
+                                Margin="12,2,12,12"
+                                Padding="24,32"
+                                Background="{DynamicResource BorderControlBackgroundGradientBrush}"
+                                IsVisible="{Binding Income.FilteredTransactions.Count, Converter={StaticResource IntToIsEmptyConverter}}"
+                                Stroke="{DynamicResource BorderControlGradientBrush}"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1"
+                                VerticalOptions="Start">
+                                <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontSize="{DynamicResource FontSizeMedium}"
+                                        HorizontalOptions="Center"
+                                        HorizontalTextAlignment="Center"
+                                        Text="No income yet"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    <Label
+                                        FontSize="{DynamicResource FontSizeBody}"
+                                        HorizontalOptions="Center"
+                                        HorizontalTextAlignment="Center"
+                                        Opacity="0.7"
+                                        Text="Add your first income entry above to get started"
+                                        TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Button
+                                Grid.Row="2"
+                                Margin="0,0,20,20"
+                                BackgroundColor="{DynamicResource LoanAppInputTextFgColor}"
+                                AutomationId="BudgetIncomeAddFab"
+                                Clicked="OnAddIncomeFab_Clicked"
+                                CornerRadius="28"
+                                FontAttributes="Bold"
+                                FontSize="{DynamicResource FontSizeHeading}"
+                                HeightRequest="56"
+                                HorizontalOptions="End"
+                                Opacity="0.85"
+                                Text="+"
+                                TextColor="{DynamicResource LoanAppAppShellBgColor}"
+                                VerticalOptions="End"
+                                WidthRequest="56">
+                                <Button.Shadow>
+                                    <Shadow
+                                        Brush="#000000"
+                                        Opacity="0.35"
+                                        Radius="10"
+                                        Offset="0,4" />
+                                </Button.Shadow>
+                            </Button>
+
+                            </Grid>
+                        </Grid>
+                    </tabView:SfTabItem.Content>
+                </tabView:SfTabItem>
+                <tabView:SfTabItem AutomationId="BudgetTabExpenses" Header="Expenses">
+                    <tabView:SfTabItem.Content>
+                        <!--
+                            Deliberately empty. BudgetView inflates BudgetExpensesTabTemplate (declared in this
+                            page's Resources) into this host the first time the tab is entered, so
+                            the Expenses tab is not built as part of constructing the page.
+                        -->
+                        <ContentView x:Name="ExpensesHost" />
+                    </tabView:SfTabItem.Content>
+                </tabView:SfTabItem>
+
+                <!--
+                    Tab ORDER is not load-bearing any more. TabView_OnSelectionChanging used to
+                    switch on e.Index, so moving a tab silently moved its premium gate onto a
+                    different tab — it had already drifted once when Projection left for What If.
+                    It now switches on each tab's AutomationId, so these can be reordered freely.
+                -->
+                <!--  ══ Tab 3: Asset costs ═════════════════════════════════════  -->
+                <tabView:SfTabItem AutomationId="BudgetTabAssetCosts" Header="Asset costs">
+                    <tabView:SfTabItem.Content>
+                        <!--
+                            Deliberately empty. BudgetView inflates BudgetAssetCostsTabTemplate (declared in this
+                            page's Resources) into this host the first time the tab is entered, so
+                            the Asset costs tab is not built as part of constructing the page.
+                        -->
+                        <ContentView x:Name="AssetCostsHost" />
+                    </tabView:SfTabItem.Content>
+                </tabView:SfTabItem>
+
+                <!--  ══ Tab 4: Summary ══════════════════════════════════════════  -->
+                <tabView:SfTabItem AutomationId="BudgetTabSummary" Header="Summary">
+                    <tabView:SfTabItem.Content>
+                        <!--
+                            Deliberately empty. BudgetView inflates BudgetSummaryTabTemplate (declared in this
+                            page's Resources) into this host the first time the tab is entered, so
+                            the Summary tab is not built as part of constructing the page.
+                        -->
+                        <ContentView x:Name="SummaryHost" />
                     </tabView:SfTabItem.Content>
                 </tabView:SfTabItem>
 

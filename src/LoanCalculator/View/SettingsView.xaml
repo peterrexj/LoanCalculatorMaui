@@ -12,31 +12,8 @@
     xmlns:sfPopup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
     Title="Settings">
 
-    <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" IsEnabled="{Binding IsFree}">
-
-        <!--
-            Disclaimer and Privacy Policy popups.
-
-            Colour keys below are the LoanAppPopup* family — the same one PopupDisclaimerView (the
-            first-launch disclaimer) uses, deliberately matched rather than reusing the generic
-            LoanAppDefaultBackgroundColor/BorderControlBackgroundGradientBrush/
-            LoanAppDefaultForegroundColor tokens those used before. Those generic tokens are high
-            contrast on their own (checked against every theme), but something in this exact
-            nested SfPopup ContentTemplate — a Border inside a BindableLayout inside a ScrollView,
-            two DataTemplates deep — made the card wash out to a near-illegible pale tint in
-            testing, Dark theme in particular. LoanAppPopup* already renders correctly in the
-            identical structural position (PopupDisclaimerView has the same DataTemplate nesting),
-            so matching it is the fix, independent of root-causing exactly which Syncfusion/MAUI
-            interaction broke the generic tokens here.
-
-            AcceptButtonText="Accept" was also removed from both (previously present only on
-            these two, not on the working reference). It is SfPopup's OWN built-in one/two-button
-            footer API, which does nothing here since both popups already supply a custom
-            FooterTemplate with their own Close button bound to a Command — the two mechanisms
-            were never meant to be set together.
-        -->
-
-        <!--  Disclaimer Popup  -->
+    <ContentPage.Resources>
+        <DataTemplate x:Key="SettingsDisclaimerPopupTemplate">
         <sfPopup:SfPopup
             x:Name="PopupDisclaimer"
             Padding="10,25,10,20"
@@ -158,8 +135,8 @@
                 </DataTemplate>
             </sfPopup:SfPopup.ContentTemplate>
         </sfPopup:SfPopup>
-
-        <!--  Privacy Policy Popup  -->
+        </DataTemplate>
+        <DataTemplate x:Key="SettingsPrivacyPopupTemplate">
         <sfPopup:SfPopup
             x:Name="PopupPrivacyPolicy"
             Padding="10,0,10,20"
@@ -295,6 +272,459 @@
                 </DataTemplate>
             </sfPopup:SfPopup.ContentTemplate>
         </sfPopup:SfPopup>
+        </DataTemplate>
+        <DataTemplate x:Key="SettingsExpanderContent1">
+                            <VerticalStackLayout Padding="0,4,0,8" Spacing="0">
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Loan interest rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding LoanRateStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="What-If rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfRateStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Monthly repayment" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfMonthlyStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Lump sum" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfLumpSumStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Offset balance" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfOffsetStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Growth rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding GrowthRateStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+
+                            </VerticalStackLayout>
+        </DataTemplate>
+        <DataTemplate x:Key="SettingsExpanderContent2">
+                            <VerticalStackLayout Padding="0,4,0,8" Spacing="0">
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Rate change delta" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfRateDeltaText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Extra repayment" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfExtraRepaymentText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Lump sum" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfLumpSumText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Offset balance" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfOffsetBalanceText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                </Grid>
+
+                            </VerticalStackLayout>
+        </DataTemplate>
+        <DataTemplate x:Key="SettingsExpanderContent3">
+                            <VerticalStackLayout Padding="0,4,0,8" Spacing="0">
+
+                                <!--  Australian mode  -->
+                                <!--  Australian mode and its stamp-duty switch are retired from the UI: the feature stays in the code (see SettingsViewModel.LoadAustralianModeSetting) but per-jurisdiction tax rules are not something this app maintains.  -->
+                                <Grid IsVisible="False" Padding="16,10" ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <buttons:SfSwitch
+                                        Grid.Column="0"
+                                        HorizontalOptions="Start"
+                                        IsOn="{Binding IsAustralianModeEnabled, Mode=TwoWay}">
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroup x:Name="AusSwitchStates">
+                                                <VisualState x:Name="On">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="SwitchSettings">
+                                                            <Setter.Value>
+                                                                <buttons:SwitchSettings
+                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOn}"
+                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOn}"
+                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOn}"
+                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOn}" />
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                                <VisualState x:Name="Off">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="SwitchSettings">
+                                                            <Setter.Value>
+                                                                <buttons:SwitchSettings
+                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOff}"
+                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOff}"
+                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOff}"
+                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOff}" />
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateManager.VisualStateGroups>
+                                    </buttons:SfSwitch>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Australian property mode" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Enables stamp duty calculator by state on the Loan tab" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <!--  Stamp Duty toggle  -->
+                                <!--  Australian mode and its stamp-duty switch are retired from the UI: the feature stays in the code (see SettingsViewModel.LoadAustralianModeSetting) but per-jurisdiction tax rules are not something this app maintains.  -->
+                                <Grid IsVisible="False" Padding="16,10" ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <buttons:SfSwitch
+                                        Grid.Column="0"
+                                        HorizontalOptions="Start"
+                                        IsEnabled="{Binding IsStampDutyToggleEnabled}"
+                                        IsOn="{Binding IsStampDutyEnabled, Mode=TwoWay}">
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroup x:Name="StampDutySwitchStates">
+                                                <VisualState x:Name="On">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="SwitchSettings">
+                                                            <Setter.Value>
+                                                                <buttons:SwitchSettings
+                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOn}"
+                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOn}"
+                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOn}"
+                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOn}" />
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                                <VisualState x:Name="Off">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="SwitchSettings">
+                                                            <Setter.Value>
+                                                                <buttons:SwitchSettings
+                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOff}"
+                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOff}"
+                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOff}"
+                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOff}" />
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateManager.VisualStateGroups>
+                                    </buttons:SfSwitch>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Show Stamp Duty" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Show stamp duty field in upfront costs" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" IsVisible="{Binding IsAustralianModeEnabled}" Opacity="0.45" Text="Always on — required when Australian mode is active" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <!--  Default interest rate  -->
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Default interest rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Pre-filled rate when starting fresh" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding DefaultInterestRateText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <!--  Default loan term  -->
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Default loan term" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Pre-filled years when starting fresh" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
+                                        <Grid ColumnSpacing="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="50" />
+                                                <ColumnDefinition Width="44" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultLoanTermDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding DefaultLoanTermYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultLoanTermIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <!--  Max loan term  -->
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Max loan term" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Upper limit for term inputs (10–50 yrs)" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
+                                        <Grid ColumnSpacing="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="50" />
+                                                <ColumnDefinition Width="44" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxLoanTermDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding MaxLoanTermYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxLoanTermIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <!--  Default projection years  -->
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Default projection years" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Starting value for projection sliders" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
+                                        <Grid ColumnSpacing="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="50" />
+                                                <ColumnDefinition Width="44" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultProjectionYearsDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding DefaultProjectionYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultProjectionYearsIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                                <!--  Max projection years  -->
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Max projection years" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Upper limit for projection sliders (5–50)" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
+                                        <Grid ColumnSpacing="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="50" />
+                                                <ColumnDefinition Width="44" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxProjectionYearsDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding MaxProjectionYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxProjectionYearsIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                            </VerticalStackLayout>
+        </DataTemplate>
+        <DataTemplate x:Key="SettingsExpanderContent4">
+                            <Grid Margin="16,8,16,16" ColumnSpacing="10" RowSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Button
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    AutomationId="SettingsDeleteLoanButton"
+                                    Command="{Binding DeleteLoanDataCommand}"
+                                    CornerRadius="8"
+                                    Style="{DynamicResource MauiButtonStyle}"
+                                    Text="Loan" />
+                                <Button
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    AutomationId="SettingsDeleteExpensesButton"
+                                    Command="{Binding DeleteExpenseDataCommand}"
+                                    CornerRadius="8"
+                                    Style="{DynamicResource MauiButtonStyle}"
+                                    Text="Expenses" />
+                                <Button
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    AutomationId="SettingsDeleteIncomeButton"
+                                    Command="{Binding DeleteIncomeDataCommand}"
+                                    CornerRadius="8"
+                                    Style="{DynamicResource MauiButtonStyle}"
+                                    Text="Income" />
+                                <Button
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    AutomationId="SettingsDeleteAllDataButton"
+                                    Command="{Binding DeleteAllDataCommand}"
+                                    CornerRadius="8"
+                                    IsVisible="{Binding IsAllDataDeleteVisible}"
+                                    Style="{DynamicResource MauiButtonStyle}"
+                                    Text="All Data"
+                                    TextColor="{DynamicResource LoanAppInputErrorTextFgColor}" />
+                            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" IsEnabled="{Binding IsFree}">
+
+        <!--
+            Disclaimer and Privacy Policy popups.
+
+            Colour keys below are the LoanAppPopup* family — the same one PopupDisclaimerView (the
+            first-launch disclaimer) uses, deliberately matched rather than reusing the generic
+            LoanAppDefaultBackgroundColor/BorderControlBackgroundGradientBrush/
+            LoanAppDefaultForegroundColor tokens those used before. Those generic tokens are high
+            contrast on their own (checked against every theme), but something in this exact
+            nested SfPopup ContentTemplate — a Border inside a BindableLayout inside a ScrollView,
+            two DataTemplates deep — made the card wash out to a near-illegible pale tint in
+            testing, Dark theme in particular. LoanAppPopup* already renders correctly in the
+            identical structural position (PopupDisclaimerView has the same DataTemplate nesting),
+            so matching it is the fix, independent of root-causing exactly which Syncfusion/MAUI
+            interaction broke the generic tokens here.
+
+            AcceptButtonText="Accept" was also removed from both (previously present only on
+            these two, not on the working reference). It is SfPopup's OWN built-in one/two-button
+            footer API, which does nothing here since both popups already supply a custom
+            FooterTemplate with their own Close button bound to a Command — the two mechanisms
+            were never meant to be set together.
+        -->
+
+        <!--  Disclaimer Popup  -->
+        <ContentView x:Name="DisclaimerPopupHost" />
+
+        <!--  Privacy Policy Popup  -->
+        <ContentView x:Name="PrivacyPopupHost" />
 
         <controls:InAppPurchaseView x:Name="PremiumWindow" />
 
@@ -715,7 +1145,7 @@
                     Stroke="{DynamicResource BorderControlGradientBrush}"
                     StrokeShape="RoundRectangle 12"
                     StrokeThickness="1">
-                    <expander:SfExpander HeaderIconPosition="End" Style="{DynamicResource CommonExpanderStyle}">
+                    <expander:SfExpander Expanding="OnSettingsExpanderExpanding" HeaderIconPosition="End" Style="{DynamicResource CommonExpanderStyle}">
                         <expander:SfExpander.Header>
                             <Grid Padding="0,2">
                                 <VerticalStackLayout Spacing="2">
@@ -725,94 +1155,7 @@
                             </Grid>
                         </expander:SfExpander.Header>
                         <expander:SfExpander.Content>
-                            <VerticalStackLayout Padding="0,4,0,8" Spacing="0">
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Loan interest rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding LoanRateStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="What-If rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfRateStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Monthly repayment" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfMonthlyStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Lump sum" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfLumpSumStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Offset balance" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfOffsetStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Growth rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding GrowthRateStepText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Grid>
-
-                            </VerticalStackLayout>
+                            <ContentView ClassId="SettingsExpanderContent1" />
                         </expander:SfExpander.Content>
                     </expander:SfExpander>
                 </Border>
@@ -832,7 +1175,7 @@
                     Stroke="{DynamicResource BorderControlGradientBrush}"
                     StrokeShape="RoundRectangle 12"
                     StrokeThickness="1">
-                    <expander:SfExpander HeaderIconPosition="End" Style="{DynamicResource CommonExpanderStyle}">
+                    <expander:SfExpander Expanding="OnSettingsExpanderExpanding" HeaderIconPosition="End" Style="{DynamicResource CommonExpanderStyle}">
                         <expander:SfExpander.Header>
                             <Grid Padding="0,2">
                                 <VerticalStackLayout Spacing="2">
@@ -842,58 +1185,7 @@
                             </Grid>
                         </expander:SfExpander.Header>
                         <expander:SfExpander.Content>
-                            <VerticalStackLayout Padding="0,4,0,8" Spacing="0">
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Rate change delta" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfRateDeltaText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Extra repayment" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfExtraRepaymentText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Lump sum" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfLumpSumText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="{DynamicResource FontSizeBody}" Text="Offset balance" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding WhatIfOffsetBalanceText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                </Grid>
-
-                            </VerticalStackLayout>
+                            <ContentView ClassId="SettingsExpanderContent2" />
                         </expander:SfExpander.Content>
                     </expander:SfExpander>
                 </Border>
@@ -913,7 +1205,7 @@
                     Stroke="{DynamicResource BorderControlGradientBrush}"
                     StrokeShape="RoundRectangle 12"
                     StrokeThickness="1">
-                    <expander:SfExpander HeaderIconPosition="End" Style="{DynamicResource CommonExpanderStyle}">
+                    <expander:SfExpander Expanding="OnSettingsExpanderExpanding" HeaderIconPosition="End" Style="{DynamicResource CommonExpanderStyle}">
                         <expander:SfExpander.Header>
                             <Grid Padding="0,2">
                                 <VerticalStackLayout Spacing="2">
@@ -923,235 +1215,7 @@
                             </Grid>
                         </expander:SfExpander.Header>
                         <expander:SfExpander.Content>
-                            <VerticalStackLayout Padding="0,4,0,8" Spacing="0">
-
-                                <!--  Australian mode  -->
-                                <!--  Australian mode and its stamp-duty switch are retired from the UI: the feature stays in the code (see SettingsViewModel.LoadAustralianModeSetting) but per-jurisdiction tax rules are not something this app maintains.  -->
-                                <Grid IsVisible="False" Padding="16,10" ColumnSpacing="10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <buttons:SfSwitch
-                                        Grid.Column="0"
-                                        HorizontalOptions="Start"
-                                        IsOn="{Binding IsAustralianModeEnabled, Mode=TwoWay}">
-                                        <VisualStateManager.VisualStateGroups>
-                                            <VisualStateGroup x:Name="AusSwitchStates">
-                                                <VisualState x:Name="On">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="SwitchSettings">
-                                                            <Setter.Value>
-                                                                <buttons:SwitchSettings
-                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOn}"
-                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOn}"
-                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOn}"
-                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOn}" />
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState x:Name="Off">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="SwitchSettings">
-                                                            <Setter.Value>
-                                                                <buttons:SwitchSettings
-                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOff}"
-                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOff}"
-                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOff}"
-                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOff}" />
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                            </VisualStateGroup>
-                                        </VisualStateManager.VisualStateGroups>
-                                    </buttons:SfSwitch>
-                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Australian property mode" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Enables stamp duty calculator by state on the Loan tab" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <!--  Stamp Duty toggle  -->
-                                <!--  Australian mode and its stamp-duty switch are retired from the UI: the feature stays in the code (see SettingsViewModel.LoadAustralianModeSetting) but per-jurisdiction tax rules are not something this app maintains.  -->
-                                <Grid IsVisible="False" Padding="16,10" ColumnSpacing="10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <buttons:SfSwitch
-                                        Grid.Column="0"
-                                        HorizontalOptions="Start"
-                                        IsEnabled="{Binding IsStampDutyToggleEnabled}"
-                                        IsOn="{Binding IsStampDutyEnabled, Mode=TwoWay}">
-                                        <VisualStateManager.VisualStateGroups>
-                                            <VisualStateGroup x:Name="StampDutySwitchStates">
-                                                <VisualState x:Name="On">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="SwitchSettings">
-                                                            <Setter.Value>
-                                                                <buttons:SwitchSettings
-                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOn}"
-                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOn}"
-                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOn}"
-                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOn}" />
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState x:Name="Off">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="SwitchSettings">
-                                                            <Setter.Value>
-                                                                <buttons:SwitchSettings
-                                                                    ThumbBackground="{DynamicResource LoanAppSwitchThumbColorOff}"
-                                                                    ThumbStroke="{DynamicResource LoanAppSwitchThumbBorderColorOff}"
-                                                                    TrackBackground="{DynamicResource LoanAppSwitchTrackColorOff}"
-                                                                    TrackStroke="{DynamicResource LoanAppSwitchTrackBorderColorOff}" />
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                            </VisualStateGroup>
-                                        </VisualStateManager.VisualStateGroups>
-                                    </buttons:SfSwitch>
-                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Show Stamp Duty" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Show stamp duty field in upfront costs" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" IsVisible="{Binding IsAustralianModeEnabled}" Opacity="0.45" Text="Always on — required when Australian mode is active" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <!--  Default interest rate  -->
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Default interest rate" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Pre-filled rate when starting fresh" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Entry Grid.Column="0" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding DefaultInterestRateText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <!--  Default loan term  -->
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Default loan term" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Pre-filled years when starting fresh" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
-                                        <Grid ColumnSpacing="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="44" />
-                                                <ColumnDefinition Width="50" />
-                                                <ColumnDefinition Width="44" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultLoanTermDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding DefaultLoanTermYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultLoanTermIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <!--  Max loan term  -->
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Max loan term" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Upper limit for term inputs (10–50 yrs)" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
-                                        <Grid ColumnSpacing="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="44" />
-                                                <ColumnDefinition Width="50" />
-                                                <ColumnDefinition Width="44" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxLoanTermDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding MaxLoanTermYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxLoanTermIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <!--  Default projection years  -->
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Default projection years" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Starting value for projection sliders" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
-                                        <Grid ColumnSpacing="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="44" />
-                                                <ColumnDefinition Width="50" />
-                                                <ColumnDefinition Width="44" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultProjectionYearsDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding DefaultProjectionYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnDefaultProjectionYearsIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-
-                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
-
-                                <!--  Max projection years  -->
-                                <Grid Padding="16,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Max projection years" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Upper limit for projection sliders (5–50)" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                    </VerticalStackLayout>
-                                    <Border Grid.Column="1" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" Stroke="{DynamicResource BorderControlGradientBrush}" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center">
-                                        <Grid ColumnSpacing="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="44" />
-                                                <ColumnDefinition Width="50" />
-                                                <ColumnDefinition Width="44" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxProjectionYearsDecrement" FontSize="{DynamicResource FontSizeMedium}" Text="−" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                            <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Text="{Binding MaxProjectionYears}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
-                                            <Button Grid.Column="2" BackgroundColor="Transparent" Padding="0" Clicked="OnMaxProjectionYearsIncrement" FontSize="{DynamicResource FontSizeMedium}" Text="+" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-
-                            </VerticalStackLayout>
+                            <ContentView ClassId="SettingsExpanderContent3" />
                         </expander:SfExpander.Content>
                     </expander:SfExpander>
                 </Border>
@@ -1392,6 +1456,7 @@
                     StrokeShape="RoundRectangle 12"
                     StrokeThickness="1">
                     <expander:SfExpander
+                        Expanding="OnSettingsExpanderExpanding"
                         HeaderIconPosition="End"
                         Style="{DynamicResource CommonExpanderStyle}">
                         <expander:SfExpander.Header>
@@ -1410,50 +1475,7 @@
                             </Grid>
                         </expander:SfExpander.Header>
                         <expander:SfExpander.Content>
-                            <Grid Margin="16,8,16,16" ColumnSpacing="10" RowSpacing="10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Button
-                                    Grid.Row="0"
-                                    Grid.Column="0"
-                                    AutomationId="SettingsDeleteLoanButton"
-                                    Command="{Binding DeleteLoanDataCommand}"
-                                    CornerRadius="8"
-                                    Style="{DynamicResource MauiButtonStyle}"
-                                    Text="Loan" />
-                                <Button
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    AutomationId="SettingsDeleteExpensesButton"
-                                    Command="{Binding DeleteExpenseDataCommand}"
-                                    CornerRadius="8"
-                                    Style="{DynamicResource MauiButtonStyle}"
-                                    Text="Expenses" />
-                                <Button
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    AutomationId="SettingsDeleteIncomeButton"
-                                    Command="{Binding DeleteIncomeDataCommand}"
-                                    CornerRadius="8"
-                                    Style="{DynamicResource MauiButtonStyle}"
-                                    Text="Income" />
-                                <Button
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    AutomationId="SettingsDeleteAllDataButton"
-                                    Command="{Binding DeleteAllDataCommand}"
-                                    CornerRadius="8"
-                                    IsVisible="{Binding IsAllDataDeleteVisible}"
-                                    Style="{DynamicResource MauiButtonStyle}"
-                                    Text="All Data"
-                                    TextColor="{DynamicResource LoanAppInputErrorTextFgColor}" />
-                            </Grid>
+                            <ContentView ClassId="SettingsExpanderContent4" />
                         </expander:SfExpander.Content>
                     </expander:SfExpander>
                 </Border>

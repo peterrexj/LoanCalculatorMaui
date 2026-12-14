@@ -38,7 +38,7 @@ public partial class PrincipalInterestSplitBar : ContentView
 
     public PrincipalInterestSplitBar()
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("    ctl PrincipalInterestSplitBar.InitializeComponent")) InitializeComponent();
         ApplyShare();
     }
 

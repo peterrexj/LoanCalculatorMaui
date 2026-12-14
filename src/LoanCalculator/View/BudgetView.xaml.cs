@@ -30,7 +30,7 @@ public partial class BudgetView : ContentPage
         IAlertService alertService,
         IThemeHandler themeHandler)
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("BudgetView.InitializeComponent")) InitializeComponent();
 
         _viewModel = viewModel;
         _loanViewModel = loanViewModel;
@@ -60,10 +60,109 @@ public partial class BudgetView : ContentPage
         // The Asset-costs tab (moved from LoanView) was compiled against LoanViewModel and its
         // bindings are unchanged, so its content root needs the LoanViewModel as BindingContext
         // rather than inheriting BudgetViewModel from the page.
-        AssetCostsRoot.BindingContext = _loanViewModel;
+        // (Assigned in OnAssetCostsBuilt: that content is inflated on first entry to the tab.)
 
-        TopExpensesList.ItemsSource = _viewModel.TopExpenses;
+        _expensesTab = new LazyTabContent("Expenses", ExpensesHost, () => (DataTemplate)Resources["BudgetExpensesTabTemplate"], null);
+        _assetCostsTab = new LazyTabContent("AssetCosts", AssetCostsHost, () => (DataTemplate)Resources["BudgetAssetCostsTabTemplate"], OnAssetCostsBuilt);
+        _summaryTab = new LazyTabContent("Summary", SummaryHost, () => (DataTemplate)Resources["BudgetSummaryTabTemplate"], OnSummaryBuilt);
     }
+
+    // ── Lazily inflated tabs ────────────────────────────────────────────────
+    //
+    // Expenses, Asset costs and Summary are declared as DataTemplates in this page's Resources and
+    // created the first time each tab is entered (Income, the opening tab, stays inline). They used
+    // to be inline, so all four tabs were constructed with the page — on the first tap of the Budget
+    // tab, before OnAppearing could show anything. The same technique as WhatIfView's Projection.
+    //
+    // Names declared inside a DataTemplate get no generated field, so the elements the code-behind
+    // reaches into are lazy accessors below, looked up in the created content's name scope. Any
+    // accessor use builds its tab if needed, so there is no ordering to get wrong.
+
+    private sealed class LazyTabContent(string name, ContentView host, Func<DataTemplate> template, Action<Microsoft.Maui.Controls.View>? onBuilt)
+    {
+        private Microsoft.Maui.Controls.View? _content;
+        private readonly Dictionary<string, object> _parts = new();
+
+        public bool IsBuilt => _content is not null;
+        public ContentView Host => host;
+
+        /// <summary>The content root, before it is attached. Lets onBuilt set a sub-tree BindingContext first.</summary>
+        public Microsoft.Maui.Controls.View? Content => _content;
+
+        public void Ensure()
+        {
+            if (_content is not null) return;
+
+            using var _ = LoanCalculatorMaui.Extensions.PerfTrace.Measure($"BudgetView {name} tab build");
+
+            var content = (Microsoft.Maui.Controls.View)template().CreateContent();
+            _content = content;
+            onBuilt?.Invoke(content);
+            host.Content = content;
+        }
+
+        public T Part<T>(string name) where T : class
+        {
+            Ensure();
+
+            if (_parts.TryGetValue(name, out var cached) && cached is T hit) return hit;
+
+            var found = _content!.FindByName<T>(name)
+                ?? throw new InvalidOperationException($"Budget tab content has no element named '{name}'.");
+            _parts[name] = found;
+            return found;
+        }
+    }
+
+    private readonly LazyTabContent _expensesTab;
+    private readonly LazyTabContent _assetCostsTab;
+    private readonly LazyTabContent _summaryTab;
+
+    private void OnAssetCostsBuilt(Microsoft.Maui.Controls.View content)
+    {
+        // The Asset-costs tab (moved from LoanView) was compiled against LoanViewModel and its
+        // bindings are unchanged, so its content root needs the LoanViewModel as BindingContext
+        // rather than inheriting BudgetViewModel from the page. Set before it is attached.
+        content.BindingContext = _loanViewModel;
+
+        // Runs once attached (below), so the list has its DataSource by then.
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            // Moved from LoanView.LoadDataSet — the Asset-costs list (lstEntry) is unsorted without this.
+            lstEntry.DataSource?.SortDescriptors.Clear();
+            lstEntry.DataSource?.SortDescriptors.Add(new SortDescriptor()
+            { PropertyName = "Name", Direction = ListSortDirection.Ascending });
+        });
+    }
+
+    private void OnSummaryBuilt(Microsoft.Maui.Controls.View content)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            TopExpensesList.ItemsSource = _viewModel.TopExpenses;
+            UpdateSummaryLabels();
+        });
+    }
+
+    private Syncfusion.Maui.Inputs.SfAutocomplete ExpenseAutoComplete => _expensesTab.Part<Syncfusion.Maui.Inputs.SfAutocomplete>(nameof(ExpenseAutoComplete));
+
+    private Grid AssetCostsRoot => _assetCostsTab.Part<Grid>(nameof(AssetCostsRoot));
+    private Microsoft.Maui.Controls.Button FabAddAssetExpense => _assetCostsTab.Part<Microsoft.Maui.Controls.Button>(nameof(FabAddAssetExpense));
+    private Syncfusion.Maui.Inputs.SfAutocomplete autoComplete => _assetCostsTab.Part<Syncfusion.Maui.Inputs.SfAutocomplete>(nameof(autoComplete));
+    private Syncfusion.Maui.ListView.SfListView lstEntry => _assetCostsTab.Part<Syncfusion.Maui.ListView.SfListView>(nameof(lstEntry));
+
+    private Border AffordabilityCard => _summaryTab.Part<Border>(nameof(AffordabilityCard));
+    private Label LblAffordability => _summaryTab.Part<Label>(nameof(LblAffordability));
+    private Label LblAffordabilityDesc => _summaryTab.Part<Label>(nameof(LblAffordabilityDesc));
+    private Label LblLoanNotCounted => _summaryTab.Part<Label>(nameof(LblLoanNotCounted));
+    private Border LoanNotCountedBanner => _summaryTab.Part<Border>(nameof(LoanNotCountedBanner));
+    private Border SummaryChartCard => _summaryTab.Part<Border>(nameof(SummaryChartCard));
+    private Label SummaryExplanationLabel => _summaryTab.Part<Label>(nameof(SummaryExplanationLabel));
+    private Border SummaryHeroCard => _summaryTab.Part<Border>(nameof(SummaryHeroCard));
+    private Border SummaryNoData => _summaryTab.Part<Border>(nameof(SummaryNoData));
+    private Grid SummaryThreeBoxes => _summaryTab.Part<Grid>(nameof(SummaryThreeBoxes));
+    private Border TopExpensesCard => _summaryTab.Part<Border>(nameof(TopExpensesCard));
+    private Syncfusion.Maui.ListView.SfListView TopExpensesList => _summaryTab.Part<Syncfusion.Maui.ListView.SfListView>(nameof(TopExpensesList));
 
     protected override async void OnAppearing()
     {
@@ -78,6 +177,7 @@ public partial class BudgetView : ContentPage
             if (!_hasInitialized) BusyOverlay.Show("Loading your budget…");
 
             // Yield one frame so the page skeleton renders before we do any work.
+            using var appearing = LoanCalculatorMaui.Extensions.PerfTrace.Measure("BudgetView.OnAppearing (total, incl. 100ms yield)");
             await Task.Delay(100);
 
             if (!_hasInitialized)
@@ -90,11 +190,7 @@ public partial class BudgetView : ContentPage
 
                 _viewModel.InitializeBudget();
 
-                // Moved from LoanView.LoadDataSet — the Asset-costs list (lstEntry) is unsorted
-                // without this.
-                lstEntry.DataSource?.SortDescriptors.Clear();
-                lstEntry.DataSource?.SortDescriptors.Add(new SortDescriptor()
-                { PropertyName = "Name", Direction = ListSortDirection.Ascending });
+                // (The Asset-costs list sort moved to OnAssetCostsBuilt with the tab's content.)
 
                 PageHelper.PageLoadingComplete();
             }
@@ -120,8 +216,11 @@ public partial class BudgetView : ContentPage
             _viewModel.IsActive = true;
             _viewModel.IsPageBusy = false;
 
-            _viewModel.Income.RefreshIncomePropertyChanged();
-            _viewModel.Expense.RefreshIncomePropertyChanged();
+            using (var t = LoanCalculatorMaui.Extensions.PerfTrace.Measure("  OnAppearing: Income+Expense RefreshIncomePropertyChanged"))
+            {
+                _viewModel.Income.RefreshIncomePropertyChanged();
+                _viewModel.Expense.RefreshIncomePropertyChanged();
+            }
 
             _ = WirePropertyExpenseDataAsync();
 
@@ -131,14 +230,18 @@ public partial class BudgetView : ContentPage
             // that every page reading affordability must refresh it on appearing. Only Loan and
             // What If did, so this card could never appear: it starts IsVisible="False" and the
             // gate was always false, which fails silently rather than showing a wrong number.
-            await _loanViewModel.RefreshIncomeExpenseSummariesAsync(_viewModel.Income, _viewModel.Expense);
+            using (var t = LoanCalculatorMaui.Extensions.PerfTrace.Measure("  OnAppearing: RefreshIncomeExpenseSummariesAsync"))
+                await _loanViewModel.RefreshIncomeExpenseSummariesAsync(_viewModel.Income, _viewModel.Expense);
 
-            _viewModel.RecalculateSummary();
-            UpdateSummaryLabels();
+            using (var t = LoanCalculatorMaui.Extensions.PerfTrace.Measure("  OnAppearing: RecalculateSummary"))
+                _viewModel.RecalculateSummary();
+            using (var t = LoanCalculatorMaui.Extensions.PerfTrace.Measure("  OnAppearing: UpdateSummaryLabels"))
+                UpdateSummaryLabels();
 
             // Re-apply slider track/thumb colors so a theme change is reflected (Syncfusion
             // caches these from DynamicResource and won't update them live).
-            LoanCalculatorMaui.Extensions.SliderThemeRefresher.Refresh(this);
+            using (var t = LoanCalculatorMaui.Extensions.PerfTrace.Measure("  OnAppearing: SliderThemeRefresher"))
+                LoanCalculatorMaui.Extensions.SliderThemeRefresher.Refresh(this);
 
 #if IOS || MACCATALYST
             // Let taps reach the tab header strip — see SyncfusionIosTouchFix.
@@ -171,6 +274,7 @@ public partial class BudgetView : ContentPage
         {
             // Moved into BudgetViewModel so What If can do the same wiring — it needs these for
             // the Projection switches and had no way to get them. See WireLoanFiguresAsync.
+            using var t = LoanCalculatorMaui.Extensions.PerfTrace.Measure("  WireLoanFiguresAsync (loan JSON re-read)");
             await _viewModel.WireLoanFiguresAsync();
         }
         catch (Exception ex)
@@ -268,8 +372,8 @@ public partial class BudgetView : ContentPage
                 {
                     _viewModel.Income.FlushPendingSave(() => SharedServiceCore.SaveData(_viewModel.Income));
                     SharedServiceCore.MarkIncomeDirty();
-                    _viewModel.Income.RefreshIncomePropertyChanged();
-                }
+                },
+                OnSavedRefresh = () => _viewModel.Income.RefreshIncomePropertyChanged()
             });
 
             await Navigation.PushModalAsync(page);
@@ -319,8 +423,8 @@ public partial class BudgetView : ContentPage
                 {
                     _viewModel.Expense.FlushPendingSave(() => SharedServiceCore.SaveData(_viewModel.Expense));
                     SharedServiceCore.MarkExpenseDirty();
-                    _viewModel.Expense.RefreshIncomePropertyChanged();
-                }
+                },
+                OnSavedRefresh = () => _viewModel.Expense.RefreshIncomePropertyChanged()
             });
 
             await Navigation.PushModalAsync(page);
@@ -463,8 +567,8 @@ public partial class BudgetView : ContentPage
                 OnSaved = () =>
                 {
                     _loanViewModel.FlushPendingSave(() => SharedServiceCore.SaveData(_loanViewModel));
-                    _loanViewModel.RefreshExpenseTabPropertyChanged();
-                }
+                },
+                OnSavedRefresh = () => _loanViewModel.RefreshExpenseTabPropertyChanged()
             });
 
             await Navigation.PushModalAsync(page);
@@ -547,6 +651,10 @@ public partial class BudgetView : ContentPage
 
     private void UpdateSummaryLabels()
     {
+        // The Summary tab is inflated on first entry; until then there is nothing to update, and
+        // touching its elements would build it. OnSummaryBuilt runs this once it exists.
+        if (!_summaryTab.IsBuilt) return;
+
         // Affordability
         if (_viewModel.IsAffordabilityAvailable)
         {
@@ -634,6 +742,7 @@ public partial class BudgetView : ContentPage
                     _viewModel.Income.RefreshIncomePropertyChanged();
                     break;
                 case "BudgetTabExpenses":
+                    _expensesTab.Ensure();
                     _viewModel.Expense.RefreshIncomePropertyChanged();
                     // The Expenses summary bar's third box now shows NET for the month rather
                     // than raw income (it is an expenses screen). Net lives on BudgetViewModel
@@ -654,6 +763,7 @@ public partial class BudgetView : ContentPage
                     // state from whenever the page was last entered. Fire-and-forget because this
                     // is a sync event handler; the in-memory read is cheap and the continuation
                     // re-runs the labels.
+                    _summaryTab.Ensure();
                     _ = RefreshAffordabilityThenSummaryAsync();
                     break;
                 case "BudgetTabAssetCosts": // premium gated (was Running Cost on LoanView)
@@ -663,6 +773,7 @@ public partial class BudgetView : ContentPage
                         e.Cancel = true;
                         return;
                     }
+                    _assetCostsTab.Ensure();
                     _loanViewModel.RefreshExpenseTabPropertyChanged();
                     break;
             }

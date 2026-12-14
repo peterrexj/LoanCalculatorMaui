@@ -13,6 +13,9 @@ namespace LoanCalculatorMaui
             InitializeComponent();
 
             ServiceLocator.ServiceProvider = serviceProvider;
+            // After the locator exists: AppShell is built before this constructor body runs (it is a
+            // dependency of App), so the coordinator cannot be attached from AppShell's constructor.
+            LoanCalculatorMaui.Services.PremiumPromptCoordinator.Attach();
 
             AppDomain.CurrentDomain.UnhandledException += HandleUnhandledException;
             TaskScheduler.UnobservedTaskException += HandleTaskSchedulerException;

@@ -36,7 +36,13 @@ public class PopupDisclaimerViewModel : BaseViewModel
             {
                 if (SharedServiceCore.LocalStorage.IsInitialized)
                 {
+#if DEBUG
+                    var started = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
                     _isPopupRequired = SharedServiceCore.ShouldShowAppLaunchDisclaimer();
+#if DEBUG
+                    Console.WriteLine($"[PERF]     PopupDisclaimerViewModel.IsPopupRequired first read: {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+#endif
                 }
             }
 
@@ -55,19 +61,44 @@ public class PopupDisclaimerViewModel : BaseViewModel
     }
 
     private ObservableCollection<DisclaimerSection> _disclaimerSections = new();
+    private bool _sectionsStale = true;
+
+    /// <summary>
+    /// Parsed on first read rather than at construction. The parse is a handful of regex passes over
+    /// the whole disclaimer HTML — regex construction is slow on first use — and it used to run on
+    /// every launch inside LoanView's constructor, for a popup that is only ever shown on first
+    /// launch (or on an explicit reopen). Nothing reads this until the popup's content exists.
+    /// </summary>
     public ObservableCollection<DisclaimerSection> DisclaimerSections
     {
-        get => _disclaimerSections;
+        get
+        {
+            if (_sectionsStale)
+            {
+                _sectionsStale = false;
+#if DEBUG
+                var started = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+                _disclaimerSections = ParseHtmlSections(SharedServiceCore.DisclaimerData);
+#if DEBUG
+                Console.WriteLine($"[PERF]     PopupDisclaimerViewModel.DisclaimerSections parse: {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+#endif
+            }
+
+            return _disclaimerSections;
+        }
         set
         {
+            _sectionsStale = false;
             _disclaimerSections = value;
             OnPropertyChanged(nameof(DisclaimerSections));
         }
     }
 
+    /// <summary>Marks the sections for re-parsing on next read. Cheap: it does not parse.</summary>
     public void TriggerChange()
     {
-        DisclaimerSections = ParseHtmlSections(SharedServiceCore.DisclaimerData);
+        _sectionsStale = true;
     }
 
     // Shared HTML→sections parser. Used by the launch-consent popup and by the

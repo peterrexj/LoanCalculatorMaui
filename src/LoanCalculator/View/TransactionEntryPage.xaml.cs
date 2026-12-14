@@ -32,6 +32,14 @@ public partial class TransactionEntryPage : ContentPage
         public required Action OnSaved { get; init; }
 
         /// <summary>
+        /// Heavy UI refresh (list re-sort and rebuild, ~25 property notifications). Runs AFTER the
+        /// page has been popped, so the modal closes immediately rather than waiting on a refresh
+        /// of the page behind it. <see cref="OnSaved"/> stays before the pop and holds only what
+        /// the page underneath needs in order to be correct when it reappears (persist + dirty flags).
+        /// </summary>
+        public Action? OnSavedRefresh { get; init; }
+
+        /// <summary>
         /// Deletes the entry being edited. Null when adding, which is what hides the button —
         /// there is nothing to delete before the entry exists.
         /// </summary>
@@ -145,11 +153,15 @@ public partial class TransactionEntryPage : ContentPage
             if (_config.Target.HasErrorIncomeDescription || _config.Target.HasErrorIncomeAmount)
                 return;
 
-            if (_config.Target.AddOrUpdateEntryFromView() == false)
-                return;
+            using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("TransactionEntry.AddOrUpdateEntryFromView + OnSaved (pre-pop)"))
+            {
+                if (_config.Target.AddOrUpdateEntryFromView() == false)
+                    return;
 
-            _config.OnSaved();
-            Dismiss(committed: true);
+                _config.OnSaved();
+            }
+
+            _ = SaveAndDismissAsync();
         }
         catch (Exception ex)
         {
@@ -172,7 +184,26 @@ public partial class TransactionEntryPage : ContentPage
         }
     }
 
-    private async void Dismiss(bool committed)
+    private async Task SaveAndDismissAsync()
+    {
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("TransactionEntry.PopModal (save tapped -> popped)"))
+            await DismissAsync(committed: true);
+
+        using var refresh = LoanCalculatorMaui.Extensions.PerfTrace.Measure("TransactionEntry.OnSavedRefresh (post-pop)");
+
+        try
+        {
+            _config?.OnSavedRefresh?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            _errorHandlingService.HandleException(ex);
+        }
+    }
+
+    private async void Dismiss(bool committed) => await DismissAsync(committed);
+
+    private async Task DismissAsync(bool committed)
     {
         if (_isClosing) return;
         _isClosing = true;
@@ -182,7 +213,9 @@ public partial class TransactionEntryPage : ContentPage
             _completion.TrySetResult(committed);
 
             if (Navigation.ModalStack.Count > 0)
-                await Navigation.PopModalAsync();
+                // Not animated: the dismissal animation was ~600 ms of the Save→closed time on a simulator, and
+                // responsiveness matters more here than the slide.
+                await Navigation.PopModalAsync(animated: false);
         }
         catch (Exception ex)
         {

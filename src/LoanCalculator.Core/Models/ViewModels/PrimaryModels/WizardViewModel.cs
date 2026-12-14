@@ -549,8 +549,9 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 income?.TransactionRecords?.IncomeExpenseSummary?.TotalYearly > 0;
 
             _loanVm.TriggerPropertyChangedOnPropertyTab();
-            _loanVm.RefreshExpenseTabPropertyChanged();
-            _loanVm.RefreshInsightsTabPropertyChanged();
+            // Neither tab is visible behind this page; defer them to after the modal closes.
+            _loanVm.RunWhenLiveEditEnds(_loanVm.RefreshExpenseTabPropertyChanged);
+            _loanVm.RunWhenLiveEditEnds(_loanVm.RefreshInsightsTabPropertyChanged);
 
             SharedServiceCore.MarkIncomeDirty();
             SharedServiceCore.MarkExpenseDirty();

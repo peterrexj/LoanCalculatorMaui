@@ -1004,10 +1004,29 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 if (!IsAffordabilityAvailable) return 0;
                 // No defensive resets here any more: SumUpData no longer takes a deduction, so
                 // nothing can leave these records holding a net figure (TECH-DEBT D1).
-                var pdf = new PdfDataInsightsModel(this, IncomeSummary, ExpenseSummary);
-                pdf.InitializeLocalDataSet();
-                return pdf?.Income?.TotalAfterExpenseIncludingPropertyMonthly ?? 0;
+                return ComputeMonthlySurplus();
             }
+        }
+
+        /// <summary>
+        /// Monthly income minus (expenses + loan repayment + loan running costs). This is the same
+        /// arithmetic <see cref="PdfDataInsightsModel.InitializeLocalDataSet"/> performs for
+        /// <c>TotalAfterExpenseIncludingPropertyMonthly</c>, without its other 30-odd assignments and,
+        /// above all, without <c>UpdateAmortizationData</c>: that groups the whole payment schedule
+        /// (360–1,560 terms), and this getter is read ~6 times per slider tick.
+        /// </summary>
+        private double ComputeMonthlySurplus()
+        {
+            TransactionRecords?.SumUpData();
+            IncomeSummary?.TransactionRecords?.SumUpData();
+            ExpenseSummary?.TransactionRecords?.SumUpData();
+
+            var income = IncomeSummary?.TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+            var expense = ExpenseSummary?.TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+            var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
+            var runningCosts = TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+
+            return income - (expense + repayment + runningCosts);
         }
         [JsonIgnore]
         public bool IsAffordabilityAvailable
@@ -1903,20 +1922,55 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         public void BeginLiveEdit() => _liveEditDepth++;
 
         /// <summary>
+        /// A live-edit scope for a control on the Loan page itself (the deposit slider), where —
+        /// unlike the modal data-entry pages — the loan figures behind it are on screen and must
+        /// keep moving. Raises the deposit/payment/affordability figures per tick, but still defers
+        /// fees, frequency flags, the What If Answer group and charts to <see cref="EndLiveEdit"/>.
+        /// Pair with <see cref="EndLiveEdit"/> exactly as for <see cref="BeginLiveEdit"/>.
+        /// </summary>
+        public void BeginLiveEditKeepingLoanFiguresLive()
+        {
+            _liveEditLoanFiguresDepth++;
+            BeginLiveEdit();
+        }
+
+        private int _liveEditLoanFiguresDepth;
+
+        /// <summary>
         /// Ends a <see cref="BeginLiveEdit"/> scope and runs the deferred notification pass, if
         /// anything asked for one while it was open.
         /// </summary>
         public void EndLiveEdit()
         {
             if (_liveEditDepth > 0) _liveEditDepth--;
+            if (_liveEditDepth == 0) _liveEditLoanFiguresDepth = 0;
 
             // Still nested, so the outermost scope owns the flush.
             if (_liveEditDepth > 0) return;
 
-            if (!_liveEditPassPending) return;
+            var deferred = _deferredUntilLiveEditEnds;
+            if (deferred.Count > 0) _deferredUntilLiveEditEnds = new List<Action>();
 
-            _liveEditPassPending = false;
-            TriggerPropertyChangedOnPropertyTab();
+            if (_liveEditPassPending)
+            {
+                _liveEditPassPending = false;
+                TriggerPropertyChangedOnPropertyTab();
+            }
+
+            foreach (var action in deferred) action();
+        }
+
+        private List<Action> _deferredUntilLiveEditEnds = new();
+
+        /// <summary>
+        /// Runs <paramref name="action"/> now, or — while a live-edit scope is open — once it ends.
+        /// For refreshes of tabs the open modal page cannot show anyway, which would otherwise delay
+        /// that page closing. Runs after the coalesced notification pass.
+        /// </summary>
+        public void RunWhenLiveEditEnds(Action action)
+        {
+            if (_liveEditDepth > 0) _deferredUntilLiveEditEnds.Add(action);
+            else action();
         }
 
         public void TriggerPropertyChangedOnPropertyTab()
@@ -1943,6 +1997,29 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 OnPropertyChanged(nameof(LoanAmountDirectInput));
                 OnPropertyChanged(nameof(LoanAmountStrFormatted));
                 OnPropertyChanged(nameof(OtherExpenseTotalAmount));
+
+                if (_liveEditLoanFiguresDepth > 0)
+                {
+                    // Deposit slider drag: what a deposit move can change on the Loan page.
+                    OnPropertyChanged(nameof(DepositPercentage));
+                    OnPropertyChanged(nameof(DepositAmountStrFormatted));
+                    OnPropertyChanged(nameof(LoanAmountPercentage));
+                    OnPropertyChanged(nameof(LoanAmount));
+                    OnPropertyChanged(nameof(TermPaymentRoundedWithComma));
+                    OnPropertyChanged(nameof(TotalPaymentRoundedWithComma));
+                    OnPropertyChanged(nameof(HasRepaymentSplit));
+                    OnPropertyChanged(nameof(InterestShareOfRepayment));
+                    OnPropertyChanged(nameof(PrincipalShareOfRepayment));
+                    OnPropertyChanged(nameof(PrincipalShareLabel));
+                    OnPropertyChanged(nameof(InterestShareLabel));
+                    OnPropertyChanged(nameof(TotalRepaidLabel));
+                    OnPropertyChanged(nameof(TotalInterestLabel));
+                    OnPropertyChanged(nameof(ChartTotalCostSubtitle));
+                    OnPropertyChanged(nameof(AffordabilityCurrencySymbol));
+                    OnPropertyChanged(nameof(Affordability));
+                    OnPropertyChanged(nameof(IsAffordabilityNegative));
+                    OnPropertyChanged(nameof(AnswerVerdictShort));
+                }
 
                 // Saving is NOT deferred. It is already debounced, so it costs nothing per
                 // keystroke, and deferring it would mean a dismissal route that somehow skipped

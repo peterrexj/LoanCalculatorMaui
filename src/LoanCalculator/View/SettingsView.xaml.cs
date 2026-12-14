@@ -13,13 +13,56 @@ public partial class SettingsView : ContentPage
         IErrorHandlingService errorHandlingService,
         SettingsViewModel viewModel)
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("SettingsView.InitializeComponent")) InitializeComponent();
 
         _errorHandlingService = errorHandlingService;
         _viewModel = viewModel;
         _viewModel.IsPageBusy = true;
 
         BindingContext = _viewModel;
+
+        // The two info popups (Disclaimer, Privacy Policy) are SfPopups declared as templates in this
+        // page's Resources and created the first time their flag turns true — they used to be built
+        // with the page whether or not they were ever opened. The four expander bodies are likewise
+        // created on first expand (OnSettingsExpanderExpanding). Same technique as WhatIfView's
+        // Projection tab and BudgetView's tabs; none of the names inside are referenced from here.
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        if (_viewModel.IsPopupRequired) BuildInto(DisclaimerPopupHost, "SettingsDisclaimerPopupTemplate");
+        if (_viewModel.IsPrivacyPopupRequired) BuildInto(PrivacyPopupHost, "SettingsPrivacyPopupTemplate");
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SettingsViewModel.IsPopupRequired) && _viewModel.IsPopupRequired)
+            MainThread.BeginInvokeOnMainThread(() => BuildInto(DisclaimerPopupHost, "SettingsDisclaimerPopupTemplate"));
+        else if (e.PropertyName == nameof(SettingsViewModel.IsPrivacyPopupRequired) && _viewModel.IsPrivacyPopupRequired)
+            MainThread.BeginInvokeOnMainThread(() => BuildInto(PrivacyPopupHost, "SettingsPrivacyPopupTemplate"));
+    }
+
+    /// <summary>
+    /// Creates a body from a Resources template the first time it is needed. Idempotent: the
+    /// expanders raise Expanding on every expand, and the popup flags can be set repeatedly.
+    /// </summary>
+    private void BuildInto(ContentView host, string templateKey)
+    {
+        if (host.Content is not null) return;
+
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure($"SettingsView lazy build: {templateKey}"))
+            host.Content = (Microsoft.Maui.Controls.View)((DataTemplate)Resources[templateKey]).CreateContent();
+    }
+
+    private void OnSettingsExpanderExpanding(object? sender, EventArgs e)
+    {
+        try
+        {
+            // Each lazy expander holds an empty ContentView whose ClassId is its template key.
+            if (sender is Syncfusion.Maui.Expander.SfExpander { Content: ContentView host } && !string.IsNullOrEmpty(host.ClassId))
+                BuildInto(host, host.ClassId);
+        }
+        catch (Exception ex)
+        {
+            _errorHandlingService.HandleException(ex);
+        }
     }
 
     protected override void OnDisappearing()

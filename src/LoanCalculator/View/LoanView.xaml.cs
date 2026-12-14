@@ -27,7 +27,7 @@ public partial class LoanView : ContentPage
         ExpenseViewModel expenseViewModel,
         IThemeHandler themeHandler)
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("LoanView.InitializeComponent")) InitializeComponent();
 
         _errorHandlingService = errorHandlingService;
         _themeHandler = themeHandler;
@@ -41,6 +41,10 @@ public partial class LoanView : ContentPage
         _viewModel.IsPageBusy = true;
 
         BindingContext = _viewModel;
+
+        // SfSlider exposes drag start/end as commands, not events.
+        DepositSlider.DragStartedCommand = new Command(OnDepositSliderDragStarted);
+        DepositSlider.DragCompletedCommand = new Command(EndDepositDrag);
 
         // The affordability box links through to the full answer. Assigned here rather than bound
         // in XAML because switching Shell tabs is a MAUI concern and this page's BindingContext is
@@ -75,6 +79,7 @@ public partial class LoanView : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        EndDepositDrag();
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _viewModel.FlushPendingSave(() => SharedServiceCore.SaveData(_viewModel));
         SharedServiceCore.MarkLoanDirty();
@@ -256,6 +261,26 @@ public partial class LoanView : ContentPage
                 _touchFixQueued = false;
             }
         });
+    }
+
+    // The slider fires up to 99 ticks in a drag. Coalescing the heavy notification pass to drag end
+    // (the deposit/payment figures stay live) is what keeps it smooth. The flag keeps Begin/End
+    // balanced even if Syncfusion raises DragStarted twice or never raises DragCompleted, and
+    // OnDisappearing closes any scope left open so the app can never be stuck coalescing.
+    private bool _depositDragActive;
+
+    private void OnDepositSliderDragStarted()
+    {
+        if (_depositDragActive) return;
+        _depositDragActive = true;
+        _viewModel.BeginLiveEditKeepingLoanFiguresLive();
+    }
+
+    private void EndDepositDrag()
+    {
+        if (!_depositDragActive) return;
+        _depositDragActive = false;
+        _viewModel.EndLiveEdit();
     }
 
     private async Task RefreshCrossTabSummaries()

@@ -79,5 +79,5 @@ elif [ "$LOG_MODE" = "full" ]; then
 else
   echo "==> Launching with filtered output (Ctrl+C to stop)..."
   echo "    Tip: use --logs for full output, --nologs to launch silently"
-  xcrun simctl launch --console-pty "$SIMULATOR_ID" "$BUNDLE_ID" 2>&1 | grep --line-buffered -E "\[CRASH\]|\[splash\]|\[Edit|\[AddOrUpdate\]|fail:|error|Error|exception|Exception|Unhandled|fatal|Fatal" | grep -v "Sentry\|NSURLError\|TaskCancel\|NU1608"
+  xcrun simctl launch --console-pty "$SIMULATOR_ID" "$BUNDLE_ID" 2>&1 | grep --line-buffered -E "\[CRASH\]|\[splash\]|\[PERF\]|\[Edit|\[AddOrUpdate\]|fail:|error|Error|exception|Exception|Unhandled|fatal|Fatal" | grep -v "Sentry\|NSURLError\|TaskCancel\|NU1608"
 fi

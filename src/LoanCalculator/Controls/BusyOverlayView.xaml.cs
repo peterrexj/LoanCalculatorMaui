@@ -25,7 +25,7 @@ public partial class BusyOverlayView : ContentView
 
     public BusyOverlayView()
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("    ctl BusyOverlayView.InitializeComponent")) InitializeComponent();
     }
 
     /// <summary>

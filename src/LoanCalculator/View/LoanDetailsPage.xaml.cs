@@ -89,6 +89,18 @@ public partial class LoanDetailsPage : ContentPage
         _loanViewModel.EndLiveEdit();
     }
 
+    /// <summary>
+    /// Runs <see cref="EndLiveEdit"/> once the dismissal animation has had time to finish, rather
+    /// than synchronously in OnDisappearing — that pass is ~55 notifications plus affordability
+    /// recalculation, and doing it first delays the close the user is waiting on. Still reached on
+    /// every dismissal route, because every route ends in OnDisappearing.
+    /// </summary>
+    private void EndLiveEditAfterClose()
+    {
+        if (!_liveEditActive) return;
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(350), EndLiveEdit);
+    }
+
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
@@ -98,7 +110,7 @@ public partial class LoanDetailsPage : ContentPage
         // After unsubscribing: this flushes the single coalesced notification pass covering
         // everything typed while the page was open, and this page is on its way out so it does not
         // want to hear about it. The pages behind it do.
-        EndLiveEdit();
+        EndLiveEditAfterClose();
 
         // Fallback for dismissal routes this page does not drive — the iPad/MacCatalyst sheet
         // swipe, or an exception between push and pop. TrySetResult means a real outcome wins.
@@ -140,7 +152,9 @@ public partial class LoanDetailsPage : ContentPage
             _completion.TrySetResult(committed);
 
             if (Navigation.ModalStack.Count > 0)
-                await Navigation.PopModalAsync();
+                // Not animated: the dismissal animation was ~600 ms of the Save→closed time on a simulator, and
+                // responsiveness matters more here than the slide.
+                await Navigation.PopModalAsync(animated: false);
         }
         catch (Exception ex)
         {

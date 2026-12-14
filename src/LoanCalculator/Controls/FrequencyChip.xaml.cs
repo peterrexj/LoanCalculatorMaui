@@ -21,7 +21,7 @@ public partial class FrequencyChip : ContentView
 
     public FrequencyChip()
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("    ctl FrequencyChip.InitializeComponent")) InitializeComponent();
         ApplyState();
     }
 

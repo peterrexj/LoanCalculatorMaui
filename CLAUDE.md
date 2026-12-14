@@ -290,6 +290,24 @@ The corollary: **deleting data must empty the in-memory copy too, not just the J
 
 `SharedServiceCore.TESTING_PREMIUM_OVERRIDE = true` currently bypasses all trial restrictions. **Comment this out before any App Store release.** Premium status is stored in `SecureStorage` under key `"IsPremium"`. `IsPremiumUser()` has both a sync overload (uses `.GetAwaiter().GetResult()` — safe only when the override is active) and `IsPremiumUserAsync()`.
 
+**The premium offer is a modal page, not a popup.** `PremiumPromptPage` is pushed by
+`PremiumPromptCoordinator` (`Services/`), which subscribes **once**, in `App`'s constructor, to
+`InAppPurchaseViewModel.ShowPremiumBuyWindow` and pushes/pops the page to match the flag. Every
+caller — the pages' `PremiumWindow.ShowPremiumBuyWindow = true` and `AppShell.OnNavigating` — ends up
+setting that one flag, so none had to change. `InAppPurchaseView` survives only as an **empty shim**
+whose property writes straight through to the view model. Two traps:
+
+- **Attach after `ServiceLocator.ServiceProvider` is set.** `AppShell` is built *before* `App`'s
+  constructor body (it is a dependency of the splash), so attaching from `AppShell`'s constructor
+  crashed at launch with `Value cannot be null (Parameter 'provider')`, before the global exception
+  handlers existed.
+- **The shim's property is deliberately not a `BindableProperty`.** The page closes itself by clearing
+  the view-model flag, which a bindable on the shim would never hear about; the next "show" would then
+  be a no-change write and silently do nothing — the offer would appear once and never again.
+
+Every way off the page clears the flag (`OnBackButtonPressed`, `OnDisappearing` for the iPad sheet
+swipe, purchase/restore success), so a later request is always a real change.
+
 ### Australian mode is retired from the UI
 
 The Australian-mode switch and its dependent stamp-duty switch are **hidden** in Settings
@@ -494,6 +512,112 @@ contributed to the washout, but it did not belong regardless.
 `SfNumericEntry.ValueChanged` fires on Enter, spin button, or **focus change only** — not on every keystroke. Inside `SfPopup`, tapping Save before unfocusing the field means the new value is never written back. Use a plain `Entry` with `Keyboard="Numeric"` and bind to a string property (`IncomeEntryAmountText`) that parses to `double` on set. This is already in place for the add/edit forms.
 
 ---
+
+## Performance — what was measured, what worked, what to leave alone
+
+Customers reported slow first-tab loads, a laggy deposit slider, and slow modal close. Everything
+below was measured with the Debug-only `[PERF]` log (Debug on the iOS simulator — it **overstates**
+Release, so compare before/after, never read the figures as absolute).
+
+### Measuring: `PerfTrace`
+
+`Extensions/PerfTrace.cs` — `using (PerfTrace.Measure("name")) …` prints `[PERF] name: N ms`, compiled
+out of Release. `run-ios.sh`'s log filter includes `[PERF]`. In place around every tab's
+`InitializeComponent`, the custom controls built inside them (`ctl …`), `BudgetView.OnAppearing`'s steps,
+and the modal Save → pop path. One command to read it:
+
+```bash
+./run-ios.sh --logs 2>&1 | grep --line-buffered PERF
+```
+
+**Measure before fixing — most first guesses here were wrong.** The billing plugin (`CrossInAppBilling`)
+was suspected for a 310 ms gap (it cost 27 ms); the disclaimer regex parse was suspected (9 ms); the
+Budget refresh after a modal Save was suspected (1–5 ms). Each was disproved by one extra `PerfTrace`.
+
+### Result so far (Debug, simulator, per-page `InitializeComponent`)
+
+| Page | Before | After |
+|---|---|---|
+| Loan | 1,151 ms | ~475 ms (914 ms on a fresh install, while the first-launch disclaimer builds) |
+| Budget | 1,232 ms | ~350 ms |
+| What If | 1,613 ms | ~725 ms |
+| Settings | ~1,070 ms | ~320 ms |
+
+### The pattern that did most of it: lazy tab/section bodies via `DataTemplate`
+
+A page's XAML is inflated **in its constructor**, and `AppShell` constructs each page on the first tap of
+its tab (`ContentTemplate`), before `OnAppearing` — so nothing in `OnAppearing` can cover it. Anything
+not visible on arrival should not be in that constructor. Move the body into a `DataTemplate` in the
+page's `Resources`, leave an empty `ContentView` host, and `CreateContent()` it the first time it is
+needed. Applied to: What If ▸ Projection (`EnsureProjectionContentBuilt`), Budget ▸ Expenses / Asset
+costs / Summary (`LazyTabContent`), Settings ▸ four expander bodies and the two info popups. (What If ▸
+Insights predates this and uses a separate `InsightsTabView` control instead.)
+
+The cost is **moved, not removed** — Projection costs ~840 ms when first opened, Budget's tabs 210–300 ms
+each, Settings' popups 420/280 ms. That is the right trade because most sessions never open them, but
+it makes the *first* tap on those slower than it used to be.
+
+Gotchas, each hit or verified here:
+
+- **Names inside a `DataTemplate` get no generated field.** Code-behind that used them (`ProjectionChart`,
+  `lstEntry`, `TopExpensesList`, …) must reach them with `FindByName` on the created content. Keep the old
+  name as a lazy property whose getter builds the content if needed, so every existing call site compiles
+  unchanged and there is no ordering to get wrong.
+- **`View` is ambiguous inside `namespace LoanCalculatorMaui.View`** — use `Microsoft.Maui.Controls.View`.
+- **Anything that touched the moved content before it exists must be guarded or moved into the build.**
+  `BudgetView.UpdateSummaryLabels` returns early until Summary is built (and runs once on build); the
+  asset list's sort and `BindingContext` run on build; the ctor's `ProjectionRoot.BindingContext` moved
+  into `EnsureProjectionContentBuilt`.
+- **Build after the premium gate**, so trial users never pay for a tab they cannot open.
+- **iOS touch fix and slider theme refresh ran in `OnAppearing`, before the content existed** — re-apply
+  both after building (`SliderThemeRefresher.Refresh(host)`, `ApplyToExpanders`).
+- Page-level event handlers inside a template (`Clicked="OnX"`) and `x:Reference` to a name in the *same*
+  template both work.
+- Expander bodies are built from `Expanding` using the host's `ClassId` as the template key — one generic
+  handler, no per-expander wiring.
+- **A `ContentView.xaml.cs` with CRLF line endings defeats a plain-text replace.** A Python
+  `str.replace` silently matched nothing and left a missing helper; always assert the match count.
+
+### Slider: three separate costs
+
+1. `LoanViewModel.AffordabilityRawValue` built a whole `PdfDataInsightsModel` — which regroups the full
+   payment schedule (360–1,560 terms) — on **every read**, and a tick reads it ~6–10×. It is now
+   `ComputeMonthlySurplus()`: income − (expenses + monthly repayment + running costs), identical result
+   (pinned by `SliderTickBenchmarkTests`), ~235–1,400× cheaper per read.
+2. A deposit tick raised ~61 `PropertyChanged`; a drag now raises ~22 via
+   `BeginLiveEditKeepingLoanFiguresLive()` — the existing `BeginLiveEdit` coalescing, but still raising the
+   figures the Loan page itself shows. The full pass runs once, at `EndLiveEdit`.
+3. **`SfSlider` has no `DragStarted`/`DragCompleted` events** — only `DragStartedCommand` /
+   `DragCompletedCommand`. They are assigned in `LoanView`'s constructor; `OnDisappearing` closes any
+   drag left open so the app can never be stuck coalescing (an unmatched `Begin` makes figures silently
+   stop updating *everywhere*).
+
+### Modal close
+
+`PopModalAsync` itself is the cost (~650–830 ms on the simulator, mostly the dismissal animation); the
+app's own work around it is ~5–15 ms. So the three data-entry modals (`TransactionEntryPage`,
+`LoanDetailsPage`, `UpfrontCostsPage`) pop with `animated: false`. Their list/notification refresh runs
+**after** the pop (`Config.OnSavedRefresh`; `LoanViewModel.RunWhenLiveEditEnds`; `EndLiveEdit` delayed
+350 ms in `OnDisappearing`) — which cost almost nothing to move but keeps the dismissal from waiting on it.
+`Config.OnSaved` (persist + dirty flags) deliberately stays *before* the pop.
+
+### SfPopup cost, and what is left
+
+An `SfPopup` is ~90–125 ms to construct whether or not it is shown, and a full-screen one is another
+~330 ms when it opens. That is why the premium offer became a page and the first-launch disclaimer is
+now built **only while it is required** (`PopupDisclaimerView` reads the splash-cached `IsPopupRequired`;
+repeat launches skip ~450 ms). Still `SfPopup`: the first-launch disclaimer (once per install) and
+Settings' Disclaimer and Privacy popups (built on first open). Accepted as one-off costs.
+
+### Deliberately left alone
+
+- **iOS Release build settings** (`UseInterpreter=true`, `Optimize=False`, `MtouchLink=None`, linking
+  off). Added in "fix: iOS version fix in TestFlight", so almost certainly a crash workaround. Probably the
+  biggest remaining lever on a real device, and **not touched** — Debug-simulator numbers cannot say.
+- **`Task.Delay(100)` in `LoanView`/`BudgetView.OnAppearing`** — an intentional "let the skeleton render
+  first" yield.
+- **Pre-building pages during the splash** — failed twice already (see Navigation & Shell).
+- Sentry `TracesSampleRate = 1.0` — an observability decision, not changed.
 
 ## Platform Gotchas (hard-won — read before debugging a platform oddity)
 
@@ -732,3 +856,5 @@ is the one place something now overrides an Android-wide default rather than a p
 | `src/LoanCalculator.Core/Themes/ThemeHandler.cs` | Theme loading from embedded resources |
 | `src/LoanCalculator/Extensions/Data/Theme.CommonStyles.xaml` | Shared styles + typography token system (`FontSizeSmall/Body/Medium/Large/Heading`, `MarginSection`) |
 | `src/LoanCalculator/run-ios.sh` | iOS simulator build + launch script |
+| `src/LoanCalculator/Extensions/PerfTrace.cs` | Debug-only `[PERF]` stopwatch logging (see Performance) |
+| `src/LoanCalculator/Services/PremiumPromptCoordinator.cs` | Shows/hides `PremiumPromptPage` from `InAppPurchaseViewModel.ShowPremiumBuyWindow` |

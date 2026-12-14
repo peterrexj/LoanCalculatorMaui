@@ -58,7 +58,7 @@ public partial class WhatIfView : ContentPage
         IThemeHandler themeHandler,
         IErrorHandlingService errorHandlingService)
     {
-        InitializeComponent();
+        using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("WhatIfView.InitializeComponent")) InitializeComponent();
         _viewModel = viewModel;
         _loanViewModel = loanViewModel;
         _incomeViewModel = incomeViewModel;
@@ -74,12 +74,10 @@ public partial class WhatIfView : ContentPage
         // Overriding the sub-tree context keeps every moved binding path unchanged — the same
         // approach the Asset-costs tab on Budget uses.
         AnswerRoot.BindingContext = _loanViewModel;
-        ProjectionRoot.BindingContext = _budgetViewModel;
 
-        // The pinned totals row sits OUTSIDE ProjectionRoot now, so it no longer inherits the
-        // sub-tree BindingContext set above — without this it would fall back to the page's
-        // WhatIfViewModel and any binding in it would quietly resolve to nothing.
-        ProjectionPinnedHeader.BindingContext = _budgetViewModel;
+        // Projection's two BindingContext assignments (ProjectionRoot and ProjectionPinnedHeader,
+        // both to _budgetViewModel) moved into EnsureProjectionContentBuilt: that content does not
+        // exist until the tab is first entered.
 
         // Insights is NOT given its BindingContext here any more, because it does not exist here
         // any more: its content is inflated into InsightsHost on first entry. RefreshInsights()
@@ -234,6 +232,74 @@ public partial class WhatIfView : ContentPage
         }
     }
 
+    // ── Projection content, inflated on first entry ─────────────────────────
+    //
+    // Projection is the heaviest tab on this page: a chart, two SfDataGrids with their pagers,
+    // four sliders and three switches. Its markup used to be inline, so it was all constructed
+    // as part of constructing the page — i.e. on the first tap of the What If tab, before
+    // OnAppearing could scrim anything. It now lives in the ProjectionTabTemplate resource and is
+    // created here, the first time the tab is entered (the same idea as InsightsHost).
+    //
+    // The elements the code-behind reaches into keep their old names, as lazy accessors below.
+    // Names declared inside a DataTemplate get no generated field, so they are looked up in the
+    // template instance's name scope. Any accessor use builds the content if it is not built yet,
+    // so there is no ordering to get wrong.
+
+    private Microsoft.Maui.Controls.View? _projectionContent;
+    private readonly Dictionary<string, object?> _projectionParts = new();
+
+    private void EnsureProjectionContentBuilt()
+    {
+        if (_projectionContent is not null) return;
+
+        using var _ = LoanCalculatorMaui.Extensions.PerfTrace.Measure("WhatIfView.ProjectionTab build");
+
+        var content = (Microsoft.Maui.Controls.View)((DataTemplate)Resources["ProjectionTabTemplate"]).CreateContent();
+        _projectionContent = content;
+        ProjectionHost.Content = content;
+
+        // Both used to be assigned in the constructor. The pinned totals row sits OUTSIDE
+        // ProjectionRoot, so it does not inherit ProjectionRoot's context — without its own
+        // assignment its bindings would resolve against the page's WhatIfViewModel and quietly
+        // show nothing.
+        ProjectionRoot.BindingContext = _budgetViewModel;
+        ProjectionPinnedHeader.BindingContext = _budgetViewModel;
+
+        // OnAppearing's slider refresh and iOS touch fix ran before these controls existed.
+        SliderThemeRefresher.Refresh(ProjectionHost);
+#if IOS || MACCATALYST
+        SyncfusionIosTouchFix.ApplyToExpanders(this);
+#endif
+    }
+
+    private T ProjectionPart<T>(string name) where T : class
+    {
+        EnsureProjectionContentBuilt();
+
+        if (_projectionParts.TryGetValue(name, out var cached) && cached is T hit) return hit;
+
+        var found = _projectionContent!.FindByName<T>(name)
+            ?? throw new InvalidOperationException($"Projection content has no element named '{name}'.");
+        _projectionParts[name] = found;
+        return found;
+    }
+
+    private Syncfusion.Maui.DataGrid.DataPager.SfDataPager ExpenseDataPager => ProjectionPart<Syncfusion.Maui.DataGrid.DataPager.SfDataPager>(nameof(ExpenseDataPager));
+    private Syncfusion.Maui.DataGrid.DataPager.SfDataPager IncomeDataPager => ProjectionPart<Syncfusion.Maui.DataGrid.DataPager.SfDataPager>(nameof(IncomeDataPager));
+    private Label LblExpenseGrowthRate => ProjectionPart<Label>(nameof(LblExpenseGrowthRate));
+    private Label LblIncomeGrowthRate => ProjectionPart<Label>(nameof(LblIncomeGrowthRate));
+    private Label LblProjectionIntro => ProjectionPart<Label>(nameof(LblProjectionIntro));
+    private Label LblProjectionYears => ProjectionPart<Label>(nameof(LblProjectionYears));
+    private ColumnSeries ProjExpenseSeries => ProjectionPart<ColumnSeries>(nameof(ProjExpenseSeries));
+    private ColumnSeries ProjIncomeSeries => ProjectionPart<ColumnSeries>(nameof(ProjIncomeSeries));
+    private Span ProjectionExpenseSpan => ProjectionPart<Span>(nameof(ProjectionExpenseSpan));
+    private Span ProjectionIncomeSpan => ProjectionPart<Span>(nameof(ProjectionIncomeSpan));
+    private VerticalStackLayout ProjectionPinnedHeader => ProjectionPart<VerticalStackLayout>(nameof(ProjectionPinnedHeader));
+    private ScrollView ProjectionRoot => ProjectionPart<ScrollView>(nameof(ProjectionRoot));
+    private Syncfusion.Maui.Buttons.SfSwitch SwitchExpensePropertyExpense => ProjectionPart<Syncfusion.Maui.Buttons.SfSwitch>(nameof(SwitchExpensePropertyExpense));
+    private Syncfusion.Maui.Buttons.SfSwitch SwitchIncludeExpenses => ProjectionPart<Syncfusion.Maui.Buttons.SfSwitch>(nameof(SwitchIncludeExpenses));
+    private Syncfusion.Maui.Buttons.SfSwitch SwitchIncludePropertyExpenses => ProjectionPart<Syncfusion.Maui.Buttons.SfSwitch>(nameof(SwitchIncludePropertyExpenses));
+
     /// <summary>
     /// Everything a tab needs on arrival, in ONE place because there are two ways in and
     /// <see cref="SelectionChangingEventArgs"/> only describes one of them.
@@ -270,7 +336,11 @@ public partial class WhatIfView : ContentPage
         }
 
         if (index == 0) RefreshAnswerChart();
-        if (index == 2) RefreshProjection();
+        if (index == 2)
+        {
+            EnsureProjectionContentBuilt();
+            RefreshProjection();
+        }
         if (index == 3) RefreshInsights();
 
         return true;

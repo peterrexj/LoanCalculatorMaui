@@ -1,5 +1,10 @@
 # Useful Commands
 
+When running in windows pwsh if it does not allow 
+```
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+```
+
 Every command that runs this repo, sectioned by what it does, with the combinations each one
 takes. Run everything from `src/LoanCalculator/` unless the section says otherwise. `.sh` scripts
 are zsh and need macOS (iOS tooling, `xcrun simctl`); `.ps1` scripts run on Windows PowerShell and
@@ -335,6 +340,280 @@ cd src/LoanCalculator
 
 No flags — discovers the iOS target framework from the csproj, verifies Xcode command-line tools,
 runs `dotnet publish -c Release`.
+
+### 6.2a Android — verify a Release + R8 build on the emulator (macOS/Linux)
+
+R8 is on for every Android **Release** build (`AndroidLinkTool=r8` in `LoanCalculatorMaui.csproj`, keep
+rules in `src/LoanCalculator/Platforms/Android/proguard.cfg`). R8 shrinks the **Java/DEX** side only
+(it does **not** obfuscate unless `AndroidR8ObfuscationMode` is set - see 6.2b); managed trimming is a separate setting. Because it can strip or rename a Java class that
+only reflection reaches, **run this before every Play upload** and after any Android NuGet upgrade
+(especially `Plugin.InAppBilling` and `Sentry`).
+
+A Release build is an `.aab`, which an emulator cannot install, so build a Release **APK** with the
+same settings for the test and keep the `.aab` for the store.
+
+```bash
+cd src/LoanCalculator
+ADB=~/Library/Android/sdk/platform-tools/adb      # adb is not on PATH by default
+$ADB devices                                      # an emulator must be listed
+
+# 1. Release APK, same R8 settings the csproj gives the AAB (~4 min)
+dotnet build LoanCalculatorMaui.csproj -f net10.0-android36.0 -c Release \
+  -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
+APK=bin/Release/net10.0-android36.0/com.pj.loan.afford.calc-Signed.apk
+ls -la "$APK"                                     # mtime must be NOW, not an older build
+
+# 2. Install. A debug-signed install blocks it (INSTALL_FAILED_UPDATE_INCOMPATIBLE):
+#    uninstall first - this wipes the app's data on the emulator only.
+$ADB install -r "$APK" || { $ADB uninstall com.pj.loan.afford.calc; $ADB install "$APK"; }
+
+# 3. Launch and look for a crash
+$ADB logcat -c
+$ADB shell monkey -p com.pj.loan.afford.calc -c android.intent.category.LAUNCHER 1
+sleep 20
+$ADB shell pidof com.pj.loan.afford.calc          # a PID means it is alive
+$ADB logcat -d -b crash                           # must be empty
+$ADB exec-out screencap -p > /tmp/launch.png      # a blank dark screen can just be slow - re-shoot after 10 s
+```
+
+Then drive it by hand and tick off each path R8 could break:
+
+1. Fresh install shows the first-launch **disclaimer**; Accept opens the **Loan Details** page. Close it.
+2. Visit **Loan, Budget, What If, Settings**; on each open the lazy bodies (Budget ▸ Expenses / Asset
+   costs / Summary, What If ▸ Projection / Insights, Settings expanders and Disclaimer / Privacy).
+3. **Billing:** trigger the premium prompt and Restore purchases. `TESTING_PREMIUM_OVERRIDE = true`
+   can hide the prompt entirely, so a real check needs it off.
+4. **Sentry:** confirm it initialises and no `io.sentry` class errors appear in logcat.
+5. Save an income and an expense; relaunch and confirm the data persisted.
+
+A crash that mentions `ClassNotFoundException`, `NoSuchMethodError` or `NoClassDefFoundError` is R8
+stripping something. Add `-keep class <package>.** { *; }` to `proguard.cfg` and rebuild.
+
+**Checks on the store build (the `.aab`):**
+
+```bash
+dotnet build LoanCalculatorMaui.csproj -f net10.0-android36.0 -c Release   # -> *.aab (~4 min)
+ls -la bin/Release/net10.0-android36.0/*-Signed.aab
+ls -la bin/Release/net10.0-android36.0/mapping.txt     # R8 mapping - see below
+grep -c " -> " bin/Release/net10.0-android36.0/mapping.txt    # ~220,000 means R8 ran
+grep -E "^io\.sentry\.Sentry |^com\.android\.billingclient\.api\.BillingClient " \
+  bin/Release/net10.0-android36.0/mapping.txt          # "X -> X:" = kept, not renamed
+```
+
+**Upload `mapping.txt` with the AAB** (Play Console ▸ the release ▸ deobfuscation file) and to Sentry.
+It changes on every build, so use the one produced alongside the exact AAB you upload — without it,
+Java-side crash stacks are unreadable. Also confirm `ApplicationVersion` is higher than the last
+upload; Play rejects a reused version code.
+
+Gotchas hit while setting this up:
+
+- `NETSDK1005 ... no target for 'net10.0-android36.1'`: the csproj targets `android36.0`. Pass
+  `-f net10.0-android36.0` and run `dotnet restore LoanCalculatorMaui.csproj --force` once.
+- `--no-build` style staleness applies here too: check the APK mtime against your last change.
+- `AndroidEnableMultiDex` is not needed (min SDK 24); the AAB packages as two DEX files without it.
+
+### 6.2b Android — prove R8 actually did something (shrink vs obfuscate), Plan A / Plan B
+
+**R8 on is not the same as R8 obfuscating.** `AndroidLinkTool=r8` alone shrinks but leaves every name
+intact: `AndroidR8ObfuscationMode` defaults to `disabled`, which puts `-dontobfuscate` into
+`obj/Release/net10.0-android36.0/proguard/proguard_xamarin.cfg`. Measured on this app (2026-12-10):
+
+| Mode | Classes renamed | Members renamed | Build result |
+|---|---|---|---|
+| `disabled` (default) | 18 of ~10,285 | ~0 | launches, tabs OK |
+| `private-members` | 501 of ~10,260 | ~63,000 | launches, tabs cycled OK, crash buffer empty |
+
+Only these two values exist; anything else fails the build with `XA1050`. `private-members` is as
+far as the .NET Android SDK goes — class names are mostly kept, so Play Console's DEX obfuscation
+figure improves but will not reach 100%.
+
+- **Plan A — turn obfuscation on** (the one that moves the Play Console number). Add to the Release
+  Android block in `LoanCalculatorMaui.csproj`:
+  `<AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>`.
+  Then run the full 6.2a checklist (billing + Sentry especially) before uploading, and upload the new
+  `mapping.txt` — names are now genuinely scrambled, so crash stacks need it. To trial without editing
+  the csproj, add `-p:AndroidR8ObfuscationMode=private-members` to the 6.2a APK build.
+- **Plan B — shrink only** (what the csproj has today). Lowest risk: nothing is renamed, so the
+  keep rules in `proguard.cfg` barely matter and stacks stay readable. The Play Console obfuscation
+  recommendation stays open. Reasonable because the app's own logic is C#/.NET, not Java; only the
+  Java glue and the billing/Sentry/AndroidX libraries are in the DEX.
+- **If Plan A breaks something**, fall back to Plan B by deleting the property (do not add rules
+  blindly): read the logcat crash, find the class, add `-keep class <it> { *; }` to `proguard.cfg`,
+  rebuild. Only keep the Plan A property once it is clean.
+
+**How to validate what a build actually contains** (run after every R8 setting change; the mapping
+checks are fast, the DEX ones need the APK from 6.2a):
+
+```bash
+cd src/LoanCalculator/bin/Release/net10.0-android36.0
+
+# 1. Was obfuscation requested? (0 = obfuscation is ON; 1 = -dontobfuscate present, i.e. OFF)
+grep -c dontobfuscate ../../../obj/Release/net10.0-android36.0/proguard/proguard_xamarin.cfg
+
+# 2. How much was renamed? "renamed" is what Play Console is measuring (18 = off, ~500 = private-members)
+awk '/ -> /&&!/^ /{split($0,a," -> "); b=a[2]; sub(/:$/,"",b); t++; if(a[1]!=b) n++} END{print "classes",t,"renamed",n+0}' mapping.txt
+
+# 3. Did the keep rules hold? Both must print "X -> X:" (same name both sides)
+grep -E "^io\.sentry\.Sentry |^com\.android\.billingclient\.api\.BillingClient " mapping.txt
+
+# 4. What is really in the DEX? (reads the APK, not R8's own report)
+rm -rf /tmp/apkx && mkdir /tmp/apkx && unzip -oq com.pj.loan.afford.calc-Signed.apk 'classes*.dex' -d /tmp/apkx
+for f in /tmp/apkx/classes*.dex; do ~/Library/Android/sdk/build-tools/36.1.0/dexdump -f $f | grep "Class descriptor" ; done > /tmp/apkx/all.txt
+wc -l < /tmp/apkx/all.txt                                 # total classes in the DEX
+grep -c "Lcom/android/billingclient" /tmp/apkx/all.txt    # billing present (~212)
+grep -c "Lio/sentry" /tmp/apkx/all.txt                    # sentry present (~1,184)
+grep -c "Lcrc64" /tmp/apkx/all.txt                        # .NET callable wrappers survived (~278)
+```
+
+If check 4's `crc64` count is 0 or far lower than before, R8 stripped the callable wrappers that let
+Java call back into C# — expect a crash on the first screen.
+
+**Tooling notes** (what worked and what did not here):
+
+- `dexdump` (build-tools, native) works. **`apkanalyzer` did not** — it was killed with exit 137
+  (out of memory) on JDK 27 and on JDK 21 (`JAVA_HOME=/opt/homebrew/opt/openjdk@21`) alike. If you
+  want it, give it a bigger heap (`export JAVA_OPTS=-Xmx4g`, untested) or just use `dexdump`.
+- `bundletool` is not installed; the DEX of the `.aab` is under `base/dex/` if you need to inspect it
+  (`unzip -l <aab> 'base/dex/*'`). The APK and AAB come from the same R8 run, so checking the APK is enough.
+- Build times are ~4 minutes each, so batch what you want to change before building.
+
+### 6.2c Android — something is wrong on a real device after an R8 build: investigate, then choose a plan
+
+Nothing in this section has been run against a failing build — it is the procedure to follow, written
+from how the tools behave. Where a command is unverified here it says so. Everything in 6.2a/6.2b was
+only ever exercised on the emulator; a real device can differ (different Android version, vendor
+skin, Play-signed install, real Play Billing, slower storage).
+
+**Rule zero: do not ship R8 to production first.** Put the AAB on the Play **internal testing** track
+(or closed testing), install it *from the Play Store on a real device*, and run the 6.2a checklist
+there. That is the only way to exercise the Play-signed build and real billing. When it does go to
+production, use a **staged rollout** (e.g. 5-10%) and watch Android vitals before widening. A staged
+rollout can be halted from the Play Console; a full rollout cannot be recalled, only superseded.
+
+#### Step 1 — Capture evidence before changing anything
+
+Connect the device with USB debugging on (`$ADB devices` must list it; use `-s <serial>` if the
+emulator is also running).
+
+```bash
+ADB=~/Library/Android/sdk/platform-tools/adb
+$ADB logcat -c                                     # clear, then reproduce the problem
+$ADB logcat -b crash -d > /tmp/crash.txt           # Java crashes - the most useful buffer
+$ADB logcat -d > /tmp/full.txt                     # everything, for context around the failure
+$ADB shell pidof com.pj.loan.afford.calc           # empty = process died
+$ADB shell dumpsys package com.pj.loan.afford.calc | grep -E "versionName|versionCode|signatures"
+$ADB bugreport /tmp/bugreport.zip                  # last resort; large, slow, but complete
+```
+
+Also gather from outside the device:
+- **Sentry** — the crash event and its breadcrumbs (managed C# stack lives here; Java frames need
+  the mapping file uploaded, see 6.2a).
+- **Play Console ▸ Android vitals ▸ Crashes and ANRs** — Java stacks arrive **obfuscated** unless
+  that release's `mapping.txt` was uploaded.
+- **Play Console ▸ Pre-launch report** — Google runs the build on real devices and reports crashes.
+- Record: device model, Android version, install source (Play vs `adb`), whether it is a fresh
+  install or an update, and exactly which screen/action triggered it.
+
+#### Step 2 — Read the stack (deobfuscate if Plan A is on)
+
+With `private-members` the Java frames will contain scrambled names. Map them back using the
+`mapping.txt` **from the exact build that is on the device** (it changes every build):
+
+```bash
+# retrace ships with the SDK command-line tools; needs a JDK (use openjdk@21)
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH
+~/Library/Android/sdk/cmdline-tools/latest/bin/retrace mapping.txt /tmp/crash.txt
+```
+
+(`retrace` is present in the SDK here but was not run in this session. If it is killed like
+`apkanalyzer` was — exit 137 — try `export JAVA_OPTS=-Xmx4g`.) If the mapping is lost, the stack
+cannot be reliably recovered — which is why the mapping must be archived with every upload.
+
+#### Step 3 — Classify the symptom
+
+| Symptom in the log | Likely cause | Go to |
+|---|---|---|
+| `ClassNotFoundException`, `NoClassDefFoundError` | R8 removed a Java class that something reaches by name | Plan 1 |
+| `NoSuchMethodError`, `NoSuchFieldError`, `AbstractMethodError` | R8 removed or renamed a member used via reflection or JNI | Plan 1 (or Plan 3 if it is Plan A obfuscation) |
+| Crash in `io.sentry` / Sentry init, or no events arriving | Sentry's Java side stripped or renamed | Plan 1 |
+| Billing: purchase sheet never opens, `BillingClient` errors, `Method ... not found` | Billing classes stripped/renamed, or a real-device-only Play Billing problem | Plan 1, then check it is not an environment problem (Play account, test track, licence testers) |
+| Dies at launch, blank dark screen forever, no Java exception | Not necessarily R8 — see "Not R8" below | Plan 5 first |
+| `java.lang.NullPointerException` in a callable wrapper (`crc64...`) or `Java.Interop` errors | A .NET-to-Java binding wrapper was stripped | Plan 1 |
+| Only fails on the Play-installed build, fine via `adb install` | Play re-signs and (for AAB) splits the app; a split-specific or signing-specific issue | Plan 4 |
+| Behaviour wrong but no crash (text/colours/layout) | Almost never R8 — Java glue only; look at XAML/theme changes | Not R8 |
+
+**Not R8** (rule these out first — each has cost real time in this repo): a stale build/APK
+(compare mtimes), device animation scales at 0 (`animator_duration_scale` — see CLAUDE.md), a
+corrupted `namevaluedata.json` (CLAUDE.md, *Data Persistence*), and a recent XAML change that
+throws `XamlParseException` at load. **Fastest discriminator:** install the *same code* built
+without R8 (Plan 5). Same failure without R8 means R8 is innocent.
+
+#### Plan 1 — Add a keep rule (preferred; keeps R8 on)
+
+1. Retrace the stack (Step 2) to get the **real** class name.
+2. Add a rule to `src/LoanCalculator/Platforms/Android/proguard.cfg`. Start narrow:
+   `-keep class com.example.TheClass { *; }`; widen to the package (`-keep class com.example.** { *; }`)
+   only if the next failure names a sibling class — and for third-party libraries the package-wide
+   form is usually correct, as already done for billing and Sentry.
+3. Rebuild (6.2a), confirm the class now maps `X -> X:` in `mapping.txt` (6.2b check 3), re-test the
+   exact failing path on the device. Repeat until clean; expect one or two rounds, not ten — if it
+   keeps finding new classes, step back to Plan 2.
+
+#### Plan 2 — Turn obfuscation off, keep shrinking (A → B)
+
+Use when Plan A is on and failures are rename-related, or Plan 1 keeps uncovering new classes.
+Delete `<AndroidR8ObfuscationMode>` from the csproj (default `disabled` restores `-dontobfuscate`).
+Names are intact again, so stacks are readable and keep rules matter far less. The Play Console
+obfuscation recommendation stays open — an acceptable cost for a working app. Rebuild and re-verify
+with 6.2b check 1 (it should print 1).
+
+#### Plan 3 — Turn R8 off entirely
+
+Use when shrinking itself breaks things and Plan 1 is not converging. Remove
+`<AndroidLinkTool>r8</AndroidLinkTool>` (and the `ProguardConfiguration` item) from the csproj's
+Release Android block, returning to the setup before this work. Costs: bigger DEX, and the Play
+Console DEX recommendation stays open. Do not delete `proguard.cfg`; it is inert without R8 and
+saves rewriting it later.
+
+#### Plan 4 — Play-only failures (works via `adb`, breaks from the Store)
+
+Suspect the AAB/split path, not R8's logic. Reproduce locally with the store artefact: build the
+`.aab`, generate a device-specific APK set with `bundletool` (**not installed here** — download it
+from the bundletool GitHub releases; `bundletool build-apks --bundle=<aab> --output=app.apks
+--ks=<keystore> ...` then `install-apks`; exact signing flags are not verified in this repo), and
+install that. If it breaks only there, compare the `.aab`'s `base/dex/` and `mapping.txt` with the
+APK's (they come from the same R8 run, so differences point at packaging, not R8).
+
+#### Plan 5 — Prove or clear R8 in one step
+
+Build the identical commit twice and install each on the same device:
+
+```bash
+cd src/LoanCalculator
+# with R8 (csproj as committed)
+dotnet build LoanCalculatorMaui.csproj -f net10.0-android36.0 -c Release -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
+# without R8 - override the property on the command line, no file edits
+dotnet build LoanCalculatorMaui.csproj -f net10.0-android36.0 -c Release -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true -p:AndroidLinkTool=
+```
+
+(The empty `AndroidLinkTool` override is the standard way to switch R8 off for one build; it was
+not run here — if it errors, set the csproj property out and rebuild instead.) Failure only in the
+R8 build = R8 (Plans 1-3). Failure in both = not R8; stop editing keep rules.
+
+#### Plan 6 — Stop the bleeding in production
+
+- **Halt the staged rollout** in Play Console ▸ Release ▸ the release ▸ *Halt rollout*.
+- Ship a fix as a **new version code** (`ApplicationVersion` must increase; Play will not accept a
+  reused code, and you cannot roll back to a lower one). The fix is usually Plan 2 or 3 as a
+  one-line csproj change, which is why those are small on purpose.
+- **Archive `mapping.txt` and the signed `.aab` for every upload** (e.g. next to the release notes).
+  Without that exact mapping, a crash report from that build can never be read.
+
+#### What to record afterwards
+
+Add the real cause to the *Platform Gotchas* section of `CLAUDE.md` (symptom, root cause, the keep
+rule or plan that fixed it, and what was tried first that did not work) — failures here are rare,
+expensive to diagnose, and look identical to unrelated launch problems.
 
 ### 6.3 Legacy / reference scripts under `Build/`
 

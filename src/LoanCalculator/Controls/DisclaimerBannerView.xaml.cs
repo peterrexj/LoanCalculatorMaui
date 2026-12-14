@@ -32,6 +32,6 @@ public partial class DisclaimerBannerView : ContentView
 
     public DisclaimerBannerView()
 	{
-		InitializeComponent();
+		using (LoanCalculatorMaui.Extensions.PerfTrace.Measure("    ctl DisclaimerBannerView.InitializeComponent")) InitializeComponent();
 	}
 }

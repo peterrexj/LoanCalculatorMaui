@@ -22,10 +22,20 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
 
         public LoanViewModel()
         {
+            SharedServiceCore.AffordabilityBufferChanged += OnAffordabilityBufferChanged;
+        }
+
+        private void OnAffordabilityBufferChanged()
+        {
+            OnPropertyChanged(nameof(AnswerVerdictShort));
+            OnPropertyChanged(nameof(AnswerVerdictCaption));
+            OnPropertyChanged(nameof(AnswerBufferNote));
+            OnPropertyChanged(nameof(AnswerStressNote));
         }
 
         public LoanViewModel(IErrorHandlingService errorHandlingService, IAlertService alertService)
         {
+            SharedServiceCore.AffordabilityBufferChanged += OnAffordabilityBufferChanged;
             _errorHandlingService = errorHandlingService;
             _alertService = alertService;
 
@@ -618,6 +628,103 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             }
         }
 
+        // ── Deposit slider: coalesced writes ────────────────────────────────────────────────────
+        // The slider writes Value on every step of a drag. Each write recalculates the loan and
+        // notifies ~25 bound figures, which is fine on a desktop-class CPU (the emulator) and too
+        // much on a mid-range phone: the drag stalls. So the slider binds to this proxy, not to
+        // DepositPercentage, and the first step of a burst is applied at once while the rest are
+        // applied at most once per tick of a short timer, the latest value winning. The whole burst
+        // runs in a live-edit scope, so the heavy notification pass happens once when it settles.
+        //
+        // This deliberately does not depend on SfSlider's drag commands firing (unverified on
+        // Android): the scope opens on the first change and closes after the slider goes quiet.
+        // DepositPercentage itself stays immediate for every programmatic caller (reset to defaults,
+        // wizard), whose results are read straight after.
+        private const int DepositTickMilliseconds = 60;
+        private const int DepositIdleTicksToSettle = 3;
+
+        [JsonIgnore] private double? _pendingDepositPercentage;
+        [JsonIgnore] private bool _depositSessionOpen;
+        [JsonIgnore] private int _depositIdleTicks;
+        [JsonIgnore] private Microsoft.Maui.Dispatching.IDispatcherTimer? _depositTimer;
+
+        [JsonIgnore]
+        public double DepositSliderValue
+        {
+            get => DepositPercentage;
+            set
+            {
+                if (isUpdating || !HasInitialized) return;
+
+                var dispatcher = Microsoft.Maui.Dispatching.Dispatcher.GetForCurrentThread();
+                if (dispatcher == null)
+                {
+                    DepositPercentage = value; // no UI thread (unit tests): nothing to coalesce on
+                    return;
+                }
+
+                if (_depositSessionOpen)
+                {
+                    _pendingDepositPercentage = value;
+                    _depositIdleTicks = 0;
+                    return;
+                }
+
+                if (HomeLoanInfo.DepositPercentage == value) return;
+
+                // First step of a burst: open the scope, apply now so the thumb feels live.
+                _depositSessionOpen = true;
+                _depositIdleTicks = 0;
+                BeginLiveEditKeepingLoanFiguresLive();
+                DepositPercentage = value;
+
+                _depositTimer ??= CreateDepositTimer(dispatcher);
+                _depositTimer.Start();
+            }
+        }
+
+        private Microsoft.Maui.Dispatching.IDispatcherTimer CreateDepositTimer(Microsoft.Maui.Dispatching.IDispatcher dispatcher)
+        {
+            var timer = dispatcher.CreateTimer();
+            timer.Interval = TimeSpan.FromMilliseconds(DepositTickMilliseconds);
+            timer.IsRepeating = true;
+            timer.Tick += (_, _) => OnDepositTimerTick();
+            return timer;
+        }
+
+        private void OnDepositTimerTick()
+        {
+            if (_pendingDepositPercentage is double pending)
+            {
+                _pendingDepositPercentage = null;
+                _depositIdleTicks = 0;
+                if (HomeLoanInfo.DepositPercentage != pending) DepositPercentage = pending;
+                return;
+            }
+
+            if (++_depositIdleTicks >= DepositIdleTicksToSettle) EndDepositSession();
+        }
+
+        /// <summary>
+        /// Applies any value still waiting and closes the live-edit scope the slider opened, which
+        /// runs the one full notification pass. Safe to call when nothing is open. The page calls it
+        /// when a drag completes and when it disappears, so a scope can never be left open.
+        /// </summary>
+        public void EndDepositSession()
+        {
+            _depositTimer?.Stop();
+
+            if (_pendingDepositPercentage is double pending)
+            {
+                _pendingDepositPercentage = null;
+                if (HomeLoanInfo != null && HomeLoanInfo.DepositPercentage != pending) DepositPercentage = pending;
+            }
+
+            if (!_depositSessionOpen) return;
+            _depositSessionOpen = false;
+            EndLiveEdit();
+        }
+
         public double DepositAmountDirectInput
         {
             get => HomeLoanInfo?.DepositAmountDirectInput ?? 0;
@@ -1081,13 +1188,124 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 if (!IsAffordabilityAvailable) return "AFFORDABILITY";
                 if (IsAffordabilityNegative) return "NOT AFFORDABLE — you are short each month";
 
-                // "Room to spare" is claimed only above a month of repayments in hand; below that
-                // the figure is real but calling it comfortable would be editorialising.
-                var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
-                return MonthlySurplus >= repayment
-                    ? "AFFORDABLE — with room to spare"
-                    : "AFFORDABLE — but it is tight";
+                return SurplusLevel() switch
+                {
+                    SurplusBand.Comfortable => "COMFORTABLE — a strong buffer after the repayment",
+                    SurplusBand.Affordable => "AFFORDABLE — the repayment looks manageable",
+                    SurplusBand.Tight => "TIGHT — limited buffer if costs rise",
+                    _ => "VERY TIGHT — little or nothing left over",
+                };
             }
+        }
+
+        private static string BandWord(SurplusBand band) => band switch
+        {
+            SurplusBand.Comfortable => "Comfortable",
+            SurplusBand.Affordable => "Affordable",
+            SurplusBand.Tight => "Tight",
+            _ => "Very tight",
+        };
+
+        /// <summary>
+        /// Resilience line: the band again if everyday costs (expenses and running costs, not the
+        /// repayment) were 10% and 20% higher. A band hides how close the next one down is; this says
+        /// it. Empty when there is no verdict, or the position is already short.
+        /// </summary>
+        [JsonIgnore]
+        public string AnswerStressNote
+        {
+            get
+            {
+                if (!IsAffordabilityAvailable || IsAffordabilityNegative) return string.Empty;
+
+                var surplus = MonthlySurplus; // sums the records first
+                var income = IncomeSummary?.TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+                var expense = ExpenseSummary?.TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+                var running = TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+                var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
+                var costs = expense + running;
+                if (costs <= 0) return string.Empty; // nothing to stress
+
+                string At(double rise)
+                {
+                    var stressed = surplus - costs * rise;
+                    return stressed < 0 ? "Short" : BandWord(BandFor(stressed, income, repayment));
+                }
+
+                return $"If your costs rose 10%: {At(0.10)}. If they rose 20%: {At(0.20)}.";
+            }
+        }
+
+        /// <summary>
+        /// One sentence saying what the band means in figures: the share of income and of the
+        /// repayment that is left. Empty when there is no verdict to explain or the surplus is
+        /// negative (the caption already says so).
+        /// </summary>
+        [JsonIgnore]
+        public string AnswerBufferNote
+        {
+            get
+            {
+                if (!IsAffordabilityAvailable || IsAffordabilityNegative) return string.Empty;
+                var surplus = MonthlySurplus;
+                if (surplus <= 0) return "Nothing is left after your stated expenses and this repayment.";
+
+                var income = IncomeSummary?.TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+                var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
+                if (income > 0 && repayment > 0)
+                    return $"You would keep about {surplus / income:P0} of your income ({surplus / repayment:P0} of the repayment) after your stated expenses and this repayment.";
+                if (income > 0)
+                    return $"You would keep about {surplus / income:P0} of your income after your stated expenses and this repayment.";
+                return string.Empty;
+            }
+        }
+
+        // Ordered worst to best so the weaker of two bands is simply the smaller value.
+        private enum SurplusBand { VeryTight, Tight, Affordable, Comfortable }
+
+        // Base cut-offs, in percent, at the default buffer setting: surplus as a share of income and
+        // as a share of one month's repayment. Each is (Comfortable, Affordable, Tight); below the
+        // last but above zero is VeryTight. They are product guidance, not lending-policy values.
+        private static readonly double[] IncomeCutoffs = { 25, 15, 8 };
+        private static readonly double[] RepaymentCutoffs = { 50, 25, 10 };
+
+        private static SurplusBand ClassifyShare(double sharePercent, double[] cutoffs, double scale)
+        {
+            if (sharePercent >= cutoffs[0] * scale) return SurplusBand.Comfortable;
+            if (sharePercent >= cutoffs[1] * scale) return SurplusBand.Affordable;
+            if (sharePercent >= cutoffs[2] * scale) return SurplusBand.Tight;
+            return SurplusBand.VeryTight;
+        }
+
+        /// <summary>
+        /// Bands a non-negative surplus on TWO tests and returns the weaker. One ratio alone
+        /// misleads either way: surplus against the repayment calls $500 spare on a $1,000 payment
+        /// comfortable, while surplus against income ignores how big the payment is. Callers handle a
+        /// negative surplus first, via <see cref="IsAffordabilityNegative"/>.
+        /// <para>The cut-offs scale with <see cref="SharedServiceCore.GetAffordabilityBufferPercent"/>
+        /// (15 = the base tables). A scale of 0 makes any positive surplus the top band. A surplus of
+        /// nothing is always VeryTight. A test whose denominator is not positive is skipped.</para>
+        /// </summary>
+        private SurplusBand SurplusLevel()
+        {
+            var surplus = MonthlySurplus;
+
+            // MonthlySurplus has just summed the records, so the income total is current.
+            var income = IncomeSummary?.TransactionRecords?.IncomeExpenseSummary?.TotalMonthly ?? 0;
+            var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
+            return BandFor(surplus, income, repayment);
+        }
+
+        private static SurplusBand BandFor(double surplus, double income, double repayment)
+        {
+            if (surplus <= 0) return SurplusBand.VeryTight;
+
+            var scale = SharedServiceCore.GetAffordabilityBufferPercent() / SharedServiceCore.DefaultAffordabilityBufferPercent;
+
+            var band = SurplusBand.Comfortable;
+            if (income > 0) band = (SurplusBand)Math.Min((int)band, (int)ClassifyShare(surplus / income * 100, IncomeCutoffs, scale));
+            if (repayment > 0) band = (SurplusBand)Math.Min((int)band, (int)ClassifyShare(surplus / repayment * 100, RepaymentCutoffs, scale));
+            return band;
         }
 
         /// <summary>
@@ -1102,8 +1320,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             {
                 if (!IsAffordabilityAvailable) return "Affordability";
                 if (IsAffordabilityNegative) return "Short";
-                var repayment = HomeLoanInfo?.PaymentSummary?.Payment?.TermPaymentMonthly ?? 0;
-                return MonthlySurplus >= repayment ? "Affordable" : "Tight";
+                // Same bands as the caption, one word each.
+                return BandWord(SurplusLevel());
             }
         }
 
@@ -1753,8 +1971,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         /// whatever frequency the user selected, so dividing it by MONTHLY income only gave a
         /// payment-to-income ratio when that frequency happened to be monthly — a weekly payer saw
         /// roughly a quarter of the true ratio. The monthly-normalised payment is also what
-        /// <see cref="AnswerVerdictCaption"/> compares the surplus against, so the two agreed about
-        /// affordability while disagreeing about the payment.</para>
+        /// <see cref="AnswerVerdictCaption"/> used to compare the surplus against; the verdict now
+        /// depends on the surplus alone.</para>
         ///
         /// <para>The display is capped. Past a few hundred percent the figure no longer measures
         /// anything the reader can use — it only says "the repayment dwarfs the income", which the
@@ -2002,6 +2220,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 {
                     // Deposit slider drag: what a deposit move can change on the Loan page.
                     OnPropertyChanged(nameof(DepositPercentage));
+                    OnPropertyChanged(nameof(DepositSliderValue));
                     OnPropertyChanged(nameof(DepositAmountStrFormatted));
                     OnPropertyChanged(nameof(LoanAmountPercentage));
                     OnPropertyChanged(nameof(LoanAmount));
@@ -2039,6 +2258,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             OnPropertyChanged(nameof(LoanAmountPercentage));
             OnPropertyChanged(nameof(LoanAmountStrFormatted));
             OnPropertyChanged(nameof(DepositPercentage));
+            OnPropertyChanged(nameof(DepositSliderValue));
             OnPropertyChanged(nameof(LoanAmount));
             OnPropertyChanged(nameof(PropertyTotalAmount));
             OnPropertyChanged(nameof(ShowAssetTotalBreakdown));
@@ -2084,6 +2304,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             // arrival, stale if the loan then changed. The explanation card quotes the same figures,
             // so it is raised alongside them or it would describe numbers no longer on screen.
             OnPropertyChanged(nameof(AnswerVerdictCaption));
+            OnPropertyChanged(nameof(AnswerBufferNote));
+            OnPropertyChanged(nameof(AnswerStressNote));
             OnPropertyChanged(nameof(AnswerSpareSuffix));
             OnPropertyChanged(nameof(AnswerSpareBasis));
             OnPropertyChanged(nameof(AnswerRepaymentDisplay));

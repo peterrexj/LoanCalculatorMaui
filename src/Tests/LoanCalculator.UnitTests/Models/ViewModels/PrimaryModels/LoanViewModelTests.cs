@@ -711,6 +711,181 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
             return vm;
         }
 
+        // $1M asset, $100k deposit, 5%/30y -> repayment ~4,831/month. Income 9,000 and expenses 2,000
+        // leave ~2,169: ~24% of income and ~45% of the repayment.
+        [TestCase(0.0, "Comfortable")]
+        [TestCase(15.0, "Affordable")]
+        [TestCase(40.0, "Tight")]
+        public void Verdict_FollowsTheBufferSetting_WhenThereIsASurplus(double bufferPercent, string expected)
+        {
+            WithBuffer(bufferPercent, () =>
+            {
+                var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 2_000);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(vm.MonthlySurplus, Is.GreaterThan(0));
+                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo(expected));
+                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith(expected.ToUpperInvariant()));
+                });
+            });
+        }
+
+        [Test]
+        public void Verdict_UsesTheWeakerOfTheTwoRatios_RepaymentSideWeak()
+        {
+            // Surplus ~1,169: 19.5% of income (Affordable) but only ~24% of the repayment (Tight).
+            WithBuffer(15, () =>
+            {
+                var vm = BuildWithBudget(monthlyIncome: 6_000, monthlyExpense: 0);
+                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Tight"));
+            });
+        }
+
+        [Test]
+        public void Verdict_UsesTheWeakerOfTheTwoRatios_IncomeSideWeak()
+        {
+            // $900k deposit leaves a ~537 repayment. Surplus ~963 is 179% of it (Comfortable) but only
+            // ~10.7% of income (Tight).
+            WithBuffer(15, () =>
+            {
+                var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 7_500, depositDirect: 900_000);
+                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Tight"));
+            });
+        }
+
+        [Test]
+        public void Verdict_IsVeryTight_WhenOnlyAFewPercentIsLeft()
+        {
+            WithBuffer(15, () =>
+            {
+                var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 4_000);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(vm.MonthlySurplus, Is.GreaterThan(0));
+                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Very tight"));
+                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith("VERY TIGHT"));
+                });
+            });
+        }
+
+        [Test]
+        public void BufferNote_QuotesTheShareOfIncomeAndRepayment()
+        {
+            WithBuffer(15, () =>
+            {
+                var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 2_000);
+                Assert.That(vm.AnswerBufferNote, Does.Contain("24%").And.Contain("45%"));
+            });
+        }
+
+        [Test]
+        public void StressNote_ShowsTheBandAfterACostRise()
+        {
+            // Income 9,000, costs 1,500, repayment ~4,831 -> surplus ~2,669 (29.7% of income, 55% of the
+            // repayment) is Comfortable. +10% costs: ~2,519 (52% of repayment) stays Comfortable.
+            // +20%: ~2,369 is 49% of the repayment, just under 50, so it drops to Affordable.
+            WithBuffer(15, () =>
+            {
+                var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 1_500);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Comfortable"));
+                    Assert.That(vm.AnswerStressNote, Is.EqualTo("If your costs rose 10%: Comfortable. If they rose 20%: Affordable."));
+                });
+            });
+        }
+
+        [Test]
+        public void StressNote_IsEmpty_WhenAlreadyShortOrThereAreNoCostsToStress()
+        {
+            WithBuffer(15, () =>
+            {
+                Assert.That(BuildWithBudget(monthlyIncome: 5_000, monthlyExpense: 2_000).AnswerStressNote, Is.Empty);
+                Assert.That(BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 0).AnswerStressNote, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void DepositSliderValue_WithoutAUiThread_AppliesImmediately_AndEndingTheSessionIsHarmless()
+        {
+            var vm = BuildInitialized(propertyAmount: 600_000, depositDirect: 100_000);
+
+            vm.DepositSliderValue = 40;
+            vm.EndDepositSession();
+            vm.EndDepositSession(); // nothing open: must be a no-op, not an unbalanced EndLiveEdit
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(vm.DepositPercentage, Is.EqualTo(40).Within(1e-9));
+                Assert.That(vm.DepositSliderValue, Is.EqualTo(40).Within(1e-9));
+                Assert.That(vm.IsLiveEditing, Is.False);
+            });
+        }
+
+        private static void WithBuffer(double bufferPercent, Action body)
+        {
+            var original = SharedServiceCore.GetAffordabilityBufferPercent();
+            try
+            {
+                SharedServiceCore.SetAffordabilityBufferPercent(bufferPercent);
+                body();
+            }
+            finally { SharedServiceCore.SetAffordabilityBufferPercent(original); }
+        }
+
+        [Test]
+        public void Verdict_IsShort_WhenTheSurplusIsNegative_WhateverTheBuffer()
+        {
+            var original = SharedServiceCore.GetAffordabilityBufferPercent();
+            try
+            {
+                SharedServiceCore.SetAffordabilityBufferPercent(0);
+                var vm = BuildWithBudget(monthlyIncome: 5_000, monthlyExpense: 2_000);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(vm.MonthlySurplus, Is.LessThan(0));
+                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Short"));
+                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith("NOT AFFORDABLE"));
+                });
+            }
+            finally { SharedServiceCore.SetAffordabilityBufferPercent(original); }
+        }
+
+        [Test]
+        public void ChangingTheBuffer_RaisesTheVerdictNotifications()
+        {
+            var original = SharedServiceCore.GetAffordabilityBufferPercent();
+            try
+            {
+                SharedServiceCore.SetAffordabilityBufferPercent(10);
+                var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 2_000);
+                var raised = new List<string?>();
+                vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+                SharedServiceCore.SetAffordabilityBufferPercent(30);
+
+                Assert.That(raised, Does.Contain(nameof(LoanViewModel.AnswerVerdictShort))
+                    .And.Contain(nameof(LoanViewModel.AnswerVerdictCaption)));
+            }
+            finally { SharedServiceCore.SetAffordabilityBufferPercent(original); }
+        }
+
+        [Test]
+        public void TheBuffer_IsClampedToItsRange()
+        {
+            var original = SharedServiceCore.GetAffordabilityBufferPercent();
+            try
+            {
+                SharedServiceCore.SetAffordabilityBufferPercent(500);
+                Assert.That(SharedServiceCore.GetAffordabilityBufferPercent(), Is.EqualTo(SharedServiceCore.MaxAffordabilityBufferPercent));
+                SharedServiceCore.SetAffordabilityBufferPercent(-5);
+                Assert.That(SharedServiceCore.GetAffordabilityBufferPercent(), Is.EqualTo(0));
+            }
+            finally { SharedServiceCore.SetAffordabilityBufferPercent(original); }
+        }
+
         [Test]
         public void AnswerSpareSuffix_SpellsOutMonthly_RatherThanAbbreviating()
         {

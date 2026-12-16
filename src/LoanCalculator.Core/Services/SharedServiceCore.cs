@@ -683,6 +683,40 @@ namespace LoanCalculator.Core.Services
         public static double GetWhatIfOffsetStep() { try { return Preferences.Get("WhatIfOffsetStep", 5000.0); } catch { return 5000.0; } }
         public static double GetGrowthRateStep() { try { return Preferences.Get("GrowthRateStep", 0.5); } catch { return 0.5; } }
 
+        // ── Affordability buffer ────────────────────────────────────────────────────────────────
+        // The share of monthly income that must be left after the loan, expenses and running costs
+        // for the verdict to reach "Affordable". It is the one dial on the five-band scale: the
+        // other cut-offs (Comfortable, Tight, and the repayment-relative set) scale in proportion to
+        // it, so 15 reproduces the base table and 30 asks for twice the cushion everywhere.
+        // 0 means any positive surplus is the top band. Cached because the verdict is read on every
+        // slider tick, and Preferences is a platform call.
+        public const double DefaultAffordabilityBufferPercent = 15.0;
+        public const double MaxAffordabilityBufferPercent = 40.0;
+        private static double? _affordabilityBufferPercent;
+
+        /// <summary>Raised after the buffer changes so open pages can refresh their verdict.</summary>
+        public static event Action? AffordabilityBufferChanged;
+
+        public static double GetAffordabilityBufferPercent()
+        {
+            if (_affordabilityBufferPercent.HasValue) return _affordabilityBufferPercent.Value;
+            double v;
+            try { v = Preferences.Get("AffordabilityBufferPercent", DefaultAffordabilityBufferPercent); }
+            catch { v = DefaultAffordabilityBufferPercent; }
+            if (double.IsNaN(v)) v = DefaultAffordabilityBufferPercent;
+            return (_affordabilityBufferPercent = Math.Clamp(v, 0, MaxAffordabilityBufferPercent)).Value;
+        }
+
+        public static void SetAffordabilityBufferPercent(double v)
+        {
+            if (double.IsNaN(v)) return;
+            v = Math.Clamp(v, 0, MaxAffordabilityBufferPercent);
+            if (_affordabilityBufferPercent == v) return;
+            _affordabilityBufferPercent = v;
+            try { Preferences.Set("AffordabilityBufferPercent", v); } catch { /* no platform store (unit tests) - the cached value still applies */ }
+            AffordabilityBufferChanged?.Invoke();
+        }
+
         public static void SetMaxLoanTermYears(int v) => Preferences.Set("MaxLoanTermYears", Math.Clamp(v, MinConfigurableMaxLoanTermYears, AbsoluteMaxLoanTermYears));
         public static void SetDefaultInterestRate(double v) => Preferences.Set("DefaultInterestRate", Math.Clamp(v, MinInterestRate, MaxInterestRate));
         public static void SetDefaultLoanTermYears(int v) => Preferences.Set("DefaultLoanTermYears", Math.Clamp(v, MinLoanTermYears, GetMaxLoanTermYears()));

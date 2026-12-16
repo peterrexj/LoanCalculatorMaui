@@ -1077,6 +1077,20 @@
                                     Opacity="0.75"
                                     Text="{Binding AnswerSpareBasis}"
                                     TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                <Label
+                                    AutomationId="WhatIfAnswerBufferNote"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    Opacity="0.75"
+                                    Text="{Binding AnswerBufferNote}"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                <Label
+                                    AutomationId="WhatIfAnswerStressNote"
+                                    FontFamily="{DynamicResource DefaultFontFamily}"
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    Opacity="0.75"
+                                    Text="{Binding AnswerStressNote}"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
 
                                 <BoxView
                                     Margin="0,8,0,6"

@@ -456,7 +456,7 @@
                                                             Maximum="99"
                                                             Minimum="0"
                                                             StepSize="1"
-                                                            Value="{Binding DepositPercentage}">
+                                                            Value="{Binding DepositSliderValue}">
                                                             <range:SfRangeSlider.ThumbStyle>
                                                                 <range:SliderThumbStyle
                                                                     Fill="{DynamicResource LoanAppSliderKnobFillColor}"

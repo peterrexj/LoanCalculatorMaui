@@ -308,6 +308,38 @@ whose property writes straight through to the view model. Two traps:
 Every way off the page clears the flag (`OnBackButtonPressed`, `OnDisappearing` for the iPad sheet
 swipe, purchase/restore success), so a later request is always a real change.
 
+### The affordability verdict: five bands, two ratios, one setting
+
+`LoanViewModel.AnswerVerdictShort` (Loan hero, one word) and `AnswerVerdictCaption` (What If ▸ Answer,
+a sentence) both come from `SurplusLevel()`, so they cannot disagree. A negative surplus is **Short /
+NOT AFFORDABLE**; otherwise the band is the **weaker of two tests** — surplus as a share of monthly
+income, and as a share of one month's repayment:
+
+| Band | of income | of repayment |
+|---|---|---|
+| Comfortable | ≥ 25% | ≥ 50% |
+| Affordable | ≥ 15% | ≥ 25% |
+| Tight | ≥ 8% | ≥ 10% |
+| Very tight | > 0 below that (and exactly 0) | same |
+
+**Why two, and why not one.** The repayment test alone calls $500 spare on a $1,000 payment
+comfortable; the income test alone ignores how big the payment is. The original rule — surplus ≥ one
+month's repayment, else "Tight" — also misfired the other way: a high-loan user with thousands left
+over saw "Tight" beside a large green figure. The surplus is **already net of the repayment**, so the
+verdict is about the cushion left, not about whether the loan "passes".
+
+The cut-offs are product guidance, **not lending-policy values**. One setting scales all of them:
+`SharedServiceCore.GetAffordabilityBufferPercent()` (Settings ▸ Calculator defaults ▸ *Affordability
+buffer*, default 15 = the table above, range 0–40; 0 makes any positive surplus Comfortable). It is
+cached in a static because the verdict is read on every slider tick, and
+`AffordabilityBufferChanged` makes `LoanViewModel` re-raise the verdict properties when it changes.
+A test whose denominator is not positive (no income, no repayment) is skipped, not treated as zero.
+
+`AnswerBufferNote` says what the band means in figures; `AnswerStressNote` shows the band again with
+everyday costs (expenses + running costs, **not** the repayment) 10% and 20% higher. Both are bound on
+What If ▸ Answer and notified next to the caption. The separate *Stress test* scenario is a different
+thing — it is a rate break-even, not a cost rise.
+
 ### Australian mode is retired from the UI
 
 The Australian-mode switch and its dependent stamp-duty switch are **hidden** in Settings

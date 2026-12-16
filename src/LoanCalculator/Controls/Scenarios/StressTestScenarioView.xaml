@@ -33,7 +33,16 @@
         StrokeShape="RoundRectangle 12"
         StrokeThickness="0">
         <Grid ColumnDefinitions="4,*">
-            <BoxView Grid.Column="0" BackgroundColor="#CC3333" CornerRadius="12,0,12,0" />
+            <BoxView Grid.Column="0" BackgroundColor="{DynamicResource LoanAppChartColor1}" CornerRadius="12,0,12,0">
+                <BoxView.Triggers>
+                    <DataTrigger Binding="{Binding StressTestRisk}" TargetType="BoxView" Value="0">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource LoanAppChartColor2}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StressTestRisk}" TargetType="BoxView" Value="1">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource LoanAppNegativeValueColor}" />
+                    </DataTrigger>
+                </BoxView.Triggers>
+            </BoxView>
             <VerticalStackLayout Grid.Column="1" Padding="14,14,14,16" Spacing="10">
 
                 <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="Affordability Stress Test" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
@@ -65,7 +74,7 @@
                         </Grid.ColumnDefinitions>
                         <VerticalStackLayout Grid.Column="0" Spacing="2">
                             <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="BREAKS EVEN AT" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeXL}" Text="{Binding StressTestBreakEvenRate}" TextColor="#CC3333" />
+                            <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeXL}" Text="{Binding StressTestBreakEvenRate}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="2">
                             <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="YOUR BUFFER" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
@@ -75,7 +84,7 @@
                                         <Setter Property="TextColor" Value="{DynamicResource LoanAppChartColor2}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding StressTestRisk}" TargetType="Label" Value="1">
-                                        <Setter Property="TextColor" Value="#CC3333" />
+                                        <Setter Property="TextColor" Value="{DynamicResource LoanAppNegativeValueColor}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
@@ -107,7 +116,7 @@
                                 <chart:SfCartesianChart.YAxes>
                                     <chart:NumericalAxis ShowMajorGridLines="False" RangePadding="None" LabelCreated="OnWhatIfRateAxisLabelCreated" LabelStyle="{chart:ChartAxisLabelStyle TextColor={DynamicResource LoanAppChartAxisTextColor}, FontSize=10}"><chart:NumericalAxis.AxisLineStyle><chart:ChartLineStyle StrokeWidth="0" /></chart:NumericalAxis.AxisLineStyle><chart:NumericalAxis.MajorTickStyle><chart:ChartAxisTickStyle TickSize="0" /></chart:NumericalAxis.MajorTickStyle></chart:NumericalAxis>
                                 </chart:SfCartesianChart.YAxes>
-                                <chart:ColumnSeries ItemsSource="{Binding StressTestChartData}" XBindingPath="Name" YBindingPath="Value" Fill="#CC3333"/>
+                                <chart:ColumnSeries ItemsSource="{Binding StressTestChartData}" XBindingPath="Name" YBindingPath="Value" Fill="{DynamicResource LoanAppChartColor1}"/>
                             </chart:SfCartesianChart>
                         </Grid>
                     </Border>
@@ -120,7 +129,7 @@
                                 <Setter Property="BackgroundColor" Value="{DynamicResource LoanAppChartColor2}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding StressTestRisk}" TargetType="Border" Value="1">
-                                <Setter Property="BackgroundColor" Value="#CC3333" />
+                                <Setter Property="BackgroundColor" Value="{DynamicResource LoanAppBorderTopDangerBackgroundStart}" />
                             </DataTrigger>
                         </Border.Triggers>
                         <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeSmall}" TextColor="{DynamicResource LoanAppChartDataMarkerTextColor1}">
@@ -134,7 +143,7 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding StressTestRisk}" TargetType="Label" Value="1">
                                     <Setter Property="Text" Value="At risk (estimate) — rates are close to the limit implied by your figures; consider a financial adviser" />
-                                    <Setter Property="TextColor" Value="#FFFFFF" />
+                                    <Setter Property="TextColor" Value="{DynamicResource LoanAppBorderTopDangerFgColor}" />
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>

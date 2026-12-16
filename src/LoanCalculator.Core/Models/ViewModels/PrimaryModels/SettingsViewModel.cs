@@ -800,6 +800,21 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             }
         }
 
+        [JsonIgnore] private string _affordabilityBufferText = string.Empty;
+        /// <summary>Percent of monthly income that must be left over to read "Affordable" (0-50).</summary>
+        [JsonIgnore]
+        public string AffordabilityBufferText
+        {
+            get => _affordabilityBufferText;
+            set
+            {
+                _affordabilityBufferText = value;
+                if (double.TryParse(value, out var d))
+                    SharedServiceCore.SetAffordabilityBufferPercent(d);
+                OnPropertyChanged(nameof(AffordabilityBufferText));
+            }
+        }
+
         [JsonIgnore] private int _defaultProjectionYears;
         [JsonIgnore]
         public int DefaultProjectionYears
@@ -838,6 +853,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
             _maxLoanTermYears = SharedServiceCore.GetMaxLoanTermYears();
             _defaultLoanTermYears = SharedServiceCore.GetDefaultLoanTermYears();
             _defaultInterestRateText = SharedServiceCore.GetDefaultInterestRate().ToString("F2");
+            _affordabilityBufferText = SharedServiceCore.GetAffordabilityBufferPercent().ToString("0.##");
+            OnPropertyChanged(nameof(AffordabilityBufferText));
             _defaultProjectionYears = SharedServiceCore.GetDefaultProjectionYears();
             _maxProjectionYears = SharedServiceCore.GetMaxProjectionYears();
             OnPropertyChanged(nameof(MaxLoanTermYears));

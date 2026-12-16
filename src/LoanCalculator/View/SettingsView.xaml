@@ -544,6 +544,28 @@
 
                                 <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
 
+                                <!--  Affordability buffer  -->
+                                <Grid Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Affordability buffer" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Share of income left each month to count as Affordable (0–40%). The other bands scale with it" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                    </VerticalStackLayout>
+                                    <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Entry Grid.Column="0" AutomationId="SettingsAffordabilityBufferEntry" BackgroundColor="{DynamicResource LoanAppAppShellBgColor}" FontSize="{DynamicResource FontSizeBody}" HorizontalTextAlignment="Center" Keyboard="Numeric" Text="{Binding AffordabilityBufferText, Mode=TwoWay}" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" Text="%" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+
+                                <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
                                 <!--  Default loan term  -->
                                 <Grid Padding="16,10">
                                     <Grid.ColumnDefinitions>

@@ -278,6 +278,10 @@ public partial class LoanView : ContentPage
 
     private void EndDepositDrag()
     {
+        // The view model closes its own coalescing scope first (and applies a value still waiting),
+        // whether or not the drag commands ever fired - see LoanViewModel.DepositSliderValue.
+        _viewModel.EndDepositSession();
+
         if (!_depositDragActive) return;
         _depositDragActive = false;
         _viewModel.EndLiveEdit();

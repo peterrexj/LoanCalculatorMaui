@@ -1,0 +1,450 @@
+Based on those details, your business model is relatively straightforward: you're an individual developer selling a standalone financial calculator, with no lender relationships and no loan referrals.
+
+That is an important distinction.
+
+My preliminary assessment is that you may be able to operate Loan Affordability Calculator without an Australian Credit Licence. Your main obligations are likely to concern accurate representations, privacy, consumer guarantees and the laws of countries where you sell the app.
+
+There is one particularly important issue: because you distribute the app globally, Australian law is not necessarily the only law that applies.
+
+I'm not a lawyer, so treat this as a regulatory risk assessment rather than a formal legal opinion.
+
+1. Licensing: Australian Credit Licence and AFSL
+
+No obvious licence requirement from current functionalityThere are two different licensing regimes worth distinguishing.
+
+Australian Credit Licence (ACL)
+
+ASIC regulates consumer credit activities.
+
+Under ASIC's Regulatory Guide RG 203 – Do I need a credit licence? (https://download.asic.gov.au/media/z15jyjsx/rg203-published-12-october-2017-20250508.pdf?utm_source=chatgpt.com#page=18), credit assistance generally involves suggesting or assisting with a particular credit contract, or acting as an intermediary between a consumer and credit provider.
+
+Your current business model has several features that reduce this risk:
+
+- You sell the calculator directly to users.
+- You don't provide loans.
+- You don't recommend specific lenders.
+- You don't refer customers to brokers.
+- You don't receive referral commissions.
+- You don't help users submit loan applications.
+
+Your generic affordability calculation is not, by itself, the same as recommending a particular credit contract.
+
+Australian Financial Services Licence (AFSL)
+
+An AFSL is a separate regime under the Corporations Act.
+
+It generally concerns financial services involving financial products, including certain forms of financial product advice.
+
+Your calculator deals with hypothetical loan repayments and consumer borrowing calculations. On the functionality you've shown, it does not appear to recommend financial products.
+
+Preliminary conclusion: I don't see an obvious reason for you to obtain either an ACL or AFSL solely to operate the current calculator.
+
+This could change if you introduce product recommendations, investment features, lender referrals or other regulated services.
+
+References:
+
+- ASIC – Check if you need a credit licence (https://www.asic.gov.au/for-finance-professionals/credit-licensees/check-if-you-need-a-credit-licence?utm_source=chatgpt.com)
+- ASIC – Credit regulation (https://www.asic.gov.au/regulatory-resources/credit?utm_source=chatgpt.com)
+- ASIC – AFS licensees (https://asic.gov.au/for-finance-professionals/afs-licensees/?utm_source=chatgpt.com)
+
+2. Privacy: Your biggest practical consideration
+
+Check your data collection carefullyYou operate as an individual, and your app stores financial calculations locally.
+
+Australia's Privacy Act generally exempts small businesses with annual turnover of $3 million or less, subject to exceptions.
+
+However, there is an important detail: the OAIC specifically identifies businesses using personal information to sell advertising as potentially covered by the Privacy Act. This is particularly relevant to mobile apps using advertising SDKs.
+
+OAIC
+
++2
+
+Because you monetise through purchases rather than advertising, that particular exception may not apply to you.
+
+What I would check
+
+Item | Your situation
+Income and expense figures | Stored locally, according to your description
+Bank credentials | Not collected
+Bank account integration | None
+Advertising SDK | Not indicated
+Analytics SDK | Needs confirmation
+Crash reporting | Needs confirmation
+Purchase information | Google Play handles payment processing
+
+One important distinction: local storage does not automatically mean no personal information is processed. For example, information associated with an identifiable device or account can potentially be personal information.
+
+If you are covered by the Privacy Act, you need to consider the Australian Privacy Principles, including collection notices, security, access and correction, and overseas disclosures.
+
+If you are not covered, a clear privacy policy is still sensible and may be required by Google Play.
+
+My recommendation: Keep income and expense figures completely on-device. Don't transmit them through analytics or crash-reporting systems.
+
+Also make sure your privacy policy explains what information is stored, what is transmitted, and what happens when users uninstall the app.
+
+3. Australian Consumer Law: Selling a paid calculator
+
+Applies to your businessThis is an important area because you are selling the app commercially.
+
+The Australian Consumer Law applies to businesses, including sole traders.
+
+When a customer purchases your app, they have consumer guarantee rights.
+
+For a digital product, these can include:
+
+- Acceptable quality.
+- Fitness for a disclosed purpose.
+- Matching its description.
+- Being free from certain defects.
+
+For example, if your app advertises accurate loan repayment calculations but consistently produces incorrect results, a customer may have rights to a remedy.
+
+You cannot simply remove these rights by writing "no refunds" in your terms and conditions.
+
+The ACCC explains these obligations in its consumer guarantees guidance (https://www.accc.gov.au/consumers/buying-products-and-services/consumer-rights-and-guarantees?utm_source=chatgpt.com).
+
+What I recommend
+
+Have a short Terms of Use page covering:
+
+1. The app provides mathematical estimates.
+2. Users are responsible for entering accurate information.
+3. Calculations are not loan approvals.
+4. Results are not guaranteed representations of actual lender assessments.
+5. The app does not provide loans or arrange credit.
+6. Consumer rights under applicable law are not excluded.
+
+Also test your calculations thoroughly, particularly:
+
+- Interest calculations.
+- Monthly, fortnightly and weekly repayment conversions.
+- Loan term calculations.
+- Deposit and loan amount calculations.
+- Interest rate scenario projections.
+
+Your paid customers should receive the functionality advertised in your Google Play listing.
+
+4. Global distribution: This is where things get more complicated
+
+Needs considerationYou selected worldwide distribution.
+
+That means you should not assume Australian law is the only relevant law.
+
+You don't necessarily need a licence in every country simply because someone downloads your calculator there. But privacy and consumer protection laws can apply to overseas businesses selling digital products to local consumers.
+
+Here are two examples.
+
+European Union – GDPR
+
+The GDPR can apply to businesses outside the EU when they offer paid or free services to people in the EU or monitor their behaviour.
+
+It does not have a general exemption just because you're an individual developer or a small business.
+
+European Commission
+
++1
+
+If your app actively targets EU users and processes identifiable personal data, you may need to consider:
+
+- A GDPR-compliant privacy notice.
+- A lawful basis for processing.
+- Data minimisation.
+- Security and retention policies.
+- User rights and deletion requests.
+- Whether an EU representative is required.
+
+Official guidance: European Commission – GDPR applicability (https://commission.europa.eu/law/law-topic/data-protection/data-protection-explained_en?prefLang=fr&utm_source=chatgpt.com).
+
+United Kingdom – UK GDPR
+
+The UK has a similar extraterritorial approach.
+
+It can apply to businesses outside the UK that offer services to people in the UK.
+
+ICO
+
+Official guidance: UK ICO – Who does UK GDPR apply to? (https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/who-does-the-uk-gdpr-apply-to?utm_source=chatgpt.com).
+
+My recommendation for global distribution
+
+You have two reasonable approaches:
+
+- Continue worldwide distribution, but assess privacy and consumer-law requirements in the countries you actively target.
+- Initially focus marketing on Australia and selected countries while you establish your compliance arrangements.
+
+Simply appearing in a country's Google Play store does not automatically mean every local regulatory requirement applies. Targeting, actual processing and the nature of your services matter.
+
+5. Other business obligations
+
+A few additional things are worth checking.
+
+Area | What you should consider
+ABN | Whether you are carrying on an enterprise and need an Australian Business Number
+Business name | Register Your Simple Apps if trading under that name rather than your own legal name
+GST | Registration is generally required once GST turnover reaches $75,000, subject to the applicable rules
+App purchases | Understand Google Play's payment, refund and tax arrangements
+Insurance | Consider professional indemnity and technology liability cover
+Copyright | Ensure you own or have licences for all fonts, icons, graphics and code
+
+Official resources:
+
+- Australian Business Register (https://www.abr.gov.au/?utm_source=chatgpt.com)
+- ASIC business name registration (https://asic.gov.au/for-business/registering-a-business-name/?utm_source=chatgpt.com)
+- ATO – GST registration (https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst?utm_source=chatgpt.com)
+
+One point on GST: selling through Google Play does not automatically remove your own Australian tax obligations. Check how Google handles the transaction and what your own GST turnover includes.
+
+6. My recommended compliance checklist
+
+If I were preparing this app for commercial distribution, I would prioritise these items.
+
+Compliance progress
+
+1/10 completed
+
+[x]Confirm you have an ABN and appropriate business-name registration.
+
+[ ]Publish a clear Privacy Policy.
+
+[ ]Audit Firebase, analytics, crash reporting and all third-party SDKs.
+
+[ ]Keep income and expense calculations on-device.
+
+[ ]Publish Terms of Use and an appropriate financial-calculation disclaimer.
+
+[ ]Test all repayment and affordability formulas.
+
+[ ]Ensure the Google Play Financial Features declaration accurately describes the app.
+
+[ ]Review GDPR obligations if actively targeting EU customers.
+
+[ ]Check GST registration and Google Play tax arrangements.
+
+[ ]Consider professional indemnity and technology liability insurance.
+
+7. One additional consideration: You're operating as an individual
+
+This is worth understanding.
+
+As a sole trader, you and your business are legally the same entity.
+
+That means:
+
+- Business debts can become your personal debts.
+- You are personally responsible for business obligations.
+- You don't have the same liability separation that a Pty Ltd company generally provides.
+
+You don't necessarily need to establish a company now. But if the app grows significantly, incorporation may be worth discussing with an accountant or lawyer.
+
+8. My final assessment
+
+Based on everything you've shown me:
+
+No obvious licensing barrier
+
+Your current business model appears more like selling a standalone software calculator than operating a financial services or lending business.
+
+The areas I'd prioritise:
+
+1. Privacy and data handling.
+2. Consumer guarantees and accurate advertising.
+3. Global privacy compliance.
+4. Business and tax arrangements.
+5. Clear boundaries around financial advice and credit assistance.
+
+I'm not seeing an obvious reason from your description to abandon the app or immediately apply for a financial licence. A short review by an Australian lawyer familiar with consumer credit would be sensible before relying on that conclusion.
+
+9. One final question about your app's technology
+
+I want to check something that could materially change my privacy assessment.
+
+Does your Android app use Firebase or any Google services other than Google Play Billing?
+
+For example:
+
+- Firebase Analytics
+- Firebase Crashlytics
+- Firebase Remote Config
+- Google Analytics
+- Google AdMob
+- Google Play Billing only
+
+This matters because even though your financial calculations are stored locally, third-party SDKs can collect device identifiers and usage information.
+
+I'd particularly like to establish whether your app sends any financial input data or identifiable usage information to external servers.
+
+
+
+
+
+This is regarding feature graphics
+Yes. Having reviewed this feature graphic, I would make a few changes before using it in Google Play.
+
+Overall, the design is good, but there are three claims that deserve attention from both Google Play policy and Australian Consumer Law perspectives.
+
+1. Review of the feature graphic
+
+Finance Calculator Landing page by Kreative Gush on Dribbble
+
+dribbble.com (https://dribbble.com/shots/16587148-Finance-Calculator-Landing-page?utm_source=chatgpt.com)
+
+Your supplied promotional graphic, assessed below.
+
+Graphic wording | Risk | My recommendation
+Know what you can really afford | Medium | Soften the claim
+Repayments, budget and nine what-if scenarios | Low | Keep if accurate
+Your data stays on your device | Check | Verify all SDK behaviour
+AFFORDABLE – with room to spare | Medium | Make it explicitly an estimate
+Monthly payment $2,791 | Low | Show as an example
+
+Let's look at the important ones.
+
+2. "Know what you can really afford"
+
+This is the first phrase I'd change.
+
+The word "really" implies that your app can establish someone's actual borrowing capacity.
+
+But your app doesn't know:
+
+- Whether the user's income is stable.
+- Whether their expenses are complete.
+- Whether they have other debts.
+- Whether a lender would approve them.
+- Whether future interest rates or expenses will change.
+
+The ACCC requires advertising claims to be accurate and supported by reasonable grounds. Fine-print disclaimers cannot necessarily correct a misleading overall impression.
+
+ACCC
+
++1
+
+I'd use:
+
+"Understand what your loan repayments could look like."
+
+Or:
+
+"Explore your loan affordability."
+
+Both communicate the app's purpose without implying a definitive assessment.
+
+3. "AFFORDABLE – with room to spare"
+
+This is the second phrase I'd change.
+
+Your calculator is comparing the entered income and expenses against estimated repayments.
+
+It isn't determining whether the user is genuinely financially capable of servicing a loan.
+
+I'd change the result wording:
+
+Current | Suggested
+AFFORDABLE | Estimated surplus
+NOT AFFORDABLE | Estimated shortfall
+with room to spare | Positive estimated monthly balance
+Monthly spare | Estimated monthly balance
+
+You can retain the green and red indicators.
+
+The important thing is that users understand these are calculation outcomes, not credit approval decisions.
+
+4. "Your data stays on your device"
+
+Verify before keepingI actually like this claim because privacy is a selling point.
+
+But make sure it is literally true.
+
+Check:
+
+- Firebase Analytics.
+- Firebase Crashlytics.
+- Google Play Billing.
+- Cloud backup.
+- Any analytics or diagnostic SDKs.
+
+For example, Google Play Billing may process purchase-related information externally, even if your income and expenses never leave the device.
+
+A more precise statement could be:
+
+"Your financial calculations stay on your device."
+
+Use this only if your financial inputs and derived results genuinely remain local.
+
+5. Google Play's particular concern
+
+Google's Financial Services policy expressly includes personalised advice within its definition of financial products and services. It also identifies loan calculators as accessory loan or credit apps for certain permission restrictions.
+
+Play Console Help
+
++1
+
+This is important:
+
+Your feature graphic should not make your app look like a lending service, loan broker or credit approval platform.
+
+Your current graphic doesn't advertise lenders or loan products, which is helpful.
+
+I'd avoid adding claims such as:
+
+- Get approved for your loan.
+- Discover your borrowing eligibility.
+- Find your maximum approved loan.
+- Get the loan you qualify for.
+
+6. My recommended replacement wording
+
+Here is exactly what I would use.
+
+LOAN AFFORDABILITY CALCULATOR
+
+Understand your loan repayments.
+
+Explore different scenarios.
+
+Repayments, budgets and nine what-if scenarios.
+
+Financial calculations stay on your device*Example monthly payment
+
+$2,791
+
+Estimated surplus
+
+$4,294
+
+Of net income
+
+28%
+
+Illustrative example only. Results depend on user-entered figures.
+
+*Only use the privacy statement if verified against your complete SDK and backup configuration.
+
+7. One important Google Play consideration
+
+I found a particularly relevant Google Play Developer Community discussion from September 2025. A Google Product Expert advised that a calculator which tells users whether they can afford a loan may be considered financial advice. They also recommended checking store descriptions and app categorisation.
+
+Google Play Developer Community
+
+This reinforces why I'd keep your messaging focused on calculations and hypothetical scenarios.
+
+It doesn't mean you must remove the affordability feature.
+
+My final recommendation
+
+I'd make these three changes:
+
+1. Replace "Know what you can really afford".
+2. Replace "AFFORDABLE – with room to spare" with "Estimated surplus".
+3. Change the data privacy claim to "Financial calculations stay on your device", provided it is accurate.
+
+I would not make dramatic changes to the overall graphic or remove the affordability functionality.
+
+One last thing: Your screenshot shows a $1 million asset value, a $900,000 loan and a 5% interest rate. If you use those numbers in marketing, label them as illustrative examples, not typical or guaranteed outcomes.
+
+Useful references:
+
+- Google Play Financial Services policy (https://support.google.com/googleplay/android-developer/answer/9876821?hl=en&utm_source=chatgpt.com)
+- ACCC – False or misleading claims (https://www.accc.gov.au/consumers/advertising-and-promotions/false-or-misleading-claims?utm_source=chatgpt.com)
+
+Your biggest opportunity is to position the app as an independent loan calculation and scenario-planning tool, rather than a service that determines whether someone should borrow.

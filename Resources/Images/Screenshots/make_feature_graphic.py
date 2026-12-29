@@ -22,10 +22,10 @@ W, H = 1024, 500
 
 COPY = dict(
     kicker="LOAN AFFORDABILITY CALCULATOR",
-    line1="Know what you can",
-    line2="really afford",
+    line1="Understand your",
+    line2="loan repayments",
     sub="Repayments, budget and nine ‘what if’ scenarios.",
-    chip="Your data stays on your device",
+    chip="Your financial figures stay on your device",
 )
 
 # Same example loan as the store captures (30 years, $2,791 a month).
@@ -34,11 +34,11 @@ CARD = dict(
     payment="$2,791",
     principal_pct=52,                 # the remainder is interest
     stats=[("Total repaid", "$1,004,930"), ("Interest", "$484,930")],
-    # Affordability, copied from the What If ▸ Answer capture the phone variants show ($2,791 repayment,
+    # Estimated surplus, copied from the What If ▸ Answer capture the phone variants show ($2,791 repayment,
     # $7,085 net income, $4,294 spare, 28% of income), so a graphic that pairs the card with a phone
     # screenshot never contradicts itself. Change both together if the captures change.
-    verdict="AFFORDABLE — with room to spare",
-    afford=[("Monthly spare", "$4,294"), ("Of income", "28%")],
+    verdict="STRONG SURPLUS (estimate)",
+    afford=[("Est. monthly surplus", "$4,294"), ("Of income", "28%")],
 )
 
 MINT = (120, 230, 200)
@@ -211,7 +211,7 @@ def build_phone_fan(s):
     pal = dict(P_OCEAN)
     img = _bg(pal, s)
     _words(img, s, pal, "NINE WHAT-IF SCENARIOS", "See how every choice", "changes your loan",
-           "Rate, term, extra repayments and more.", "Your data stays on your device", size=46)
+           "Rate, term, extra repayments and more.", "Your financial figures stay on your device", size=46)
     _device(img, s, _cap("phone", "01-loan"), PHONE_CFG, 150, 690, 128, tilt=7)
     _device(img, s, _cap("phone", "05-budget-summary"), PHONE_CFG, 150, 940, 128, tilt=-7)
     _device(img, s, _cap("phone", "06-whatif-answer"), PHONE_CFG, 176, 815, 74)
@@ -221,11 +221,11 @@ def build_phone_fan(s):
 def build_phone_stats(s):
     pal = dict(P_MIDNIGHT)
     img = _bg(pal, s)
-    _words(img, s, pal, "LOAN AFFORDABILITY CALCULATOR", "Can you afford it?", "Know in seconds",
-           "Your repayment, your budget, one clear answer.", None, size=48)
+    _words(img, s, pal, "LOAN AFFORDABILITY CALCULATOR", "Understand your", "loan repayments",
+           "Your repayment, your budget, one clear estimate.", None, size=48)
     _device(img, s, _cap("phone", "06-whatif-answer"), PHONE_CFG, 196, 880, 66)
     _chip(img, s, (548, 116, 776, 190), [("Monthly payment", 13, (190, 210, 225)), (CARD["payment"], 30, (255, 255, 255))])
-    _chip(img, s, (528, 214, 776, 288), [("Monthly spare", 13, (190, 210, 225)), (CARD["afford"][0][1], 30, MINT)])
+    _chip(img, s, (528, 214, 776, 288), [("Est. monthly surplus", 13, (190, 210, 225)), (CARD["afford"][0][1], 30, MINT)])
     _chip(img, s, (548, 312, 776, 386), [("Of your income", 13, (190, 210, 225)), (CARD["afford"][1][1], 30, (255, 255, 255))])
     return img
 
@@ -234,7 +234,7 @@ def build_light_duo(s):
     pal = dict(P_PAPER)
     img = _bg(pal, s)
     _words(img, s, pal, "LOAN AFFORDABILITY CALCULATOR", "Your loan, your budget,", "one clear picture",
-           "Repayments, schedule and projection.", "Your data stays on your device", size=40)
+           "Repayments, schedule and projection.", "Your financial figures stay on your device", size=40)
     _device(img, s, _cap("phone", "02-schedule"), PHONE_CFG, 172, 710, 100, tilt=5, skin="silver")
     _device(img, s, _cap("phone", "01-loan"), PHONE_CFG, 172, 905, 70, tilt=-4, skin="silver")
     return img
@@ -265,7 +265,7 @@ P_PAPER = dict(bg=[(250, 250, 252), (236, 241, 249), (214, 226, 244)], glow=(110
 P_SUNSET = dict(bg=[(40, 14, 62), (130, 36, 88), (226, 104, 78)], glow=(255, 170, 90), ink=(255, 255, 255), accent=(255, 214, 140))
 
 VARIANTS = {
-    "card":         ("Original: payment and affordability card, no phones",    build_card),
+    "card":         ("Original: payment and surplus card, no phones",    build_card),
     "card-thumbs":  ("Original card, plus small phone thumbnails along the bottom", build_card_thumbs),
     "card-phone":   ("Card plus one phone beside it (busiest)",                build_card_phone),
     "phone-fan":    ("Three phones fanned, scenarios message",                 build_phone_fan),
@@ -273,6 +273,20 @@ VARIANTS = {
     "light-duo":    ("Light, two silver phones, schedule and loan",            build_light_duo),
     "sunset-tablet": ("Sunset, tablet plus a phone, schedule message",         build_sunset_tablet),
 }
+
+
+FOOTNOTE = "Illustrative example only. Results are estimates and depend on the figures you enter."
+
+
+def _footnote(im, right=False):
+    """Mandatory small print: the figures shown are an example, not a result or a promise."""
+    d = ImageDraw.Draw(im)
+    f = _font(11)
+    x = W - 20 if right else 48
+    y = H - 12
+    lum = sum(im.getpixel((min(max(x, 0), W - 1), y))) / 3
+    ink = (40, 48, 64) if lum > 150 else (205, 220, 228)
+    d.text((x, y), FOOTNOTE, font=f, fill=ink, anchor="rs" if right else "ls")
 
 
 def main():
@@ -294,6 +308,7 @@ def main():
     for n in names:
         img = VARIANTS[n][1](args.scale)
         im = img.convert("RGB").resize((W, H), Image.LANCZOS) if args.scale != 1 else img.convert("RGB")
+        _footnote(im, right=n in ("card-thumbs", "card-phone"))
         out = os.path.join(out_dir, "feature-graphic.png" if n == "card" else f"feature-graphic-{n}.png")
         im.save(out, optimize=True)
         print(f"{n:<14}-> {out}")

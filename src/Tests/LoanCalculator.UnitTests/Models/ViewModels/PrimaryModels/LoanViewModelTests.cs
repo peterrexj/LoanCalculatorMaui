@@ -148,7 +148,7 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
 
             Assert.Multiple(() =>
             {
-                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Affordability"));
+                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Surplus"));
                 Assert.That(vm.AffordabilityHeroNote, Does.Not.Contain("estimate").Or.Contain("premium"));
             });
         }
@@ -713,9 +713,9 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
 
         // $1M asset, $100k deposit, 5%/30y -> repayment ~4,831/month. Income 9,000 and expenses 2,000
         // leave ~2,169: ~24% of income and ~45% of the repayment.
-        [TestCase(0.0, "Comfortable")]
-        [TestCase(15.0, "Affordable")]
-        [TestCase(40.0, "Tight")]
+        [TestCase(0.0, "Strong surplus")]
+        [TestCase(15.0, "Moderate surplus")]
+        [TestCase(40.0, "Small surplus")]
         public void Verdict_FollowsTheBufferSetting_WhenThereIsASurplus(double bufferPercent, string expected)
         {
             WithBuffer(bufferPercent, () =>
@@ -738,7 +738,7 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
             WithBuffer(15, () =>
             {
                 var vm = BuildWithBudget(monthlyIncome: 6_000, monthlyExpense: 0);
-                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Tight"));
+                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Small surplus"));
             });
         }
 
@@ -750,7 +750,7 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
             WithBuffer(15, () =>
             {
                 var vm = BuildWithBudget(monthlyIncome: 9_000, monthlyExpense: 7_500, depositDirect: 900_000);
-                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Tight"));
+                Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Small surplus"));
             });
         }
 
@@ -763,8 +763,8 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
                 Assert.Multiple(() =>
                 {
                     Assert.That(vm.MonthlySurplus, Is.GreaterThan(0));
-                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Very tight"));
-                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith("VERY TIGHT"));
+                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Minimal surplus"));
+                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith("MINIMAL SURPLUS"));
                 });
             });
         }
@@ -791,7 +791,7 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
                 Assert.Multiple(() =>
                 {
                     Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Comfortable"));
-                    Assert.That(vm.AnswerStressNote, Is.EqualTo("If your costs rose 10%: Comfortable. If they rose 20%: Affordable."));
+                    Assert.That(vm.AnswerStressNote, Is.EqualTo("If your costs rose 10%: Strong surplus. If they rose 20%: Moderate surplus."));
                 });
             });
         }
@@ -846,8 +846,8 @@ namespace LoanCalculator.UnitTests.Models.ViewModels.PrimaryModels
                 Assert.Multiple(() =>
                 {
                     Assert.That(vm.MonthlySurplus, Is.LessThan(0));
-                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Short"));
-                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith("NOT AFFORDABLE"));
+                    Assert.That(vm.AnswerVerdictShort, Is.EqualTo("Shortfall"));
+                    Assert.That(vm.AnswerVerdictCaption, Does.StartWith("SHORTFALL"));
                 });
             }
             finally { SharedServiceCore.SetAffordabilityBufferPercent(original); }

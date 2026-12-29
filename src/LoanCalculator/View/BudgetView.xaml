@@ -1068,7 +1068,7 @@
                                         <Label
                                             FontSize="{DynamicResource FontSizeSmall}"
                                             Opacity="0.6"
-                                            Text="LOAN AFFORDABILITY"
+                                            Text="ESTIMATED MONTHLY SURPLUS"
                                             TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                         <Label
                                             AutomationId="BudgetAffordabilityVerdict"

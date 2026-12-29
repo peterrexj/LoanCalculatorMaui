@@ -31,6 +31,28 @@ public partial class SettingsView : ContentPage
         if (_viewModel.IsPrivacyPopupRequired) BuildInto(PrivacyPopupHost, "SettingsPrivacyPopupTemplate");
     }
 
+    private bool _licencesOpen;
+
+    private async void OnLicencesTapped(object? sender, EventArgs e)
+    {
+        if (_licencesOpen) return;
+        _licencesOpen = true;
+        try
+        {
+            var page = new LicencesPage();
+            await Navigation.PushModalAsync(page);
+            await page.Completion;
+        }
+        catch (Exception ex)
+        {
+            _errorHandlingService.HandleException(ex);
+        }
+        finally
+        {
+            _licencesOpen = false;
+        }
+    }
+
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SettingsViewModel.IsPopupRequired) && _viewModel.IsPopupRequired)

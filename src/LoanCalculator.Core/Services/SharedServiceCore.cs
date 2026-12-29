@@ -671,6 +671,37 @@ namespace LoanCalculator.Core.Services
         public static int GetDefaultProjectionYears() { try { return Preferences.Get("DefaultProjectionYears", 10); } catch { return 10; } }
         public static int GetMaxProjectionYears() { try { return Preferences.Get("MaxProjectionYears", 25); } catch { return 25; } }
 
+        // ── Anonymous crash reports (Sentry) ─────────────────────────────────────────────────────
+        // A device in the EU / EEA, the UK or Switzerland starts OFF: crash reporting reads device and
+        // network information, which ePrivacy-style rules there treat as needing the user's agreement.
+        // Everywhere else it starts ON. Once the user touches the switch, their choice is stored and wins.
+        // Read at startup (MauiProgram) to decide whether Sentry is initialised at all, so a change
+        // takes full effect the next time the app starts.
+        private const string CrashReportsEnabledKey = "CrashReportsEnabled";
+        private static readonly HashSet<string> CrashReportsOptInRegions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE",
+            "IS","LI","NO","GB","CH",
+        };
+
+        public static bool HasCrashReportsChoice() { try { return Preferences.ContainsKey(CrashReportsEnabledKey); } catch { return false; } }
+
+        public static bool GetCrashReportsEnabled()
+        {
+            try
+            {
+                if (Preferences.ContainsKey(CrashReportsEnabledKey)) return Preferences.Get(CrashReportsEnabledKey, true);
+                var region = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName;
+                return !CrashReportsOptInRegions.Contains(region);
+            }
+            catch { return false; } // if in doubt, send nothing
+        }
+
+        public static void SetCrashReportsEnabled(bool enabled)
+        {
+            try { Preferences.Set(CrashReportsEnabledKey, enabled); } catch { /* best effort */ }
+        }
+
         public static double GetWhatIfRateDelta() { try { return Preferences.Get("WhatIfRateDelta", 0.5); } catch { return 0.5; } }
         public static double GetWhatIfExtraRepayment() { try { return Preferences.Get("WhatIfExtraRepayment", 500.0); } catch { return 500.0; } }
         public static double GetWhatIfLumpSum() { try { return Preferences.Get("WhatIfLumpSum", 10000.0); } catch { return 10000.0; } }

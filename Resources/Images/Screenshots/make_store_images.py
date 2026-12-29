@@ -53,7 +53,7 @@ FONT_BOLD = os.path.abspath(os.path.join(
 # (capture stem, slug, headline). Order = order in the store listing; the first image is what
 # people see in search results, so it carries the strongest promise.
 HERO = [
-    ("06-whatif-answer",         "afford",     "Know what you can\nreally afford"),
+    ("06-whatif-answer",         "afford",     "Understand your\nloan repayments"),
     ("01-loan",                  "loan",       "Set up your loan\nin seconds"),
     ("05-budget-summary",        "budget",     "See where every\ndollar goes"),
     ("10-whatif-scenarios",      "scenarios",  "Nine ‘what if’\nscenarios"),
@@ -74,7 +74,7 @@ TABLET_HERO = [
     ("02-schedule",              "schedule",   "Every repayment,\nyear by year"),
     ("10-whatif-scenarios",      "scenarios",  "Nine ‘what if’\nscenarios"),
     ("07-whatif-projection",     "projection", "Project your\nfinancial future"),
-    ("06-whatif-answer",         "afford",     "Know what you can\nreally afford"),
+    ("06-whatif-answer",         "afford",     "Understand your\nloan repayments"),
     ("05-budget-summary",        "budget",     "See where every\ndollar goes"),
     ("24-compare",               "compare",    "Compare two loans\nside by side"),
     ("11-scenario-rate-change",  "rates",      "Test interest\nrate changes"),

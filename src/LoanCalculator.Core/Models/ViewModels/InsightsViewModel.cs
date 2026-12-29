@@ -19,13 +19,13 @@ namespace LoanCalculator.Core.Models.ViewModels
 
         public InsightsViewModel AffordabilityMonthly { get; set; } = new InsightsViewModel
         {
-            Name = "Affordability (monthly)",
+            Name = "Estimated surplus (monthly)",
             ShortDescription = "estimate of what may remain each month after expenses and the loan repayment",
             Description = "is an estimate of what may remain each month after your expenses and the new loan repayment, based on the figures you enter. Your actual position depends on your own circumstances, so treat this as a guide only — not financial advice. Consider speaking to a qualified financial adviser before deciding."
         };
         public InsightsViewModel AffordabilityYearly { get; set; } = new InsightsViewModel
         {
-            Name = "Affordability (yearly)",
+            Name = "Estimated surplus (yearly)",
             ShortDescription = "estimate of what may remain each year after expenses and loan repayments",
             Description = "is an estimate of what may remain each year after your annual expenses and the total of your loan repayments, based on the figures you enter. Your actual position depends on your own circumstances, so treat this as a guide only — not financial advice. Consider speaking to a qualified financial adviser before deciding."
         };

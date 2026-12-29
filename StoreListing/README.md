@@ -19,3 +19,6 @@ Copy each file's contents straight into the console field named below. Nothing h
 - The text mentions no price or premium tier. If the full version unlocks features, say so in the
   description (both stores expect it), and make the in-app purchase details match.
 - The disclaimer line at the end ("not financial advice") matches the in-app notice. Keep it.
+- `play-console-notes.txt` and `app-regulatory-user-prompt.txt` are the Play Console declaration answers and graphic wording. Keep the Data safety answers in step with the in-app Privacy Policy.
+- `video-script.txt` is the voice-over and caption script for the promo video (scenes live in `Resources/Images/Screenshots/make_promo_video.py`).
+- `legal-compliance-review.txt` is the Australia / EU / US compliance review, what was changed, and what you must still verify.

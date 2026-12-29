@@ -217,12 +217,17 @@ kick, claps, stabs, a build and two drops) made in code, so it is royalty-free a
 **One-time install**
 
 ```bash
+# macOS
 brew install ffmpeg
 pip3 install playwright pillow numpy
 # Google Chrome must be installed (the script drives it). If you would rather use Playwright's own browser:
 #   python3 -m playwright install chromium     and remove channel="chrome" in make_promo_mp4.py
 ffmpeg -version | head -1      # check
 ```
+
+On Windows, install FFmpeg and add the folder containing `ffmpeg.exe` to `PATH`, then open a new
+terminal and check with `ffmpeg -version`. The MP4 script checks for FFmpeg before opening Chrome
+or starting the render.
 
 **Every time** (from `Resources/Images/Screenshots`)
 
@@ -293,7 +298,7 @@ not reach. A full run is about 25 minutes per iOS device and 20 for Android, so 
 | No Android tablet capture | There is no tablet AVD. Create one in Android Studio (Device Manager, Pixel Tablet, the `android-36.1` image) and name it with "tablet" in it. `avdmanager` from a script may be killed (exit 137) and Java 27 breaks it. Or skip it: `make_store_images.py tablet10` builds the Android tablet images from the iPad captures |
 | Typing does nothing on the iOS simulator | Press Shift+Cmd+K (Connect Hardware Keyboard) |
 | Captures show the wrong currency | Change it in Settings on the device, delete the folder and re-run |
-| `ffmpeg: command not found` | `brew install ffmpeg` |
+| `ffmpeg was not found on PATH` | Install FFmpeg (`brew install ffmpeg` on macOS), add its executable folder to `PATH` on Windows, then open a new terminal and check with `ffmpeg -version` |
 | `Looks like Playwright was just installed or updated` | The browser Playwright wants is not downloaded. The MP4 script uses Google Chrome instead, so install Chrome. Otherwise `python3 -m playwright install chromium` |
 | `ModuleNotFoundError: playwright` or `numpy` | `pip3 install playwright pillow numpy` |
 | `BrokenPipeError` when rendering | ffmpeg stopped. Usually the output folder does not exist (`--out` path) or ffmpeg printed an error above it. Create the folder and re-run |

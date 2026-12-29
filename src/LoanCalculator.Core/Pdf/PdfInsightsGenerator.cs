@@ -212,7 +212,7 @@ namespace LoanCalculator.Core.Pdf
             string contactInfoText = "Contact App";
             string contactEmail = "yoursimpleapps@gmail.com";
             string appInformationText = "App Information";
-            string playStoreLink = "https://play.google.com/store/apps/details?id=com.yourapp";
+            string playStoreLink = "https://play.google.com/store/apps/details?id=com.pj.loan.afford.calc";
 
             // Set font and style for the text
             PdfFont infoFont = new PdfStandardFont(PdfFontFamily.Helvetica, 8, PdfFontStyle.Regular);
@@ -292,7 +292,7 @@ namespace LoanCalculator.Core.Pdf
 
             var listOfKpiExplain = new List<TextElementModel>
             {
-                new("Affordability", GetTextFont(12, PdfFontStyle.Bold), DefaultTextBrush, 1),
+                new("Estimated surplus", GetTextFont(12, PdfFontStyle.Bold), DefaultTextBrush, 1),
                 new("is an estimate of what may remain after your expenses and this new loan repayment, based on the figures you entered. Your actual position depends on your own circumstances, so treat it as a guide only — not financial advice. Consider speaking to a qualified financial adviser before deciding.", GetTextFont(12, PdfFontStyle.Regular), DefaultTextBrush, 1),
             };
 
@@ -348,7 +348,7 @@ namespace LoanCalculator.Core.Pdf
 
             var listOfBoxValueDefinitions = new List<BoxModel>
             {
-                new("Affordability", $"{DataModel.Income.TotalAfterExpenseIncludingPropertyMonthly.ToCurrency()} (monthly)",
+                new("Estimated surplus", $"{DataModel.Income.TotalAfterExpenseIncludingPropertyMonthly.ToCurrency()} (monthly)",
                     $"{DataModel.Income.TotalAfterExpenseIncludingPropertyYearly.ToCurrency()} (yearly)",
                     (DataModel.Income.TotalAfterExpenseIncludingPropertyMonthly <= 0 ? "#edbb99" : "#e8f6f3").ToPdfColor(),
                     (DataModel.Income.TotalAfterExpenseIncludingPropertyMonthly <= 0 ?"#e59866" : "#a3e4d7").ToPdfColor(),

@@ -1176,7 +1176,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         // ── What If ▸ Answer hero ──────────────────────────────────────────────
         //
         // The prototype's hero states the verdict in words before the number
-        // ("AFFORDABLE — with room to spare"), rather than labelling the number
+        // ("STRONG SURPLUS"), rather than labelling the number
         // "AFFORDABILITY" and leaving the reader to judge the sign themselves.
 
         /// <summary>Verdict in words. Falls back to the neutral label when nothing is computable.</summary>
@@ -1185,25 +1185,25 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         {
             get
             {
-                if (!IsAffordabilityAvailable) return "AFFORDABILITY";
-                if (IsAffordabilityNegative) return "NOT AFFORDABLE — you are short each month";
+                if (!IsAffordabilityAvailable) return "ESTIMATED SURPLUS";
+                if (IsAffordabilityNegative) return "SHORTFALL — your figures leave you short each month (estimate)";
 
                 return SurplusLevel() switch
                 {
-                    SurplusBand.Comfortable => "COMFORTABLE — a strong buffer after the repayment",
-                    SurplusBand.Affordable => "AFFORDABLE — the repayment looks manageable",
-                    SurplusBand.Tight => "TIGHT — limited buffer if costs rise",
-                    _ => "VERY TIGHT — little or nothing left over",
+                    SurplusBand.Comfortable => "STRONG SURPLUS — a large amount left after the repayment (estimate)",
+                    SurplusBand.Affordable => "MODERATE SURPLUS — a reasonable amount left after the repayment (estimate)",
+                    SurplusBand.Tight => "SMALL SURPLUS — limited amount left if costs rise (estimate)",
+                    _ => "MINIMAL SURPLUS — little or nothing left over (estimate)",
                 };
             }
         }
 
         private static string BandWord(SurplusBand band) => band switch
         {
-            SurplusBand.Comfortable => "Comfortable",
-            SurplusBand.Affordable => "Affordable",
-            SurplusBand.Tight => "Tight",
-            _ => "Very tight",
+            SurplusBand.Comfortable => "Strong surplus",
+            SurplusBand.Affordable => "Moderate surplus",
+            SurplusBand.Tight => "Small surplus",
+            _ => "Minimal surplus",
         };
 
         /// <summary>
@@ -1229,7 +1229,7 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
                 string At(double rise)
                 {
                     var stressed = surplus - costs * rise;
-                    return stressed < 0 ? "Short" : BandWord(BandFor(stressed, income, repayment));
+                    return stressed < 0 ? "Shortfall" : BandWord(BandFor(stressed, income, repayment));
                 }
 
                 return $"If your costs rose 10%: {At(0.10)}. If they rose 20%: {At(0.20)}.";
@@ -1318,8 +1318,8 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         {
             get
             {
-                if (!IsAffordabilityAvailable) return "Affordability";
-                if (IsAffordabilityNegative) return "Short";
+                if (!IsAffordabilityAvailable) return "Surplus";
+                if (IsAffordabilityNegative) return "Shortfall";
                 // Same bands as the caption, one word each.
                 return BandWord(SurplusLevel());
             }

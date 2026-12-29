@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LoanCalculatorMaui.View.LicencesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Open source licences">
+
+    <!--
+        Read-only list of the third-party software and fonts shipped in the app, with the licence
+        notices their licences require us to reproduce. The content is built in code from
+        Extensions/OpenSourceNotices.cs so adding a package is a one-line change.
+    -->
+    <Grid BackgroundColor="{DynamicResource LoanAppDefaultBackgroundColor}" RowDefinitions="Auto,*">
+
+        <Grid Grid.Row="0" Padding="16,14,8,4" ColumnDefinitions="*,Auto">
+            <Label Grid.Column="0" Style="{DynamicResource PopupTitleLabelStyle}" Text="Open source licences" />
+            <Button
+                AutomationId="LicencesCloseButton"
+                Grid.Column="1"
+                Clicked="OnClose"
+                Style="{DynamicResource PopupDismissButtonStyle}" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="NoticeList" Padding="12,8,12,24" Spacing="14" />
+        </ScrollView>
+    </Grid>
+</ContentPage>

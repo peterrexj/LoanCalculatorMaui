@@ -310,6 +310,13 @@ swipe, purchase/restore success), so a later request is always a real change.
 
 ### The affordability verdict: five bands, two ratios, one setting
 
+> **Wording changed for Play/App Store policy (2026-12).** A calculator that says "AFFORDABLE" or "NOT
+> AFFORDABLE" can be read as financial advice. The *logic below is unchanged*, but the on-screen words are
+> now surplus levels: Comfortable → **Strong surplus**, Affordable → **Moderate surplus**, Tight →
+> **Small surplus**, Very tight → **Minimal surplus**, negative → **Shortfall** (captions are the same
+> words in capitals plus "(estimate)"). Where this document says a band name, read the new word. Never
+> reintroduce "affordable / approved / eligible / can borrow" in user-facing copy or store assets.
+
 `LoanViewModel.AnswerVerdictShort` (Loan hero, one word) and `AnswerVerdictCaption` (What If ▸ Answer,
 a sentence) both come from `SurplusLevel()`, so they cannot disagree. A negative surplus is **Short /
 NOT AFFORDABLE**; otherwise the band is the **weaker of two tests** — surplus as a share of monthly

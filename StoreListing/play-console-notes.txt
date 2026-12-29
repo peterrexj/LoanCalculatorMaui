@@ -1,0 +1,44 @@
+GOOGLE PLAY CONSOLE - answers that must match the app
+=====================================================
+
+Financial features declaration
+  Choose the "no financial features" / not-a-lender option, or if the form forces a category,
+  the calculator / planning-tool one. Do NOT choose Personal loans: the app originates,
+  brokers and refers nothing, and has no lender integration.
+  Paste app-regulatory-user-prompt.txt wherever a free-text explanation is requested.
+
+Data safety form (must match the in-app Privacy Policy)
+  Collected, shared with Sentry as a processor:
+    - Crash logs and diagnostics (stack traces, app version, OS / device model)
+    - Device or other IDs, IP address (inherent to delivering a report)
+  Purposes: App functionality / analytics (stability only). Not used for advertising.
+    Collection is OPTIONAL: the user can turn it off in Settings (default off in EU/EEA/UK/CH).
+  NOT collected: financial info, personal info, location, contacts, photos.
+  Purchases: handled entirely by Google Play Billing.
+  Data encrypted in transit: yes. Users can request deletion: yes (contact email).
+  Cloud backup: disabled (android:allowBackup="false"), so figures are not copied to Google Drive.
+
+Terms of use URL (add wherever a terms/EULA link is accepted)
+  https://www.yoursimpleapps.com/terms-viewer.html?id=loanaffordcalc
+
+Privacy policy URL
+  https://www.yoursimpleapps.com/privacy-policy-viewer.html?id=loanaffordcalc
+  The hosted copy (YourSimpleAppsPages repo) has been updated to match the in-app policy. Push that repo before submitting.
+  Play compares the hosted policy with the Data safety form.
+
+FEATURE GRAPHIC / SCREENSHOT WORDING
+  Replace                                   With
+  "Know what you can really afford"         "Understand your loan repayments."
+  "AFFORDABLE - with room to spare"         "Estimated surplus"
+  "NOT AFFORDABLE"                          "Estimated shortfall"
+  "Your data stays on your device"          "Your financial figures stay on your device"
+  Add a small caption: "Illustrative example only. Results depend on the figures you enter."
+  Never use: approved, eligible, qualify, borrowing capacity, maximum loan.
+
+IN-APP WORDING (done)
+  The hero, What If > Answer, Budget card, stress test, Insights and PDF now use "Estimated surplus",
+  Strong / Moderate / Small / Minimal surplus, and Shortfall. "AFFORDABLE / NOT AFFORDABLE /
+  Comfortable / Tight" no longer appear on screen, so re-capture all screenshots from the new build.
+  The app name still contains "Affordability"; that is branding, not a verdict.
+
+PREMIUM OVERRIDE: SharedServiceCore.TESTING_PREMIUM_OVERRIDE is already const false in the working tree. Re-check it is false in the exact build you upload.

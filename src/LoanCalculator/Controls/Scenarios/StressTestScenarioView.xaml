@@ -45,8 +45,8 @@
             </BoxView>
             <VerticalStackLayout Grid.Column="1" Padding="14,14,14,16" Spacing="10">
 
-                <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="Affordability Stress Test" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                <Label Margin="0,-6,0,0" FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="At what rate does this loan become unaffordable?" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeMedium}" Text="Rate Stress Test" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                <Label Margin="0,-6,0,0" FontSize="{DynamicResource FontSizeSmall}" Opacity="0.6" Text="At what rate would your estimated surplus run out?" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
 
                 <!--  No income/expense data yet  -->
                 <Border
@@ -135,14 +135,14 @@
                         <Label FontAttributes="Bold" FontSize="{DynamicResource FontSizeSmall}" TextColor="{DynamicResource LoanAppChartDataMarkerTextColor1}">
                             <Label.Triggers>
                                 <DataTrigger Binding="{Binding StressTestRisk}" TargetType="Label" Value="-1">
-                                    <Setter Property="Text" Value="Comfortable (estimate) — the figures you entered sit well within budget" />
+                                    <Setter Property="Text" Value="Low sensitivity (estimate) — the figures you entered leave plenty of room for a rate rise" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding StressTestRisk}" TargetType="Label" Value="0">
-                                    <Setter Property="Text" Value="Moderate risk (estimate) — a small rate rise could stretch the budget you entered" />
+                                    <Setter Property="Text" Value="Moderate sensitivity (estimate) — a small rate rise could use up the surplus in your entered figures" />
                                     <Setter Property="TextColor" Value="{DynamicResource LoanAppChartDataMarkerTextColor2}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding StressTestRisk}" TargetType="Label" Value="1">
-                                    <Setter Property="Text" Value="At risk (estimate) — rates are close to the limit implied by your figures; consider a financial adviser" />
+                                    <Setter Property="Text" Value="High sensitivity (estimate) — rates are close to the point where your entered figures run out; consider a financial adviser" />
                                     <Setter Property="TextColor" Value="{DynamicResource LoanAppBorderTopDangerFgColor}" />
                                 </DataTrigger>
                             </Label.Triggers>

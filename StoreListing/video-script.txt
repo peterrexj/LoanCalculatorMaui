@@ -1,0 +1,70 @@
+LOAN AFFORDABILITY CALCULATOR - PROMO VIDEO SCRIPT (about 75 seconds)
+=======================================================================
+Source of truth for the on-screen scenes: Resources/Images/Screenshots/make_promo_video.py (SCENES).
+This file is the voice-over / caption script that matches them. Keep both in step.
+
+Rules for every line (Google Play / App Store financial-services policy, ACL/ACCC advertising):
+  - Say "estimate", "estimated surplus", "shortfall". Never "afford", "approved", "eligible",
+    "qualify", "borrowing capacity", "you can borrow", "safe", "comfortable".
+  - Never imply the app decides anything for the viewer. It shows figures from what THEY enter.
+  - Figures on screen are an example. The legal line below stays on screen in scenes 1 and 12.
+  - Do not claim "nothing leaves your device". Say "your financial figures stay on your device".
+
+SCENE 1 (7s)  Title - What If > Answer screen
+  On screen : LOAN AFFORDABILITY CALCULATOR / "Understand your loan repayments"
+  VO        : "Thinking about a big loan? See what the repayments could look like, and what
+               would be left each month, before you borrow."
+  Count-up  : $4,294 estimated monthly surplus
+  Legal bar : "Illustrative example only. Results are estimates and depend on the figures you enter."
+
+SCENE 2 (6s)  The loan
+  On screen : "Set up your loan in seconds"
+  VO        : "Enter the price and your deposit. The loan fills in by itself, with repayments
+               monthly, fortnightly or weekly."
+
+SCENE 3 (7s)  The schedule
+  On screen : "Every repayment, year by year"
+  VO        : "See how much of each year's repayments goes to principal and how much to interest,
+               and the date the loan would be paid off."
+
+SCENE 4 (7s)  The budget
+  On screen : "See where every dollar goes"
+  VO        : "Add your income and spending to see what is left each month after the loan."
+
+SCENE 5 (8s)  What if
+  On screen : "Nine 'what if' scenarios"
+  VO        : "Change one thing at a time - the rate, the term, extra repayments - and see what
+               it does to your estimates."
+
+SCENE 6 (6s)  Pay it off sooner
+  On screen : "Pay it off sooner"
+  VO        : "Test extra repayments and lump sums, and see the time and interest they could save."
+
+SCENE 7 (6s)  Rate stress test
+  On screen : "Stress-test your budget"
+  VO        : "Estimate how far rates could rise before the figures you entered run out."
+
+SCENE 8 (6s)  Projection
+  On screen : "Project your financial future"
+  VO        : "Project your income and expenses over the years ahead, with growth rates you choose."
+
+SCENE 9 (7s)  Save and compare
+  On screen : "Compare two loans side by side"
+  VO        : "Save the loans you are weighing and see which one costs less overall."
+
+SCENE 10 (7s) PDF report
+  On screen : "Export a PDF report"
+  VO        : "Keep a summary, share it, or bring it to your lender or adviser."
+
+SCENE 11 (7s) Yours / close
+  On screen : "Private by design, your way"
+  VO        : "Four themes, eight fonts, any currency. Your financial figures stay on your device."
+  End card  : app name, store badges
+  Legal bar : "A calculator, not a lender or broker. Results are estimates, not financial advice.
+               Speak to a qualified adviser before you borrow."
+
+NOTES FOR THE RECORDING
+  - Re-capture screenshots after the new app build; the old ones still show the previous
+    AFFORDABLE / Comfortable / Tight wording (now Strong, Moderate, Small, Minimal surplus,
+    Shortfall). Run make_store_images.py, then make_promo_video.py.
+  - The PDF mock title and scene chips in make_promo_video.py were already updated to match.

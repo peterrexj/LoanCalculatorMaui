@@ -1,11 +1,11 @@
 Important information
 
-Loan Affordability Calculator provides estimates based on information manually entered by the user.
+Loan Affordability Calculator is a calculator. It is not a lender, credit provider, broker or financial adviser. It does not offer, arrange, apply for or recommend any loan, credit or financial product, and it does not connect users with lenders.
 
-Affordability results are mathematical comparisons of estimated loan repayments against entered income and expenses. They are not credit assessments, loan approvals, guarantees of borrowing capacity or personalised professional financial advice.
+The app provides estimates based on information entered manually by the user. Results, including any indication of a monthly surplus or shortfall, are mathematical comparisons of estimated loan repayments against the income and expenses entered. They are not credit assessments, loan approvals, guarantees of borrowing capacity, or personalised financial advice.
 
-Actual borrowing costs and affordability may differ due to interest rate changes, fees, changes in income, living expenses and individual circumstances.
-
-Lenders independently assess loan applications and determine borrowing eligibility.
+Actual borrowing costs and affordability may differ due to interest rate changes, fees, other debts, changes in income, living expenses and individual circumstances. Lenders independently assess applications and decide eligibility.
 
 Please consider seeking independent financial advice before making significant borrowing decisions.
+
+Nothing in this notice limits any rights you have under consumer law.

@@ -1,0 +1,141 @@
+LOAN AFFORDABILITY CALCULATOR - REGULATORY / COMPLIANCE REVIEW
+================================================================
+Reviewed: 2026-12-26.  This is a risk review prepared with an AI assistant. It is NOT legal advice.
+Have an Australian lawyer (consumer credit / privacy) read the final disclaimer, terms and privacy
+policy before relying on any conclusion here. Laws and store policies change.
+
+1. SUMMARY
+----------
+The app is a calculator. It does not lend, broker, refer, recommend a lender or product, take
+applications, or assess eligibility. On that basis no licence trigger was found. The remaining
+risk is privacy, consumer law, misleading-claim risk in marketing, and store-policy housekeeping.
+
+2. AUSTRALIA
+------------
+- Credit licence (ACL) / financial services licence (AFSL): no obvious trigger. A generic repayment
+  calculator working only on the user's own numbers is factual information, not credit assistance or
+  product advice. Re-assess if you ever add: lender links or referrals, rate comparison, "best loan"
+  suggestions, application help, or anything paid for by a lender.
+- Australian Consumer Law:
+  * Consumer guarantees (acceptable quality, matches description) cannot be excluded. The disclaimer
+    and terms now say so.
+  * Misleading or deceptive conduct: store text, graphics and in-app wording were changed from
+    "afford / verdict / approved-style" language to "estimate / surplus / shortfall".
+  * Unfair contract terms regime applies to standard-form consumer contracts, with penalties.
+    Three clauses were reworded or trimmed (see section 8).
+- Privacy Act: probably not binding (small business turnover under $3M). Policy is written to that
+  standard anyway. Confirm turnover with your accountant.
+- GST: registration required at $75,000 turnover. Ask your accountant how Google and Apple remit
+  GST on Australian sales.
+
+3. EUROPEAN UNION / UK / SWITZERLAND
+------------------------------------
+- Digital Services Act "trader" status: Google Play and the App Store ask you to declare whether you
+  are a trader. Selling a paid upgrade makes you one. Your name, address, phone and email are then
+  shown publicly on the EU listing. Use business contact details. Not declaring risks EU delisting.
+- GDPR / UK GDPR: applies because the app is offered to people there. Data processed is limited to
+  crash reports (IP address, device identifiers, technical details). Policy now states controller,
+  legal basis, overseas transfer, retention, rights and complaint right.
+- ePrivacy: reading device information for crash reporting is not clearly "strictly necessary".
+  To be safe, crash reports are OFF by default on devices in the EU/EEA, UK and Switzerland and the
+  user can switch them on or off (Settings > Anonymous crash reports).
+- Sign Sentry's Data Processing Addendum (Sentry account settings) and confirm its transfer
+  mechanism (standard contractual clauses / EU-US Data Privacy Framework).
+- EU representative (GDPR Art 27): probably not needed (occasional, low-risk processing). Judgment call.
+- Consumer rights: statutory rights for digital content apply. The store is merchant of record and
+  handles the withdrawal flow and refunds. Do not promise terms that conflict with that.
+- European Accessibility Act: micro-enterprise services are exempt. Accessible labels are still good practice.
+
+4. UNITED STATES
+----------------
+- FTC Act and state unfair/deceptive practice laws: apply to marketing claims. Never use "approved",
+  "qualify", "eligible", "can borrow", "safe to borrow".
+- TILA / Reg Z / ECOA / lending licensing: bind creditors and brokers, not a calculator.
+- Privacy: major state privacy laws have revenue/volume thresholds you almost certainly do not meet.
+  CalOPPA still requires a conspicuous privacy policy. One exists.
+- COPPA: set audience to 18+ / not child-directed in both stores.
+- Export (encryption): ITSAppUsesNonExemptEncryption = false is correct for standard OS encryption only.
+
+5. STORE POLICIES
+-----------------
+- Google Play Financial Features declaration: choose the "no financial features" / calculator option,
+  NOT personal loans (see play-console-notes.txt).
+- Data safety (Play) and App Privacy (Apple) must list crash data and device identifiers collected by
+  Sentry, and say collection is optional / user can turn it off. Purchases are via the store.
+- Apple privacy manifest: the Preferences API is used, so its UserDefaults declaration is required.
+  Fixed (PrivacyInfo.xcprivacy).
+- Listing must disclose free vs premium and that there are in-app purchases. Done in descriptions
+  and the website page. The store shows the price.
+- Screenshots must not show "AFFORDABLE / NOT AFFORDABLE / Comfortable / Tight". Recapture from the new build.
+
+6. THIRD-PARTY LICENCES
+-----------------------
+- MIT / OFL / Apache notices must travel with the app. Added Settings > Open source licences
+  (LicencesPage + Extensions/OpenSourceNotices.cs). Copyright lines were written from package
+  metadata and public font sources and should be spot-checked. Keep the list in step with the csproj.
+- Syncfusion is commercial software used under the Community License. Confirm you still qualify
+  (revenue and developer limits) and keep the key out of public source (TECH-DEBT.md).
+
+7. DONE IN THIS ROUND (app)
+---------------------------
+- Crash-report toggle (Settings > Anonymous crash reports):
+  SharedServiceCore.GetCrashReportsEnabled/SetCrashReportsEnabled, MauiProgram (Sentry only
+  initialised when enabled), SettingsViewModel.CrashReportsEnabled, SettingsView.xaml row.
+  Default OFF for EU/EEA/UK/Switzerland regions, ON elsewhere; the user's choice then always wins.
+  Turning it off stops reporting immediately; turning it on takes effect next launch.
+- Open source licences screen (Settings > Open source licences).
+- Removed NSAllowsArbitraryLoads from iOS Info.plist (it sat outside NSAppTransportSecurity so did nothing).
+- Disclaimer trimmed (section 8). In-app privacy policy updated (controller, retention, rights, toggle).
+- Premium offer bullets reworded (no "affordability status", "securely save", "investment").
+- PrivacyInfo.xcprivacy: UserDefaults declaration enabled.
+- Earlier rounds: allowBackup=false, Sentry SendDefaultPii=false / no screenshots, verdict wording
+  (Strong / Moderate / Small / Minimal surplus, Shortfall), store text, feature graphic, video script.
+
+8. THREE UNFAIR-TERM CLAUSES TRIMMED (disclaimer, in app and online)
+---------------------------------------------------------------------
+  Before: "makes no representations or warranties of any kind, express or implied..."
+  After : does not warrant the app is error-free; does not limit consumer-law guarantees.
+  Before: "We will not be liable for any loss or damage whatsoever... Users use the App at their own risk."
+  After : "To the extent permitted by law, not liable for indirect or consequential loss, loss of data or profit."
+  Before: "you expressly relieve us from any liability" for third-party links.
+  After : "We do not control and are not responsible for the content or privacy practices of third-party sites."
+  Before: "discontinue any part of the App without notice... not liable".
+  After : may change or retire features, will try to give reasonable notice, consumer rights unaffected.
+  Also softened: "agree to be bound" -> "acknowledge"; "subject to change without notice" -> current
+  version always in the app and online.
+
+9. HOSTED PAGES (repo: YourSimpleAppsPages)
+-------------------------------------------
+  privacy-policies/loanaffordcalc-privacy.html   updated to match the in-app policy (dated Dec 26, 2026)
+  privacy-policies/loanaffordcalc-disclaimer.html updated to match the in-app disclaimer
+  privacy-policies/loanaffordcalc-terms.html     NEW Terms of Use
+  terms-viewer.html                              NEW page that renders the terms (same layout as the privacy viewer)
+  data/apps.json                                 new "termsUrl", reworded app description, free/premium + not-a-lender line
+  privacy-policy-viewer.html                     removed the stale static "Last updated: August 9, 2025" line
+  guides/loan-affordability-calculator.html      regenerated with the new wording
+  URLs to paste into the stores:
+    Privacy policy : https://www.yoursimpleapps.com/privacy-policy-viewer.html?id=loanaffordcalc
+    Terms of use   : https://www.yoursimpleapps.com/terms-viewer.html?id=loanaffordcalc
+    Disclaimer     : https://www.yoursimpleapps.com/privacy-policies/loanaffordcalc-disclaimer.html
+  These pages are NOT live until you commit and push that repo.
+
+10. THINGS YOU MUST VERIFY (assumptions I could not check)
+----------------------------------------------------------
+  - The policy and terms say you are "an Australian sole trader" trading as Your Simple Apps. Correct
+    this if you are a company, and make the name match your Play / App Store developer account.
+  - The policy says crash reports are kept "no longer than 90 days". Check your Sentry plan's retention.
+  - The policy says Sentry processes under "Sentry's data processing terms". Sign the Sentry DPA.
+  - The terms say governing law is Australia. A lawyer may prefer a named state.
+  - Copyright lines in OpenSourceNotices.cs.
+  - TESTING_PREMIUM_OVERRIDE is const false now. Confirm in the build you upload.
+  - Exposed credentials (Syncfusion key, Sentry DSN, keystore) per TECH-DEBT.md. Resources/catholicsaints.keystore
+    is a signing keystore inside the repo.
+
+11. STILL RECOMMENDED (not code)
+--------------------------------
+  - Lawyer review (about an hour) of disclaimer + terms + privacy.
+  - Trader declaration in both stores, using business contact details.
+  - Complete Data safety / App Privacy forms exactly as in play-console-notes.txt.
+  - Recapture all screenshots and regenerate store images, feature graphic and video from the new build.
+  - Insurance (professional indemnity / technology), and consider a company if sales grow.
+  - Re-run this review if you add: lender links, rate comparison, cloud sync, accounts, ads, analytics, subscriptions.

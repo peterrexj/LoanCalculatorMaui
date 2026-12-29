@@ -629,6 +629,30 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
         private const string UserGuideUrl =
             "https://www.yoursimpleapps.com/guides/loan-affordability-calculator.html";
 
+        /// <summary>Settings > Anonymous crash reports. Persisted immediately; Sentry is only (re)initialised at launch.</summary>
+        [JsonIgnore]
+        public bool CrashReportsEnabled
+        {
+            get => SharedServiceCore.GetCrashReportsEnabled();
+            set
+            {
+                if (value == SharedServiceCore.GetCrashReportsEnabled()) return;
+                SharedServiceCore.SetCrashReportsEnabled(value);
+                if (!value)
+                {
+                    // Stop sending right now, not just from the next launch.
+                    try { Sentry.SentrySdk.Close(); } catch { /* not initialised */ }
+                }
+                OnPropertyChanged(nameof(CrashReportsEnabled));
+                OnPropertyChanged(nameof(CrashReportsNote));
+            }
+        }
+
+        [JsonIgnore]
+        public string CrashReportsNote => CrashReportsEnabled
+            ? "On. Error reports contain no figures or personal details."
+            : "Off. Nothing is sent. Turning it on takes effect the next time you open the app.";
+
         private async Task OpenUserGuide()
         {
             try

@@ -36,7 +36,7 @@ and your monthly income and spending. Everything else in the app makes the answe
 estimates, not financial advice. Tap <b>Accept</b>.</li>
 <li><b>Tap the ⚡ button on the Loan tab</b> and type the asset value and your deposit. The loan amount fills in by itself.</li>
 <li><b>Go to Budget</b> and add your income and your regular spending.</li>
-<li><b>Open What If.</b> The <b>Answer</b> tab tells you, in one line, whether it is affordable and how much you would have left each month.</li>
+<li><b>Open What If.</b> The <b>Answer</b> tab shows, in one line, your estimated surplus or shortfall and how much you would have left each month.</li>
 </ol>
 {row(fig("01-first-run-disclaimer.webp","1. The first-run notice"), fig("04-quick-setup-filled.webp","2. Asset and deposit"), fig("20-expense-list.webp","3. Income and spending"), fig("25-whatif-answer.webp","4. The answer"))}
 <p class="g-note">The examples in this guide use one household: a <b>$650,000</b> asset, <b>$130,000</b> deposit,
@@ -47,12 +47,12 @@ Screens are captured step by step, so a figure can change as more is entered; th
 <ol class="g-steps">
 <li><b>Loan</b> works out what you would <i>borrow</i> and what it would <i>cost to repay</i>.</li>
 <li><b>Budget</b> records what you <i>earn</i>, <i>spend</i>, and what the asset will cost to <i>keep</i>.</li>
-<li><b>What If</b> compares the two: is the repayment <i>affordable</i>, and what would change that?</li>
+<li><b>What If</b> compares the two: what is left after the repayment, and what would change that?</li>
 <li><b>Insights and the PDF</b> turn all of it into a summary you can keep or share.</li>
 </ol>
 """),
 ("loan", "1. The Loan tab: what you would borrow and repay", f"""
-{purpose("Everything else in the app starts here. The loan is the single biggest commitment in the picture, so these figures drive the repayment, the affordability verdict and every scenario. Getting them right first makes everything after it right.")}
+{purpose("Everything else in the app starts here. The loan is the single biggest commitment in the picture, so these figures drive the repayment, the estimated surplus and every scenario. Getting them right first makes everything after it right.")}
 <h3>Step 1: enter the asset value and deposit</h3>
 <p>Tap the ⚡ button (or tap any of the asset, deposit or loan figures). The <b>Loan Details</b> page opens. This is the only
 place you type these three figures; elsewhere they are shown but not edited.</p>
@@ -63,7 +63,7 @@ deposit moves. Whichever you edited last wins. Each field also spells the number
 Once a value exists they disappear, and you edit them where they live (Upfront Costs on the Loan tab; income and expenses in Budget). A small note on the page tells you which values are already being used.</p>
 <h3>Step 2: read the overview</h3>
 <p>The three boxes at the top are the headline: the <b>repayment</b> (and how often), the <b>loan amount</b> with the deposit it assumes, and an
-<b>affordability</b> box that stays as a prompt until you have recorded income and expenses, then shows your estimated monthly position.
+<b>estimated surplus</b> box that stays as a prompt until you have recorded income and expenses, then shows your estimated monthly position.
 Below them are the asset value, the <b>total asset amount</b> (asset plus upfront costs), and a slider for the deposit.</p>
 {row(fig("05-loan-overview.webp","Loan overview"), fig("06-loan-rate-term-frequency.webp","Rate, term and repayment frequency"))}
 {calc("The repayment is a standard amortising-loan figure: a fixed payment, set from the loan amount, the interest rate for each period and the number of periods, so that the loan is exactly paid off at the end of the term. Each payment is split: first the interest on what you still owe, and the rest reduces the loan. Because the balance falls, the interest part shrinks and the principal part grows over time.")}
@@ -107,7 +107,7 @@ Tap a row later to edit or delete it.</p>
 <h3>Expenses</h3>
 <p>The same idea, with ready-made categories (Groceries, Utilities, Transport, Insurance, Childcare and more). Add an amount to the categories that apply; the rest stay at $0. A category can hold more than one entry, so a person can list several insurance policies separately.</p>
 {row(fig("17-expenses-empty.webp","Expenses, empty"), fig("18-add-expense-form.webp","Add expense"), fig("19-add-expense-filled.webp","Groceries, $950 a month"), fig("20-expense-list.webp","Spending of $3,065 a month"))}
-<p>Be realistic here. The affordability answer is only as honest as your spending figures, and the stress test in What If depends on them directly. Occasional costs (annual insurance, holidays) can be entered with a yearly frequency; the app turns them into a monthly share.</p>
+<p>Be realistic here. The estimated surplus is only as honest as your spending figures, and the stress test in What If depends on them directly. Occasional costs (annual insurance, holidays) can be entered with a yearly frequency; the app turns them into a monthly share.</p>
 <h3>Asset costs</h3>
 {purpose("Owning an asset costs money after you buy it: rates and taxes, maintenance, insurance, running costs. These are <i>ongoing</i>, unlike upfront costs, and they add to the repayment as a real monthly cost of ownership.")}
 <p>Tap <b>+</b>, name the cost, give an amount and a frequency. A yearly cost is converted to a monthly share, and a weekly cost to a monthly equivalent.</p>
@@ -119,12 +119,12 @@ Tap a row later to edit or delete it.</p>
 {row(fig("24-budget-summary.webp","Net $7,085 a month before the loan; $4,105 after it"))}
 {calc("Net every month = income − expenses ($10,150 − $3,065 = $7,085). After the loan = net − repayment ($7,085 − $2,980 = $4,105). The percentage shown is the repayment as a share of your income.")}
 """),
-("whatif", "3. The What If tab: is it affordable, and what would change that?", f"""
-{purpose("This is where the loan and the budget meet. The tab turns your figures into a verdict, then lets you test the plan: what if rates rise, what if you pay extra, what if you borrow less. Learning how your loan behaves under change is more valuable than the single number it starts with.")}
+("whatif", "3. The What If tab: what is left, and what would change that?", f"""
+{purpose("This is where the loan and the budget meet. The tab turns your figures into an estimated surplus, then lets you test the plan: what if rates rise, what if you pay extra, what if you borrow less. Learning how your loan behaves under change is more valuable than the single number it starts with.")}
 <h3>Answer</h3>
-<p>The verdict in one box (for example <b>Affordable, with room to spare</b>) and the amount left each month after the repayment, running costs and spending. Below it: the repayment, your net income, and the repayment as a share of income. Lenders usually look at that last figure.</p>
+<p>A one-line summary (for example <b>Strong surplus</b>) and the amount left each month after the repayment, running costs and spending. Below it: the repayment, your net income, and the repayment as a share of income. Lenders usually look at that last figure.</p>
 {row(fig("25-whatif-answer.webp","The Answer tab"), fig("46-whatif-understanding-numbers.webp","“Understanding these numbers” explains each figure"))}
-{calc("Monthly spare = income − expenses − repayment − asset running costs. The verdict compares that spare amount, and the repayment's share of income, against rules of thumb. A very high share, or a spare amount near zero, moves the verdict from <i>Affordable</i> towards <i>Tight</i> or <i>Stretched</i>. It is an estimate based on your entries, not a lender's decision.")}
+{calc("Monthly spare = income − expenses − repayment − asset running costs. The summary compares that spare amount, and the repayment's share of income, against rules of thumb. A very high share, or a spare amount near zero, moves it from <i>Strong surplus</i> towards <i>Small</i> or <i>Minimal surplus</i>, and a negative amount is shown as a <i>Shortfall</i>. It is an estimate based on your entries, not a credit assessment or a lender's decision.")}
 <h2 id="scenarios">The nine scenarios</h2>
 <p>Each scenario changes one part of your plan and shows the effect, side by side with where you are today. Tap one to open it; each has controls at the top, results below, and an <b>Understanding this scenario</b> panel in the app that explains the same points in more detail.</p>
 {row(fig("26-whatif-scenarios.webp","The nine scenarios, each with its headline effect"))}

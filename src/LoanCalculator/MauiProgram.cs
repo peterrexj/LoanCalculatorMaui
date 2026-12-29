@@ -18,8 +18,13 @@ namespace LoanCalculatorMaui
             var builder = MauiApp.CreateBuilder();
             builder
                  .UseMauiApp<App>()
-                 .UseSkiaSharp()
-                 .UseSentry(options =>
+                 .UseSkiaSharp();
+
+            // Crash reporting is a user choice (Settings > Anonymous crash reports). When it is off,
+            // Sentry is never initialised, so nothing is collected or sent. See SharedServiceCore.GetCrashReportsEnabled.
+            if (SharedServiceCore.GetCrashReportsEnabled())
+            {
+                builder.UseSentry(options =>
                  {
                      // The DSN is the only required setting.
                      options.Dsn = "https://16ef66602415c605019107b0a5bd0978@o4508789158445056.ingest.de.sentry.io/4508789160280144";
@@ -38,7 +43,16 @@ namespace LoanCalculatorMaui
                      // Set TracesSampleRate to 1.0 to capture 100% of transactions for tracing.
                      // We recommend adjusting this value in production.
                      options.TracesSampleRate = 1.0F;
-                 })
+
+                     // Privacy: crash reports must never carry the user's identity or what they typed.
+                     // The store listing and privacy policy promise the financial figures stay on the device.
+                     options.SendDefaultPii = false;
+                     options.AttachScreenshot = false;
+                     options.MaxBreadcrumbs = 20;
+                 });
+            }
+
+            builder
                 .UseMauiCommunityToolkit()
                 .ConfigureSyncfusionCore()
                 .ConfigureFonts(fonts =>

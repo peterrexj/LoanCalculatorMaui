@@ -108,7 +108,7 @@ namespace LoanCalculator.Core.Pdf
 
             // Add metadata
             Document.DocumentInformation.Author = "Your Simple Apps \u00ae";
-            Document.DocumentInformation.Title = "Property Home Loan Report";
+            Document.DocumentInformation.Title = "Loan Insight Report";
             Document.DocumentInformation.Subject = " Comprehensive Overview (estimate ONLY)";
             Document.DocumentInformation.Keywords = "Loan, YourSimpleApp, Insights, Calculator";
             Document.DocumentInformation.Creator = "Your Simple Apps \u00ae";

@@ -1739,7 +1739,7 @@
                                             <Label
                                                 FontSize="{DynamicResource FontSizeSmall}"
                                                 Opacity="0.6"
-                                                Text="When does this become unaffordable?"
+                                                Text="At what rate does your estimated surplus run out?"
                                                 TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                         </VerticalStackLayout>
                                         <!--

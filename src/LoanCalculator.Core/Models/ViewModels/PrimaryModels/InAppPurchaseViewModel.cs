@@ -24,12 +24,12 @@ namespace LoanCalculator.Core.Models.ViewModels.PrimaryModels
 
             Features = new ObservableCollection<string>
             {
-                "Instantly understand your affordability status",
+                "See your estimated monthly surplus at a glance",
                 "Explore What If scenarios — extra repayments, offset, lump sum & more",
                 "Export and share detailed PDF reports with ease",
-                "Securely save your financial data for future access",
-                "Track new investment costs and project income over time",
-                "Visualize your long-term financial health",
+                "Save your loans and figures on your device for next time",
+                "Track asset costs and project income over time",
+                "Visualize your long-term projections",
                 "Gain complete access to every powerful feature"
             };
 

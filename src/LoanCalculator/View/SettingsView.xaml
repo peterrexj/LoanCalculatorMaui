@@ -551,8 +551,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
-                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Affordability buffer" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
-                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Share of income left each month to count as Affordable (0–40%). The other bands scale with it" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeBody}" Text="Surplus sensitivity" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                        <Label FontSize="{DynamicResource FontSizeSmall}" Opacity="0.55" Text="Share of income left each month to count as a Moderate surplus (0–40%). The other levels scale with it" TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                                     </VerticalStackLayout>
                                     <Grid Grid.Column="1" ColumnSpacing="4" VerticalOptions="Center">
                                         <Grid.ColumnDefinitions>
@@ -1341,6 +1341,66 @@
                                     FontSize="{DynamicResource FontSizeSmall}"
                                     Opacity="0.55"
                                     Text="How your data is handled"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            </VerticalStackLayout>
+                            <Label
+                                Grid.Column="1"
+                                FontFamily="{DynamicResource DefaultFontFamily}"
+                                FontSize="{DynamicResource FontSizeMedium}"
+                                Opacity="0.4"
+                                Text="›"
+                                TextColor="{DynamicResource LoanAppDefaultForegroundColor}"
+                                VerticalOptions="Center" />
+                        </Grid>
+
+                        <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                        <!--  Anonymous crash reports (Sentry). Off by default in the EU / UK / Switzerland.  -->
+                        <Grid Padding="16,10" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <Label
+                                    FontSize="{DynamicResource FontSizeBody}"
+                                    Text="Anonymous crash reports"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                <Label
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    Opacity="0.55"
+                                    Text="{Binding CrashReportsNote}"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                            </VerticalStackLayout>
+                            <Switch
+                                Grid.Column="1"
+                                AutomationId="SettingsCrashReportsSwitch"
+                                IsToggled="{Binding CrashReportsEnabled}"
+                                OnColor="{DynamicResource LoanAppSwitchTrackColorOn}"
+                                ThumbColor="{DynamicResource LoanAppSwitchThumbColorOn}"
+                                VerticalOptions="Center" />
+                        </Grid>
+
+                        <BoxView Style="{DynamicResource LoanAppSeparatorInsetStyle}" />
+
+                        <!--  Open source licences  -->
+                        <Grid AutomationId="SettingsLicencesRow" Padding="16,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnLicencesTapped" />
+                            </Grid.GestureRecognizers>
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label
+                                    FontSize="{DynamicResource FontSizeBody}"
+                                    Text="Open source licences"
+                                    TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
+                                <Label
+                                    FontSize="{DynamicResource FontSizeSmall}"
+                                    Opacity="0.55"
+                                    Text="Software and fonts used in this app"
                                     TextColor="{DynamicResource LoanAppDefaultForegroundColor}" />
                             </VerticalStackLayout>
                             <Label

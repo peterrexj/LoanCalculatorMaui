@@ -24,6 +24,7 @@ Output: Store/promo/<format>/promo-<format>.mp4
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -33,6 +34,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROMO = os.path.join(HERE, "Store", "promo")
 DEFAULT_AUDIO = os.path.join(PROMO, "audio", "promo-music.wav")
+FFMPEG = shutil.which("ffmpeg")
 SIZES = {"16x9": (1920, 1080), "9x16": (1080, 1920)}
 
 # Pauses every CSS transition/animation and pins each to (fake now - the time it was first seen).
@@ -114,7 +116,7 @@ def render(fmt, args, idx=1, count=1):
               f"at {out_w}x{out_h}, {fps} fps, CRF {args.crf}, audio: {audio or 'none'}", flush=True)
         print(f"  -> {out}", flush=True)
 
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-i", "-"]
+        cmd = [FFMPEG, "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-i", "-"]
         if audio:
             dur = hi - lo
             fade_out = max(0.0, dur - 3.0)
@@ -128,7 +130,7 @@ def render(fmt, args, idx=1, count=1):
         master = None
         if args.lossless:
             mpath = os.path.splitext(out)[0] + "-master.mov"
-            master = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps),
+            master = subprocess.Popen([FFMPEG, "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps),
                                        "-i", "-", "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuv444p10le", mpath],
                                       stdin=subprocess.PIPE)
 
@@ -181,6 +183,10 @@ if __name__ == "__main__":
     ap.add_argument("--no-audio", action="store_true", help="render a silent video")
     ap.add_argument("--lossless", action="store_true", help="also write a ProRes 4444 master (.mov, large)")
     a = ap.parse_args()
+    if not FFMPEG:
+        sys.exit("ffmpeg was not found on PATH. Install ffmpeg, add the folder containing ffmpeg.exe "
+                 "(Windows) or ffmpeg (macOS/Linux) to PATH, then open a new terminal and verify "
+                 "with: ffmpeg -version")
     formats = ["16x9", "9x16"] if a.format == "both" else [a.format]
     t_all = time.monotonic()
     for n, f in enumerate(formats, 1):

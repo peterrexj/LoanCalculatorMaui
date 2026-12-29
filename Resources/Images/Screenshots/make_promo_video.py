@@ -41,10 +41,10 @@ PHONE_PX = 760          # width the framed phone is written at; plenty for a 900
 #   bg       palette key from BGS
 #   count    optional count-up figure shown big: dict(to=4294, prefix="$", suffix=" a month spare")
 SCENES = [
-    dict(dur=7, kicker="LOAN AFFORDABILITY CALCULATOR", h1="Can you really|afford it?",
-         sub="One clear answer, worked out from your own loan, income and spending.",
+    dict(dur=7, kicker="LOAN AFFORDABILITY CALCULATOR", h1="Understand your|loan repayments",
+         sub="Clear estimates, worked out from the loan, income and spending you enter.",
          screens=["06-whatif-answer"], layout="left", bg="ocean",
-         count=dict(to=4294, prefix="$", suffix=" a month left over")),
+         count=dict(to=4294, prefix="$", suffix=" estimated monthly surplus")),
     dict(dur=6, kicker="THE LOAN", h1="Set up your loan|in seconds",
          sub="Asset price, deposit, rate and term, with the repayment updating as you go.",
          bullets=["Monthly, fortnightly or weekly repayments", "Upfront costs and running costs included",
@@ -66,7 +66,7 @@ SCENES = [
          sub="Extra repayments and lump sums, with the time and interest saved shown straight away.",
          screens=["12-scenario-extra-repayment", "15-scenario-lump-sum"], layout="right", bg="ocean"),
     dict(dur=6, kicker="STRESS TEST", h1="Stress-test|your budget",
-         sub="Find how far rates can rise before the repayment stops being comfortable.",
+         sub="Estimate how far rates could rise before your entered figures run out.",
          screens=["18-scenario-stress-test"], layout="left", bg="sunset"),
     dict(dur=6, kicker="PROJECTION", h1="Project your|financial future",
          sub="Income and expenses over the years ahead, with growth rates you can change.",
@@ -75,14 +75,14 @@ SCENES = [
     # they need no capture and glow in step with the text. The figures are the app's own example loan.
     dict(dur=7, kicker="SAVE AND COMPARE", h1="Compare two loans|side by side",
          sub="Keep the loans you are weighing and see which one costs less overall.",
-         bullets=["Rate, term and repayment, side by side", "Total interest for each plan", "A plain-English verdict on the cheaper one"],
+         bullets=["Rate, term and repayment, side by side", "Total interest for each plan", "A plain-English note on which costs less"],
          mock="compare", layout="left", bg="grape"),
     dict(dur=7, kicker="SHARE IT", h1="Export a|PDF report",
          sub="Everything in one document you can keep, send to a broker, or print.",
-         bullets=["Your verdict, loan and budget", "The full repayment schedule", "Projection and every scenario"],
+         bullets=["Your loan, budget and estimated surplus", "The full repayment schedule", "Projection and every scenario"],
          mock="pdf", layout="right", bg="sunset"),
     dict(dur=7, kicker="YOURS", h1="Private by design|your way",
-         sub="Four themes and a choice of fonts. Your figures stay on your device.",
+         sub="Four themes and a choice of fonts. Your financial figures stay on your device. Illustrative example only; results are estimates.",
          screens=["22-settings"], layout="right", bg="forest", outro=True),
 ]
 
@@ -98,18 +98,18 @@ def Split(label, principal):                         return dict(t="split", labe
 def Text(label, text):                               return dict(t="text", label=label, text=text)
 
 CHIPS = {   # keyed by scene kicker
-    "LOAN AFFORDABILITY CALCULATOR": [Ring("of your net income goes on the loan", 28), Stat("repayment a month", 2791, "$"),
+    "LOAN AFFORDABILITY CALCULATOR": [Ring("of net income goes on the loan (example)", 28), Stat("repayment a month", 2791, "$"),
                                       Split("principal and interest, 52 / 48", 52)],
     "THE LOAN":       [Stat("repayment a month", 2791, "$"), Bar("deposit", 130000, 20, "$"), Bar("loan", 520000, 80, "$", col="blue")],
     "THE SCHEDULE":   [Split("principal and interest, 52 / 48", 52), Stat("total interest", 484930, "$"), Stat("total repaid", 1004930, "$")],
     "THE BUDGET":     [Bar("coming in each month", 10150, 100, "$"), Bar("going out each month", 3065, 30, "$", col="amber"),
-                       Stat("spare after the loan", 4294, "+$")],
+                       Stat("estimated surplus after the loan", 4294, "+$")],
     "WHAT IF":        [Stat("rate up 0.50% adds", 161, "+$", " /mo"), Stat("new repayment", 2953, "$"), Stat("total interest", 542901, "$")],
     "SAVE TIME AND INTEREST": [Ring("of the 30 years saved ($500 extra a month)", 28), Stat("interest saved", 152439, "$"),
                                Stat("saved by a $10,000 lump sum", 31872, "$")],
-    "STRESS TEST":    [Stat("breaks even at", 16.22, "", "%", 2), Bar("your buffer", 11.22, 69, "+", "%", 2), Stat("monthly surplus", 4294, "$")],
+    "STRESS TEST":    [Stat("breaks even at", 16.22, "", "%", 2), Bar("your buffer", 11.22, 69, "+", "%", 2), Stat("estimated monthly surplus", 4294, "$")],
     "PROJECTION":     [Bar("income over 10 years", 1218000, 100, "$"), Bar("expenses over 10 years", 367800, 30, "$", col="amber")],
-    "YOURS":          [Text("themes", "4"), Text("fonts to choose from", "8"), Text("of your data leaves your device", "None")],
+    "YOURS":          [Text("themes", "4"), Text("fonts to choose from", "8"), Text("of your financial figures leave your device", "None")],
 }
 
 
@@ -183,13 +183,13 @@ def phone(stem):
 
 def mock_html(kind):
     if kind == "pdf":
-        rows = ["Affordability verdict", "Loan and borrowing", "Income and expenses",
+        rows = ["Estimated surplus", "Loan and borrowing", "Income and expenses",
                 "Repayment schedule", "Projection", "All nine scenarios"]
         li = "".join(f'<div class="pdfrow" style="--i:{i}"><b>&#10003;</b>{html.escape(r)}</div>' for i, r in enumerate(rows))
         return f'''<div class="pdf pdf-back"></div><div class="pdf pdf-mid"></div>
 <div class="pdf pdf-front"><div class="scan"></div>
-  <div class="pdf-head"><b>Loan Affordability Report</b><span>6 sections</span></div>
-  <div class="pdf-verdict"><small>AFFORDABLE &mdash; with room to spare</small><strong>$4,294</strong><em>monthly spare</em></div>
+  <div class="pdf-head"><b>Loan Insight Report</b><span>6 sections</span></div>
+  <div class="pdf-verdict"><small>STRONG SURPLUS (estimate)</small><strong>$4,294</strong><em>estimated monthly surplus</em></div>
   <div class="pdf-grid"><div><b>$2,791</b>repayment</div><div><b>$7,085</b>net income</div><div><b>28%</b>of income</div></div>
   <div class="pdf-split"><i class="pr" style="--w:52%"></i><i class="in" style="--w:48%"></i></div>
   <div class="pdf-split-l"><span>52% principal</span><span>48% interest</span></div>
